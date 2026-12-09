@@ -9,7 +9,7 @@ wasmtime_import = ["{wasmtime}/lib/libwasmtime.dll.a"]
 wasmtime_runtime = "lib/wasmtime.dll"
 binaryen_archive = "binaryen-version_133-x86_64-windows.tar.gz"
 binaryen_sha256 = "17a2cbeac6b5693c5fbafab3838d3c65fd9c1eb38b05f5baec6c657e8c84995b"
-bridge_sha256 = "cc2d76e9414344695e225d231c16f0cbc0d65db74325b69d7e64424cb87aca2e"
+bridge_sha256 = "547c8ad4c7bdb274788720304059aee0f244e27cca85a6e097e1212758947ff5"
 bridge_os_sha256 = "3f32ce6246cfa32385a6bddae5b12f52732a978f02f44b190560677d3d480149"
 
 [targets.x86_64-linux-gnu]
