@@ -245,4 +245,6 @@ void test_run_on_stack(host_t *h);
 
 void test_describe(host_t *h);
 
+void test_give_settings(host_t *h);
+
 #endif
