@@ -2,6 +2,7 @@
 
 A wasm module compiles this header, with `bridge_abi.h`, to reach Bridge and read its own data.
 It pulls in the accessors, the scratch arena, and the readers for spans, entities, kept storage, toggles, observers and the log.
+It pulls in the copy of the description of a type: `docs/extern/bridge_wasm_describe.h.md`.
 It adds the macros a module registers with, and reads and writes its cells through.
 
 ## The macros

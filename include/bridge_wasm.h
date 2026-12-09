@@ -7,6 +7,7 @@
     #define BRIDGE_WASM_H
 
     #include "bridge_wasm_acc.h"
+    #include "bridge_wasm_describe.h"
     #include "bridge_wasm_entity.h"
     #include "bridge_wasm_kept.h"
     #include "bridge_wasm_log.h"
