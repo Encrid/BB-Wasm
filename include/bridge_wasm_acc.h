@@ -29,6 +29,7 @@ BRIDGE_IMPORT(attach) void bridge_attach(uint64_t id, uint32_t slot,
     uint32_t ptr);
 BRIDGE_IMPORT(detach) void bridge_detach(uint64_t id, uint32_t slot);
 BRIDGE_IMPORT(alloc) uint32_t bridge_alloc(uint32_t len);
+BRIDGE_IMPORT(describe) uint32_t bridge_describe(uint32_t at);
 
 BRIDGE_ACC(acc_get_i8) int32_t acc_get_i8(uint32_t slot, uint64_t ab,
     uint32_t field);
@@ -77,6 +78,8 @@ BRIDGE_ACC(acc_copy_to_private) void acc_copy_to_private(uint32_t to,
 BRIDGE_ACC(acc_copy_to_shared) void acc_copy_to_shared(uint32_t to,
     const void *from, uint32_t len);
 BRIDGE_ACC(acc_copy_from_shared) void acc_copy_from_shared(void *to,
+    uint32_t from, uint32_t len);
+BRIDGE_ACC(acc_copy_from_private) void acc_copy_from_private(void *to,
     uint32_t from, uint32_t len);
 
 #endif

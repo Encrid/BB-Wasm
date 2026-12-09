@@ -243,4 +243,6 @@ void test_load_lent(host_t *h);
 void test_shut_after_fuel(host_t *h);
 void test_run_on_stack(host_t *h);
 
+void test_describe(host_t *h);
+
 #endif

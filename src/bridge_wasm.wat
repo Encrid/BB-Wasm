@@ -192,6 +192,11 @@
           (i32.gt_u (i32.add (local.get $to) (local.get $len)) (i32.load $private (i32.const 32))))
       (then (unreachable)))
     (memory.copy $private $own (local.get $to) (local.get $from) (local.get $len)))
+  (func (export "acc_copy_from_private") (param $to i32) (param $from i32) (param $len i32)
+    (if (i32.or (i32.lt_u (local.get $from) (i32.load $private (i32.const 4)))
+          (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 32))))
+      (then (unreachable)))
+    (memory.copy $own $private (local.get $to) (local.get $from) (local.get $len)))
 
   (func (export "acc_copy_to_shared") (param $to i32) (param $from i32) (param $len i32)
     (local $o i32) (local $n i32) (local $i i32) (local $at i32) (local $end i32)

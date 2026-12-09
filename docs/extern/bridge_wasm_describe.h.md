@@ -1,0 +1,37 @@
+# include/bridge_wasm_describe.h
+
+This header copies the description of a type of the world into the module's own memory, through the entry `describe`.
+`include/bridge_wasm.h` includes it.
+The entry and the layout of a description are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.10.0/docs/extern/bridge_abi.h.md#describe.
+
+## A copy
+
+Bridge writes a description into the scratch arena of the private memory. A wasm module cannot point into that memory, so it reads a copy in its own memory.
+
+`bridge_copy_description(a)` asks for the description of 1 type, and gives the size that `describe` gave.
+With a `name_len` of 0, it finds the type by `index`, and reads no name. Else it finds the type by `name`.
+
+It takes `room` bytes of the scratch arena for the description. When the size is not 0 and fits in `room`, it copies the description to `to`.
+Else it copies nothing: a size of 0 tells that no type has the name or the index. A size above `room` tells the room to ask for.
+
+It puts `scratch_used` back as it found it, so a walk of each type does not fill the arena.
+It traps when the arena has no room for the name, for `room` or for the lookup, as `bridge_put` does: `docs/extern/bridge_wasm_scratch.h.md`.
+
+It writes into `out` the offset in the private memory where Bridge wrote the description.
+Each offset of a description is an offset into the private memory. So are the offsets of the rows of the fields and of the constants, and of each text.
+`bridge_get_described(a, at)` gives the address of such an offset in the copy at `to`.
+
+To walk each type, call it with the index 0, 1 and on, until it gives 0.
+
+## Types
+
+| Type | Fields |
+| --- | --- |
+| `bridge_ask_t` | `name`, `name_len`, `index`, `to`, `room`, `out` |
+
+## Functions
+
+| Function | Result |
+| --- | --- |
+| `bridge_copy_description` | Copies the description of a type into the module's own memory, and gives its size, or 0. |
+| `bridge_get_described` | Gives the address in the copy of an offset of the description. |

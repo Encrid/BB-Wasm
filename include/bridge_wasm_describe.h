@@ -1,0 +1,41 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#ifndef BRIDGE_WASM_DESCRIBE_H
+    #define BRIDGE_WASM_DESCRIBE_H
+
+    #include "bridge_wasm_scratch.h"
+
+typedef struct {
+    const char *name;
+    uint32_t name_len;
+    uint32_t index;
+    void *to;
+    uint32_t room;
+    uint32_t out;
+} bridge_ask_t;
+
+static inline uint32_t bridge_copy_description(bridge_ask_t *a)
+{
+    uint32_t used = BRIDGE_HEADER(scratch_used);
+    uint32_t name = a->name_len ? bridge_put(a->name, a->name_len) : 0;
+    uint32_t size;
+
+    a->out = bridge_take_scratch(a->room);
+    size = bridge_describe(BRIDGE_STATE(bridge_lookup_t, name, a->name_len,
+        a->index, a->out, a->room));
+    if (size && size <= a->room)
+        acc_copy_from_private(a->to, a->out, size);
+    acc_set_own_32(offsetof(bridge_header_t, scratch_used), used);
+    return (size);
+}
+
+static inline const void *bridge_get_described(const bridge_ask_t *a,
+    uint32_t at)
+{
+    return ((const uint8_t *)a->to + (at - a->out));
+}
+
+#endif

@@ -83,6 +83,16 @@ BRIDGE_EXPORT(breach) int breach(void)
 
     acc_copy_from_shared(&word, 0, sizeof(word));
     (void)word;
+#elif defined(BREACH_FROM_PRIVATE)
+    uint32_t word = 0;
+
+    acc_copy_from_private(&word, 0, sizeof(word));
+    (void)word;
+#elif defined(BREACH_FROM_PRIVATE_EDGE)
+    uint32_t word = 0;
+
+    acc_copy_from_private(&word, BRIDGE_HEADER(queries) - 3, sizeof(word));
+    (void)word;
 #elif defined(BREACH_OK)
     BRIDGE_LOG(BRIDGE_LOG_INFO, "ok", BREACH_ENTITIES, get_last_found());
 #endif
