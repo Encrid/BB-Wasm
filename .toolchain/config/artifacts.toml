@@ -1721,6 +1721,25 @@ include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["WIDE"]
 
 [[artifact]]
+name = "wgiven"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wgiven.c", "tests/modules/idle.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "wgiven-short"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wgiven.c", "tests/modules/idle.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["ROOM=16"]
+
+[[artifact]]
 name = "wlook"
 kind = "wasm_module"
 test = true
