@@ -1,0 +1,82 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#ifndef BRIDGE_WASM_GIVEN_H
+    #define BRIDGE_WASM_GIVEN_H
+
+    #include "bridge_wasm_acc.h"
+
+typedef struct {
+    void *to;
+    uint32_t room;
+    uint32_t at;
+    uint32_t count;
+} bridge_given_copy_t;
+
+static inline uint32_t bridge_end_given(uint32_t last)
+{
+    uint32_t kind = acc_get_own_32(last + offsetof(bridge_given_t, kind));
+    uint32_t v = last + (uint32_t)offsetof(bridge_given_t, v);
+    uint32_t count = acc_get_own_32(v + 4u);
+    uint32_t item = v;
+
+    if (kind == BRIDGE_GIVEN_LIST && count
+        && acc_get_own_32(last + offsetof(bridge_given_t, item))
+        == BRIDGE_GIVEN_TEXT)
+        item = acc_get_own_32(v) + (count - 1u) * 8u;
+    if (kind == BRIDGE_GIVEN_TEXT || item != v)
+        return (acc_get_own_32(item) + acc_get_own_32(item + 4u));
+    return (acc_get_own_32(last) + acc_get_own_32(last + 4u));
+}
+
+static inline uint32_t bridge_copy_given(bridge_given_copy_t *c)
+{
+    uint32_t count = BRIDGE_HEADER(setting_count);
+    uint32_t size = 0;
+
+    c->at = BRIDGE_HEADER(settings);
+    c->count = 0;
+    if (count)
+        size = bridge_end_given(c->at + (count - 1u)
+            * (uint32_t)sizeof(bridge_given_t)) - c->at;
+    if (size && size <= c->room) {
+        acc_copy_from_private(c->to, c->at, size);
+        c->count = count;
+    }
+    return (size);
+}
+
+static inline const void *bridge_get_given_at(const bridge_given_copy_t *c,
+    uint32_t at)
+{
+    return ((const uint8_t *)c->to + (at - c->at));
+}
+
+static inline bool bridge_is_given_key(const bridge_given_copy_t *c,
+    const bridge_given_t *g, const char *key, uint32_t key_len)
+{
+    const char *has = bridge_get_given_at(c, g->key);
+    uint32_t i = 0;
+
+    if (g->key_len != key_len)
+        return (false);
+    while (i < key_len && has[i] == key[i])
+        i++;
+    return (i == key_len);
+}
+
+static inline const bridge_given_t *bridge_find_given(
+    const bridge_given_copy_t *c, const char *key, uint32_t key_len)
+{
+    const bridge_given_t *list = c->to;
+
+    for (uint32_t i = 0; i < c->count; i++) {
+        if (bridge_is_given_key(c, &list[i], key, key_len))
+            return (&list[i]);
+    }
+    return (nullptr);
+}
+
+#endif
