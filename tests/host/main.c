@@ -1131,6 +1131,12 @@ static const host_case_t TEST_CASES[] = {
         test_run_reach, "0", test_set_wasm },
     { "reach-no-mark-on-first",
         test_run_reach, "8", test_set_wasm },
+    { "BRIDGE_HAS-false-for-a-stale-id",
+        test_run_reach, "0", test_set_wasm },
+    { "reach-a-live-id-in-place-of-the-stale-one",
+        test_run_reach, "9", test_set_wasm },
+    { "BRIDGE_HAS-false-after-a-destroy",
+        test_run_reach, "0", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {
