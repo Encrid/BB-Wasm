@@ -1803,3 +1803,12 @@ folder = "wasm"
 sources = ["tests/modules/twin_check.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-sort"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_sort.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]

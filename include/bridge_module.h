@@ -52,4 +52,12 @@
     #define BRIDGE_COPY_FROM_SHARED(to, at, len) \
         acc_copy_from_shared(to, at, len)
 
+    #define BRIDGE_SORT(query, T, field, slot) \
+        bridge_sort(query, &(bridge_sort_key_t){ slot, \
+            (uint32_t)offsetof(T, field), \
+            (uint32_t)sizeof(((T *)0)->field), \
+            BRIDGE_SORT_KIND(((T *)0)->field) }, nullptr)
+    #define BRIDGE_SORT_BY(query, compare) bridge_sort(query, nullptr, compare)
+    #define BRIDGE_SORTED_ID(sorted, i) bridge_get_sorted(sorted, i)
+
 #endif

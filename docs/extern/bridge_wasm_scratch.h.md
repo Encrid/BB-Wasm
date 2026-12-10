@@ -25,6 +25,7 @@ Then it lends the bytes and calls `attach`. A slot past the last type reaches `a
 | Function | Result |
 | --- | --- |
 | `bridge_put` | Stages bytes in the arena and returns the offset, or traps when they do not fit. |
+| `bridge_set_own_64` | Writes 8 bytes of the private memory as two words, through `acc_set_own_32`. |
 | `bridge_lend` | Writes bytes past the used arena, for a value read during the call. |
 | `bridge_take_scratch` | Reserves a run of bytes in the arena and gives its offset. |
 | `bridge_attach_sized` | Attaches a value whose size is the size of the type, or traps. |
