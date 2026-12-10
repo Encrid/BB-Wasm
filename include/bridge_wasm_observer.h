@@ -8,17 +8,26 @@
 
     #include "bridge_wasm_acc.h"
 
-static inline uint32_t bridge_get_trigger_count(uint32_t observer)
+static inline uint32_t bridge_get_list(uint32_t observer)
 {
     uint32_t at = BRIDGE_HEADER(observers);
 
-    return (acc_get_own_32(at + observer * sizeof(bridge_list_t)));
+    if (observer >= (BRIDGE_HEADER(column_base) - at) / sizeof(bridge_list_t))
+        __builtin_trap();
+    return (at + observer * (uint32_t)sizeof(bridge_list_t));
+}
+
+static inline uint32_t bridge_get_trigger_count(uint32_t observer)
+{
+    return (acc_get_own_32(bridge_get_list(observer)));
 }
 
 static inline uint32_t bridge_get_trigger(uint32_t observer, uint32_t i)
 {
-    uint32_t at = BRIDGE_HEADER(observers) + observer * sizeof(bridge_list_t);
+    uint32_t at = bridge_get_list(observer);
 
+    if (i >= acc_get_own_32(at))
+        __builtin_trap();
     return (acc_get_own_32(at + 4u) + i * (uint32_t)sizeof(bridge_trigger_t));
 }
 
