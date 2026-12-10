@@ -93,28 +93,28 @@ why = "build_holder always exports the memory under the name 'm'."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 52
+line = 49
 col = 9
 side = "true"
 why = "wasm_adopt_into of a valid holder never returns an error."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 52
+line = 49
 col = 18
 side = "true"
 why = "The holder has no start function, so adopting its memory never traps."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 97
+line = 74
 col = 35
 side = "false"
 why = "Giving an adopted memory never traps, so the loop never stops on a trap."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 99
+line = 76
 col = 19
 side = "false"
 why = "Giving an adopted memory never traps, so this never reports a trap."

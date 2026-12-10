@@ -242,15 +242,14 @@ static uint64_t make_spot(float x)
     return (id);
 }
 
-static void leave_access(void)
+static uint32_t reach_dim(void)
 {
     uint64_t at = BRIDGE_LOCATION(first);
     uint32_t table = BRIDGE_LOCATION_TABLE(at);
     uint32_t row = BRIDGE_LOCATION_ROW(at);
 
     BRIDGE_SET_TOGGLE(dim, table, row, true);
-    BRIDGE_LOG(BRIDGE_LOG_INFO, "shutdown reached",
-        BRIDGE_IS_ON(dim, table, row) ? 1u : 0u, 0);
+    return (BRIDGE_IS_ON(dim, table, row) ? 1u : 0u);
 }
 
 BRIDGE_FUNC(init)
@@ -269,6 +268,8 @@ BRIDGE_FUNC(init)
     BRIDGE_ATTACH(first, mark, m);
     BRIDGE_ATTACH(first, near, m);
     second = make_spot(2.0f);
+    if (probe == 75)
+        BRIDGE_LOG(BRIDGE_LOG_INFO, "init reached", reach_dim(), 0);
     if (probe == 46)
         BRIDGE_ATTACH(0, ticks, m);
     return (0);
@@ -283,6 +284,6 @@ BRIDGE_FUNC(reload)
 BRIDGE_FUNC(shutdown)
 {
     if (probe == 74)
-        leave_access();
+        BRIDGE_LOG(BRIDGE_LOG_INFO, "shutdown reached", reach_dim(), 0);
     return (0);
 }

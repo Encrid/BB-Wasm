@@ -3,12 +3,9 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
-#include <stddef.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "bridge_abi.h"
 #include "wasm_inside.h"
 
 BACKEND_EXPORT void instance_destroy(backend_instance_t *i)
@@ -57,26 +54,6 @@ static wasmtime_error_t *give_memory(backend_instance_t *i,
     return (error);
 }
 
-static bool knows_header(const backend_memory_import_t *memories,
-    uint32_t count, backend_err_t *err)
-{
-    uint32_t size = sizeof(bridge_header_t);
-    uint32_t k = 0;
-
-    while (k < count) {
-        if (!strcmp(memories[k].field, BRIDGE_PRIVATE))
-            memcpy(&size, (const uint8_t *)memories[k].memory->ptr
-                + offsetof(bridge_header_t, size), sizeof(size));
-        k++;
-    }
-    if (size == sizeof(bridge_header_t))
-        return (true);
-    snprintf(err->text, sizeof(err->text), "the header has %u bytes, and "
-        "this backend knows only a header of %u", size,
-        (uint32_t)sizeof(bridge_header_t));
-    return (false);
-}
-
 BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
     backend_err_t *err)
@@ -86,7 +63,7 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     wasm_trap_t *trap = nullptr;
     uint32_t k = 0;
 
-    if (!knows_header(memories, count, err))
+    if (!wasm_knows_header(m, memories, count, err))
         return (nullptr);
     i = calloc(1, sizeof(*i));
     if (!i) {

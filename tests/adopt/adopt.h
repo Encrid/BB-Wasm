@@ -29,6 +29,7 @@ typedef struct {
     const char *timed;
     uint32_t cleared;
     uint32_t header;
+    uint32_t lend;
 } adopt_in_t;
 
 typedef struct {
