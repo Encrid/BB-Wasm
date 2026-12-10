@@ -1,0 +1,93 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include <stdio.h>
+
+#include "cases.h"
+
+static const bridge_setting_t TEST_TWIN[4][3] = {
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 7 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 4 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 7 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 7 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "help" } } },
+    { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
+        { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 8 } },
+        { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
+};
+
+static const bridge_setting_t TEST_REACH[8][4] = {
+    { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:Spot" } } },
+    { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:None" } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 1 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 2 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 4 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 8 } } },
+    { { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 6 } } },
+    { { .key = "ticks", .kind = BRIDGE_INT, .v = { .i = 5 } } },
+};
+
+static const char *const TEST_REACH_PHASES[] = {
+    "look", "change", "gone", "ask"
+};
+
+static const char *const TEST_REACH_RUN[] = {
+    "look", "change", "gone", "look", "ask"
+};
+
+static void run_phases(host_t *h, const char *const *phases, uint32_t count)
+{
+    uint32_t i = 0;
+
+    while (i < count) {
+        printf("%s\n", phases[i]);
+        if (bridge_run_phase(h->w, phases[i]))
+            printf("  refused\n");
+        i++;
+    }
+}
+
+void test_run_twin(host_t *h)
+{
+    bridge_artifact_t a;
+
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:twin@0.1.0", "twin");
+    a.cfg.spawns = 8;
+    a.cfg.persistent = 64;
+    a.cfg.settings = TEST_TWIN[*h->arg - '0'];
+    a.cfg.setting_count = 3;
+    a.cfg.reloadable = BRIDGE_TRUE;
+    a.cfg.hot_reload = BRIDGE_TRUE;
+    host_load(h, &a);
+    host_run_frames_unsaid(h->w, 1);
+    if (h->arg[1] == 'r')
+        printf("reload: %d\n", bridge_reload(h->w, &a, 1));
+    host_run_frames_unsaid(h->w, h->arg[1] == 'r');
+    host_close(h);
+}
+
+void test_run_reach(host_t *h)
+{
+    bridge_artifact_t a;
+
+    h->cfg.phases = TEST_REACH_PHASES;
+    h->cfg.phase_count = 4;
+    h->cfg.budget.sparse_sets = 1;
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:reach@0.1.0", "twin-reach");
+    a.cfg.spawns = 8;
+    a.cfg.settings = TEST_REACH[*h->arg - '0'];
+    a.cfg.setting_count = 1;
+    host_load(h, &a);
+    run_phases(h, TEST_REACH_RUN, 5);
+    host_close(h);
+}
