@@ -44,5 +44,13 @@ The backend refuses a header of another size than `bridge_header_t` of the Bridg
 
 - `the header has <size> bytes, and this backend knows only a header of 136`
 
-So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/wasm_instance.c.md`.
+So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/wasm_header.c.md`.
+Each accessor of a cell reads the header in the private memory, so a module that reaches a cell imports that memory.
+The backend refuses an instance of such a module that gets no private memory:
+
+- `the instance has no private memory, so it has no header`
+
+A module that imports no private memory has no accessor of a cell, and reaches no cell.
+Bridge publishes the types of a module after its `init`, so the header of the first `init` holds no type.
+A read or a write of a cell in that `init` traps, and fails the load. A module gives first values through `BRIDGE_ATTACH`.
 Each release of BB-Wasm names the version of Bridge and the size of the header that it needs.

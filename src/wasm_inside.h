@@ -152,6 +152,10 @@ wasm_trap_t *wasm_call_offered(void *env, wasmtime_caller_t *caller,
 
 void wasm_set_limits(backend_instance_t *i);
 
+bool wasm_knows_header(const backend_module_t *m,
+    const backend_memory_import_t *memories, uint32_t count,
+    backend_err_t *err);
+
 BACKEND_EXPORT void instance_set_work_limit(backend_instance_t *i,
     uint64_t units);
 

@@ -195,6 +195,31 @@ static int edge_header(adopt_t *t)
     return (0);
 }
 
+static int edge_bare(adopt_t *t)
+{
+    backend_err_t err = {};
+    backend_module_t *module = adopt_compile(t, MODULE_DIR "/twin-check.wasm",
+        0, &err);
+    backend_memory_import_t lent[1] = {{ "bridge",
+        t->in.lend ? "private" : "shared", t->memory }};
+    uint32_t size = 136;
+    uint32_t kept;
+    backend_instance_t *i = nullptr;
+
+    if (!module)
+        return (adopt_fail("twin_check did not compile: %s", err.text));
+    memcpy(&kept, t->block + 132, sizeof(kept));
+    memcpy(t->block + 132, &size, sizeof(size));
+    i = t->api.instance_create(module, lent, 1, &err);
+    memcpy(t->block + 132, &kept, sizeof(kept));
+    printf("a module that imports a private memory, lent %s: %s\n",
+        t->in.lend ? "one" : "none", i ? "made" : err.text);
+    if (i)
+        t->api.instance_destroy(i);
+    t->api.module_destroy(module);
+    return (0);
+}
+
 static int edge_no_err(adopt_t *t, backend_instance_t *one)
 {
     if (t->api.instance_get_func(one, "missing", nullptr))
@@ -208,5 +233,6 @@ int adopt_check_edges(adopt_t *t, backend_instance_t *one)
     return (edge_keyless(t) || edge_wide(t) || edge_source(t)
         || edge_adopt_bad(t) || edge_imports(t) || edge_unmetered(t, one)
         || edge_own_grow(t) || edge_exports(t) || edge_trap(t)
-        || edge_trap_silent(t) || edge_three(t) || edge_header(t) || edge_no_err(t, one));
+        || edge_trap_silent(t) || edge_three(t) || edge_header(t) || edge_bare(t)
+        || edge_no_err(t, one));
 }
