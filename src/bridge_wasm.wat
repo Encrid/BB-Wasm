@@ -6,6 +6,13 @@
   (import "bridge" "private" (memory $private 1))
   (import "main" "memory" (memory $own 0))
 
+  (func $check_access (param $slot i32) (param $need i32)
+    (local $row i32)
+    (local.set $row (i32.load $private (i32.const 128)))
+    (if (i32.eqz (local.get $row)) (then (return)))
+    (if (i32.lt_u (i32.load8_u $private (i32.add (local.get $row) (local.get $slot)))
+          (local.get $need))
+      (then (unreachable))))
   (func $resolve (param $slot i32) (param $ab i64) (param $field i32)
         (param $width i32) (param $store i32) (result i32)
     (local $a i32) (local $b i32) (local $types i32) (local $tables i32)
@@ -14,6 +21,7 @@
     (local.set $b (i32.wrap_i64 (local.get $ab)))
     (local.set $types (i32.load $private (i32.const 40)))
     (if (i32.ge_u (local.get $slot) (local.get $types)) (then (unreachable)))
+    (call $check_access (local.get $slot) (i32.add (i32.const 1) (local.get $store)))
     (local.set $tables (i32.load $private (i32.const 44)))
     (local.set $stride (i32.load $private
       (i32.add (i32.load $private (i32.const 92)) (i32.mul (local.get $slot) (i32.const 4)))))
@@ -148,10 +156,12 @@
         (i64.extend_i32_u (i32.and (local.get $id) (i32.const 63))))) (i32.const 1)))))
     (i32.const 0))
 
-  (func $toggle_bits (param $slot i32) (param $table i32) (param $row i32) (result i32)
+  (func $toggle_bits (param $slot i32) (param $table i32) (param $row i32) (param $need i32)
+        (result i32)
     (local $types i32) (local $base i32)
     (local.set $types (i32.load $private (i32.const 40)))
     (if (i32.ge_u (local.get $slot) (local.get $types)) (then (unreachable)))
+    (call $check_access (local.get $slot) (local.get $need))
     (if (i32.ne (i32.load $private
           (i32.add (i32.load $private (i32.const 100)) (i32.mul (local.get $slot) (i32.const 4))))
           (i32.const 3))
@@ -169,14 +179,14 @@
       (i32.mul (i32.shr_u (local.get $row) (i32.const 6)) (i32.const 8))))
   (func (export "acc_is_on") (param $slot i32) (param $table i32) (param $row i32) (result i32)
     (i32.and (i32.wrap_i64 (i64.shr_u
-      (i64.load $shared (call $toggle_bits (local.get $slot) (local.get $table) (local.get $row)))
+      (i64.load $shared (call $toggle_bits (local.get $slot) (local.get $table) (local.get $row) (i32.const 1)))
       (i64.extend_i32_u (i32.and (local.get $row) (i32.const 63))))) (i32.const 1)))
   (func (export "acc_set_toggle") (param $slot i32) (param $table i32) (param $row i32) (param $on i32)
     (local $at i32) (local $word i64) (local $bit i64)
     (if (i32.eqz (i32.load $private
           (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
       (then (unreachable)))
-    (local.set $at (call $toggle_bits (local.get $slot) (local.get $table) (local.get $row)))
+    (local.set $at (call $toggle_bits (local.get $slot) (local.get $table) (local.get $row) (i32.const 2)))
     (local.set $bit (i64.shl (i64.const 1) (i64.extend_i32_u (i32.and (local.get $row) (i32.const 63)))))
     (local.set $word (i64.load $shared (local.get $at)))
     (i64.store $shared (local.get $at)
