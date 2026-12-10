@@ -20,9 +20,11 @@ It takes a slot, a packed location, a field, a width, and a flag that tells a st
 1. It traps if the slot is past the declared types, or a store names a read-only type.
 2. It traps if the field and the width run past the stride of the type.
 3. For a table or a toggle, it traps unless the row is below the row count. Then it returns the column base plus the row by the stride.
-4. For a singleton, it returns the kept cell of the slot.
-5. For a sparse set, it reads the cell for the id, and traps when the cell is 0.
-6. For a direct-indexed type, it tests the presence bit of the id, then takes the cell.
+4. For a singleton, it returns the kept cell of the slot. The location can hold any id.
+5. For a sparse set or a direct-indexed type, the location is the whole id. It traps for the id 0 and an index past the entity index.
+   It traps for a generation that is not the generation of the entry.
+6. For a sparse set, it reads the cell for the id, and traps when the cell is 0.
+7. For a direct-indexed type, it tests the presence bit of the id, then takes the cell.
 
 Each branch adds the field, and each one traps when a bound does not hold.
 The header points at the row counts and the blocks of the tables, which Bridge keeps in `$shared`.

@@ -44,7 +44,13 @@
           (i32.add (i32.load $private (i32.const 80)) (i32.mul (local.get $slot) (i32.const 4)))))
         (if (i32.eqz (local.get $base)) (then (unreachable)))
         (return (i32.add (local.get $base) (local.get $field)))))
+    (local.set $a (i32.wrap_i64 (local.get $ab)))
+    (if (i64.eqz (local.get $ab)) (then (unreachable)))
     (if (i32.ge_u (local.get $a) (i32.load $private (i32.const 52))) (then (unreachable)))
+    (if (i32.ne (i32.load $shared (i32.add (i32.add (i32.load $private (i32.const 48))
+            (i32.mul (local.get $a) (i32.const 12))) (i32.const 8)))
+          (i32.wrap_i64 (i64.shr_u (local.get $ab) (i64.const 32))))
+      (then (unreachable)))
     (local.set $base (i32.load $private
       (i32.add (i32.load $private (i32.const 80)) (i32.mul (local.get $slot) (i32.const 4)))))
     (if (i32.eq (local.get $kind) (i32.const 2))

@@ -41,7 +41,7 @@
 
     #define BRIDGE_COPY_GIVEN(copy) bridge_copy_given(copy)
     #define BRIDGE_FIND_GIVEN(copy, key) \
-        bridge_find_given(copy, key, sizeof(key) - 1)
+        bridge_find_given(copy, key, BRIDGE_TEXT_BYTES(key))
     #define BRIDGE_GIVEN_AT(copy, at) bridge_get_given_at(copy, at)
     #define BRIDGE_COPY_DESCRIPTION(ask) bridge_copy_description(ask)
     #define BRIDGE_DESCRIBED_AT(ask, at) bridge_get_described(ask, at)

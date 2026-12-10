@@ -8,17 +8,26 @@
 
     #include "bridge_wasm_acc.h"
 
-static inline uint32_t bridge_get_span_count(uint32_t query)
+static inline uint32_t bridge_get_query(uint32_t query)
 {
     uint32_t at = BRIDGE_HEADER(queries);
 
-    return (acc_get_own_32(at + query * sizeof(bridge_query_t)));
+    if (query >= (BRIDGE_HEADER(observers) - at) / sizeof(bridge_query_t))
+        __builtin_trap();
+    return (at + query * (uint32_t)sizeof(bridge_query_t));
+}
+
+static inline uint32_t bridge_get_span_count(uint32_t query)
+{
+    return (acc_get_own_32(bridge_get_query(query)));
 }
 
 static inline uint32_t bridge_get_span(uint32_t query, uint32_t i)
 {
-    uint32_t at = BRIDGE_HEADER(queries) + query * sizeof(bridge_query_t);
+    uint32_t at = bridge_get_query(query);
 
+    if (i >= acc_get_own_32(at))
+        __builtin_trap();
     return (acc_get_own_32(at + 4u) + i * BRIDGE_SPAN_SIZE);
 }
 
