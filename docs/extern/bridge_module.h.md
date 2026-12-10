@@ -1,0 +1,64 @@
+# include/bridge_module.h
+
+A module includes this header to use the module API of Bridge.
+BB-Native has a header with the same name and the same macros. Thus one module source builds for each backend.
+The include path picks the backend. This header pulls in `include/bridge_wasm.h` and maps each macro onto its imports and accessors.
+`BRIDGE_MODULE_WASM` is defined, so a module can test which backend it builds for.
+
+## The module and its exports
+
+| Macro | Meaning |
+| --- | --- |
+| `BRIDGE_MODULE` | Is written one time at file scope in one source of the module. Here it only checks that a pointer has 4 bytes. |
+| `BRIDGE_FUNC(name)` | Starts the definition of the export `name`, a function `int name(void)` that Bridge calls. |
+
+`BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG`, `BRIDGE_ADD_SYSTEM`, `BRIDGE_OBSERVER`, `BRIDGE_ATTACH`, `BRIDGE_GET`, `BRIDGE_SET` and `BRIDGE_LOG` are part of the API too.
+`docs/extern/bridge_wasm.h.md` and `docs/extern/bridge_wasm_log.h.md` give them.
+
+## Spans and triggers
+
+| Macro | Result |
+| --- | --- |
+| `BRIDGE_SPANS(query)` | The number of spans of a query. |
+| `BRIDGE_SPAN_TABLE(query, i)` | The table of the span `i` of a query. |
+| `BRIDGE_ROWS(table)` | The number of rows of a table. |
+| `BRIDGE_TRIGGERS(observer)` | The number of triggers of an observer. |
+| `BRIDGE_TRIGGER_ID(observer, i)` | The id of the trigger `i`. |
+| `BRIDGE_TRIGGER_EVENTS(observer, i)` | The events of the trigger `i`. |
+
+## Entities
+
+| Macro | Result |
+| --- | --- |
+| `BRIDGE_SPAWN()` | Makes an entity, and gives its id. |
+| `BRIDGE_DESTROY(id)` | Destroys an entity. |
+| `BRIDGE_ATTACH_ZEROED(id, slot)` | Attaches the zero value of a slot. A tag can only take this attach. |
+| `BRIDGE_DETACH(id, slot)` | Detaches a component from an entity. |
+| `BRIDGE_IS_ALIVE(id)` | True if the id is not 0 and names a live entity. |
+| `BRIDGE_ENTITY(table, row)` | The id of a row. |
+| `BRIDGE_LOCATION(id)` | The table in the high 32 bits and the row in the low 32 bits. All the bits are 1 for a dead id. |
+| `BRIDGE_LOCATION_TABLE(at)` | The table of a location. |
+| `BRIDGE_LOCATION_ROW(at)` | The row of a location. |
+
+## Cells
+
+| Macro | Result |
+| --- | --- |
+| `BRIDGE_HAS(slot, id)` | True if an entity has a value of a slot that a table does not keep. |
+| `BRIDGE_IS_ON(slot, table, row)` | True if the bit of a toggle is set. |
+| `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Sets or clears the bit of a toggle. |
+
+## Settings, descriptions and arenas
+
+| Macro | Result |
+| --- | --- |
+| `BRIDGE_COPY_GIVEN(copy)` | Copies the settings given before init into the room of a `bridge_given_copy_t`. |
+| `BRIDGE_FIND_GIVEN(copy, key)` | Finds a setting by its key, and gives null if no setting has it. `key` is a string literal. |
+| `BRIDGE_GIVEN_AT(copy, at)` | The bytes of the copy at an offset of the settings, for example the bytes of a text. |
+| `BRIDGE_COPY_DESCRIPTION(ask)` | Asks for a type by its name or index. It fills the room of a `bridge_ask_t`, and gives the size. |
+| `BRIDGE_DESCRIBED_AT(ask, at)` | The bytes of the copy at an offset of the description. |
+| `BRIDGE_ALLOC(len)` | Takes bytes of the persistent arena, and gives their offset. |
+| `BRIDGE_COPY_TO_SHARED(at, from, len)` | Copies bytes of the module to the shared memory. |
+| `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |
+
+`docs/extern/bridge_wasm_given.h.md` and `docs/extern/bridge_wasm_describe.h.md` give the two copies.
