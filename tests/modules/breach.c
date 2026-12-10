@@ -71,9 +71,9 @@ BRIDGE_EXPORT(breach) int breach(void)
     acc_set_own_32(BRIDGE_HEADER(queries) - 4, 0);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "below", BREACH_ENTITIES, 0);
 #elif defined(BREACH_SPARSE)
-    (void)BRIDGE_GET(marked_t, by, marked, 1u << 20, 0);
+    (void)BRIDGE_GET_ID(marked_t, by, marked, (uint64_t)1 << 20);
 #elif defined(BREACH_DIRECT)
-    (void)BRIDGE_GET(marked_t, by, dotted, 1u << 20, 0);
+    (void)BRIDGE_GET_ID(marked_t, by, dotted, (uint64_t)1 << 20);
 #elif defined(BREACH_TO_SHARED)
     uint32_t word = 0;
 

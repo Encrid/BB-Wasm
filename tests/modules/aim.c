@@ -24,7 +24,7 @@ static uint32_t add_aims(uint32_t span, uint32_t *found, uint32_t *sum)
     while (r < count) {
         id = bridge_get_entity(table, r);
         if (bridge_has(aim, id)) {
-            *sum += BRIDGE_GET(aim_t, at, aim, (uint32_t)id, 0);
+            *sum += BRIDGE_GET_ID(aim_t, at, aim, id);
             (*found)++;
         }
         r++;

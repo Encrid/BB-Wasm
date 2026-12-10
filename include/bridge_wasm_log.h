@@ -9,7 +9,8 @@
     #include "bridge_wasm_scratch.h"
 
     #define BRIDGE_LOG(level, text, a0, a1) \
-        bridge_log(level, &(bridge_line_t){ text, sizeof(text) - 1, a0, a1 })
+        bridge_log(level, &(bridge_line_t){ text, BRIDGE_TEXT_BYTES(text), \
+            a0, a1 })
     #define BRIDGE_RECORD(field) \
         ((uint32_t)offsetof(bridge_log_record_t, field))
 

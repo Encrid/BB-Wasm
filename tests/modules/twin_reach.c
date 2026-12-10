@@ -32,7 +32,7 @@ static void look_row(uint32_t table, uint32_t r)
     uint32_t alive = BRIDGE_IS_ALIVE(id) ? 100u : 0u;
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach row", alive + has * 10u + on,
-        has ? BRIDGE_GET(marked_t, by, mark, (uint32_t)id, 0) : 0u);
+        has ? BRIDGE_GET_ID(marked_t, by, mark, id) : 0u);
     if (!(keep & 4))
         BRIDGE_SET_TOGGLE(lit, table, r, !on);
 }

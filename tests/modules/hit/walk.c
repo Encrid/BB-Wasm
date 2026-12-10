@@ -15,7 +15,7 @@ static uint32_t add_hits(uint32_t span, uint32_t *sum)
 
     while (r < count) {
         id = bridge_get_entity(table, r);
-        *sum += BRIDGE_GET(hit_t, by, hit, (uint32_t)id, 0);
+        *sum += BRIDGE_GET_ID(hit_t, by, hit, id);
         r++;
     }
     return (count);
@@ -46,7 +46,7 @@ static uint32_t add_reached(uint32_t span, uint32_t *found, uint32_t *sum)
     while (r < count) {
         id = bridge_get_entity(table, r);
         if (bridge_has(hit, id)) {
-            *sum += BRIDGE_GET(hit_t, by, hit, (uint32_t)id, 0);
+            *sum += BRIDGE_GET_ID(hit_t, by, hit, id);
             (*found)++;
         }
         r++;
