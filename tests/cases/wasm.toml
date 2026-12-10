@@ -506,6 +506,8 @@ rows = [
     { name = "reach-no-tag", in = "reach-no-tag", claims = { matches = ["game:reach@0\\.1\\.0/look: reach spans 1 0.*game:reach@0\\.1\\.0/look: reach spans 1 0.*alive"] }, false = "BRIDGE_DECLARE_TAG-a-tag-puts-a-row-in-its-own-table" },
     { name = "reach-a-mark-of-6", in = "reach-a-mark-of-6", claims = { matches = ["game:reach@0\\.1\\.0/look: reach row 111 6.*alive"] }, false = "BRIDGE_GET-a-sparse-set-read-by-an-id" },
     { name = "reach-ticks-from-5", in = "reach-ticks-from-5", claims = { matches = ["game:reach@0\\.1\\.0/look: reach ticks 1 6.*alive"] }, false = "BRIDGE_GET-a-singleton-read" },
+    { name = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", in = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 1010 1000.*alive"] }, false = "reach-no-mark-on-first" },
+    { name = "reach-no-mark-on-first", in = "reach-no-mark-on-first", claims = { matches = ["game:reach@0\\.1\\.0/look: reach has 1000 1000.*game:reach@0\\.1\\.0/look: reach has 1000 1000.*alive"] }, false = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without" },
 ]
 
 [[case]]
