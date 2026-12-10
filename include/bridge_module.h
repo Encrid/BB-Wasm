@@ -1,0 +1,55 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#ifndef BRIDGE_MODULE_H
+    #define BRIDGE_MODULE_H
+
+    #include "bridge_wasm.h"
+
+    #define BRIDGE_MODULE_WASM
+
+    #define BRIDGE_MODULE static_assert(sizeof(void *) == 4)
+    #define BRIDGE_FUNC(name) BRIDGE_EXPORT(name) int name(void)
+
+    #define BRIDGE_SPANS(query) bridge_get_span_count(query)
+    #define BRIDGE_SPAN_TABLE(query, i) \
+        bridge_get_span_table(bridge_get_span(query, i))
+    #define BRIDGE_ROWS(table) acc_get_rows(table)
+    #define BRIDGE_TRIGGERS(observer) bridge_get_trigger_count(observer)
+    #define BRIDGE_TRIGGER_ID(observer, i) \
+        bridge_get_trigger_id(bridge_get_trigger(observer, i))
+    #define BRIDGE_TRIGGER_EVENTS(observer, i) \
+        bridge_get_trigger_events(bridge_get_trigger(observer, i))
+
+    #define BRIDGE_SPAWN() bridge_spawn()
+    #define BRIDGE_DESTROY(id) bridge_destroy(id)
+    #define BRIDGE_ATTACH_ZEROED(id, slot) \
+        bridge_attach(id, slot, BRIDGE_ZEROED)
+    #define BRIDGE_DETACH(id, slot) bridge_detach(id, slot)
+    #define BRIDGE_IS_ALIVE(id) bridge_is_alive(id)
+    #define BRIDGE_ENTITY(table, row) acc_get_entity(table, row)
+    #define BRIDGE_LOCATION(id) acc_get_location(id)
+    #define BRIDGE_LOCATION_TABLE(at) bridge_get_entity_table(at)
+    #define BRIDGE_LOCATION_ROW(at) bridge_get_entity_row(at)
+
+    #define BRIDGE_HAS(slot, id) bridge_has(slot, id)
+    #define BRIDGE_IS_ON(slot, table, row) bridge_is_on(slot, table, row)
+    #define BRIDGE_SET_TOGGLE(slot, table, row, on) \
+        bridge_set_toggle(slot, table, row, on)
+
+    #define BRIDGE_COPY_GIVEN(copy) bridge_copy_given(copy)
+    #define BRIDGE_FIND_GIVEN(copy, key) \
+        bridge_find_given(copy, key, sizeof(key) - 1)
+    #define BRIDGE_GIVEN_AT(copy, at) bridge_get_given_at(copy, at)
+    #define BRIDGE_COPY_DESCRIPTION(ask) bridge_copy_description(ask)
+    #define BRIDGE_DESCRIBED_AT(ask, at) bridge_get_described(ask, at)
+
+    #define BRIDGE_ALLOC(len) bridge_alloc(len)
+    #define BRIDGE_COPY_TO_SHARED(at, from, len) \
+        acc_copy_to_shared(at, from, len)
+    #define BRIDGE_COPY_FROM_SHARED(to, at, len) \
+        acc_copy_from_shared(to, at, len)
+
+#endif
