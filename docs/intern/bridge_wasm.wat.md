@@ -18,15 +18,20 @@ It takes a slot, a packed location, a field, a width, and a flag that tells a st
 `$resolve` reads the capability table from the private header, and branches on the `kind` of the slot:
 
 1. It traps if the slot is past the declared types, or a store names a read-only type.
-2. It traps if the field and the width run past the stride of the type.
-3. For a table or a toggle, it traps unless the row is below the row count. Then it returns the column base plus the row by the stride.
-4. For a singleton, it returns the kept cell of the slot. The location can hold any id.
-5. For a sparse set or a direct-indexed type, the location is the whole id. It traps for the id 0 and an index past the entity index.
+2. `$check_access` traps if the row of access of the system that runs denies the slot.
+3. It traps if the field and the width run past the stride of the type.
+4. For a table or a toggle, it traps unless the row is below the row count. Then it returns the column base plus the row by the stride.
+5. For a singleton, it returns the kept cell of the slot. The location can hold any id.
+6. For a sparse set or a direct-indexed type, the location is the whole id. It traps for the id 0 and an index past the entity index.
    It traps for a generation that is not the generation of the entry.
-6. For a sparse set, it reads the cell for the id, and traps when the cell is 0.
-7. For a direct-indexed type, it tests the presence bit of the id, then takes the cell.
+7. For a sparse set, it reads the cell for the id, and traps when the cell is 0.
+8. For a direct-indexed type, it tests the presence bit of the id, then takes the cell.
 
 Each branch adds the field, and each one traps when a bound does not hold.
+
+`$check_access` reads `access` of the header, at offset 128. It is 0 while no system runs, and then only the grant counts.
+Else it is the private offset of the row of the system or the observer that runs, with a byte for each slot.
+A load needs `BRIDGE_READ` or more in the byte of the slot, and a store needs `BRIDGE_WRITE`.
 The header points at the row counts and the blocks of the tables, which Bridge keeps in `$shared`.
 
 ## The accessors
@@ -37,7 +42,7 @@ Each accessor below builds on `$resolve` or reads the header the same way:
 - `acc_get_location` gives the table and the row of an id, or all ones when the id is dead. `acc_get_entity` gives the id of a row, from the block of its table.
 - `acc_get_rows` gives the row count of a table. It traps when the id is past the tables of the header.
 - `acc_has` tells whether a sparse, direct-indexed, or singleton slot holds a value for an id.
-- `acc_is_on` and `acc_set_toggle` read and write the presence bit of a row of a toggle.
+- `acc_is_on` and `acc_set_toggle` read and write the presence bit of a row of a toggle. `$toggle_bits` checks the slot and calls `$check_access` for both.
 - `acc_get_own_32`, `acc_get_own_64` and `acc_set_own_32` reach the private memory. `acc_set_own_32` writes 4 bytes, and traps unless all 4 stay below the published table.
   It also traps below the scratch arena, except at the 2 fields that a module writes: `scratch_used` at offset 12 and `ring_head` at offset 24.
 - `acc_copy_to_private` copies into the scratch region: from the scratch arena, and below the published table. `acc_copy_from_private` copies out of the same region.

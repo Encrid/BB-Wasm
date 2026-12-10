@@ -124,27 +124,33 @@ static void populate(void)
 BRIDGE_EXPORT(init) int init(void)
 {
 #if defined(BREACH_FIELD)
-    bridge_term_t term[1] = {{ 0, BRIDGE_WRITE, BRIDGE_AND, 0 }};
+    bridge_term_t term[2] = {{ 0, BRIDGE_WRITE, BRIDGE_AND, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
 #else
-    bridge_term_t term[1] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 }};
+    bridge_term_t term[2] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
 #endif
+    uint32_t count = 1;
 
     position = BRIDGE_COMPONENT("game:Position", position_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
 #if defined(BREACH_TOGGLE) || defined(BREACH_OK)
     lit = BRIDGE_COMPONENT("game:Lit", marked_t, BRIDGE_DELETE,
         BRIDGE_TOGGLE, BRIDGE_ON_DESTROY_REMOVE);
+    term[count++].slot = lit;
 #endif
 #if defined(BREACH_SPARSE)
     marked = BRIDGE_COMPONENT("game:Mark", marked_t, BRIDGE_DELETE,
         BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
+    term[count++].slot = marked;
 #endif
 #if defined(BREACH_DIRECT)
     dotted = BRIDGE_COMPONENT("game:Dot", marked_t, BRIDGE_DELETE,
         BRIDGE_DIRECT_INDEXED, BRIDGE_ON_DESTROY_REMOVE);
+    term[count++].slot = dotted;
 #endif
     term[0].slot = position;
-    moving = BRIDGE_ADD_SYSTEM("breach", "update", term, 1, nullptr, 0,
+    moving = BRIDGE_ADD_SYSTEM("breach", "update", term, count, nullptr, 0,
         nullptr, 0);
     populate();
     return (0);

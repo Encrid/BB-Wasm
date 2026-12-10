@@ -28,6 +28,7 @@ typedef struct {
     const char *stray;
     const char *timed;
     uint32_t cleared;
+    uint32_t header;
 } adopt_in_t;
 
 typedef struct {

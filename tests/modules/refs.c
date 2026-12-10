@@ -57,12 +57,14 @@ BRIDGE_EXPORT(check) int check(void)
 BRIDGE_EXPORT(init) int init(void)
 {
     position_t p = { 0.0f, 0.0f };
+    bridge_term_t seen[1] = {{ 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
     uint32_t i = 0;
 
     position = BRIDGE_COMPONENT("game:Position", position_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     BRIDGE_ADD_SYSTEM("cull", "update", nullptr, 0, nullptr, 0, nullptr, 0);
-    BRIDGE_ADD_SYSTEM("check", "present", nullptr, 0, nullptr, 0, nullptr, 0);
+    seen[0].slot = position;
+    BRIDGE_ADD_SYSTEM("check", "present", seen, 1, nullptr, 0, nullptr, 0);
     while (i < ENTITIES) {
         p.x = (float)i;
         ids[i] = bridge_spawn();
