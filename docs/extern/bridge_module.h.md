@@ -44,7 +44,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 
 | Macro | Result |
 | --- | --- |
-| `BRIDGE_HAS(slot, id)` | True if an entity has a value of a slot that a table does not keep. |
+| `BRIDGE_HAS(slot, id)` | True if a live entity has the component, in each storage kind. A singleton answers the same for any id. |
 | `BRIDGE_IS_ON(slot, table, row)` | True if the bit of a toggle is set. |
 | `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Sets or clears the bit of a toggle. |
 
