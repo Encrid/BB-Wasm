@@ -25,6 +25,11 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_TRIGGERS(observer)` | The number of triggers of an observer. |
 | `BRIDGE_TRIGGER_ID(observer, i)` | The id of the trigger `i`. |
 | `BRIDGE_TRIGGER_EVENTS(observer, i)` | The events of the trigger `i`. |
+| `BRIDGE_SORT(query, T, field, slot)` | Sorts the rows of a query by a field of a scalar type, and gives a `bridge_sorted_t`. |
+| `BRIDGE_SORT_BY(query, compare)` | Sorts the rows of a query by a function of the module. |
+| `BRIDGE_SORTED_ID(sorted, i)` | The id at `i` of a sorted list. |
+
+The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 
 ## Entities
 

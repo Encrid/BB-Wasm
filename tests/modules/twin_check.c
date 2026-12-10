@@ -56,6 +56,19 @@ static void poke_list(bool bad)
         (void)BRIDGE_TRIGGERS(bad ? 99u : hearing);
 }
 
+static void poke_sort(bool bad)
+{
+    bridge_sorted_t s = BRIDGE_SORT_BY(poking, nullptr);
+    bridge_sorted_t forged = { probe <= 62 ? 0u : UINT32_MAX - 8u, 1 };
+
+    if (probe <= 58)
+        (void)BRIDGE_SORTED_ID(s, bad ? s.count : s.count - 1);
+    else if (probe <= 60)
+        s = BRIDGE_SORT(poking, marked_t, by, bad ? 99u : lit);
+    else
+        (void)BRIDGE_SORTED_ID(bad ? forged : s, 0);
+}
+
 static void poke_value(uint32_t table, bool bad)
 {
     uint8_t small = 1;
@@ -134,6 +147,8 @@ BRIDGE_FUNC(poke)
         poke_list(bad);
     else if (probe >= 25 && probe <= 32)
         poke_value(table, bad);
+    else if (probe >= 57)
+        poke_sort(bad);
     else if (probe >= 33)
         poke_more(table, bad);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "check passed", (uint32_t)probe, 0);
