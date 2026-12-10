@@ -22,7 +22,7 @@ static const bridge_setting_t TEST_TWIN[4][3] = {
         { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
 };
 
-static const bridge_setting_t TEST_REACH[9][4] = {
+static const bridge_setting_t TEST_REACH[10][4] = {
     { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:Spot" } } },
     { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:None" } } },
     { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 1 } } },
@@ -32,6 +32,7 @@ static const bridge_setting_t TEST_REACH[9][4] = {
     { { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 6 } } },
     { { .key = "ticks", .kind = BRIDGE_INT, .v = { .i = 5 } } },
     { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 18 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 32 } } },
 };
 
 static const char *const TEST_REACH_PHASES[] = {
@@ -82,6 +83,7 @@ void test_run_reach(host_t *h)
     h->cfg.phases = TEST_REACH_PHASES;
     h->cfg.phase_count = 4;
     h->cfg.budget.sparse_sets = 1;
+    h->cfg.budget.direct_indexed = 1;
     if (host_open(h))
         return;
     host_state_wasm(&a, "game:reach@0.1.0", "twin-reach");

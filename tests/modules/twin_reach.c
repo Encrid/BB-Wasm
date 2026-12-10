@@ -13,6 +13,7 @@ static uint32_t mark;
 static uint32_t lit;
 static uint32_t ticks;
 static uint32_t flag;
+static uint32_t near;
 static uint32_t looking;
 static uint32_t hearing;
 static uint64_t first;
@@ -43,6 +44,8 @@ static uint32_t has_kinds(uint64_t id)
     has += BRIDGE_HAS(mark, id) ? 10u : 0u;
     has += BRIDGE_HAS(flag, id) ? 100u : 0u;
     has += BRIDGE_HAS(ticks, id) ? 1000u : 0u;
+    has += BRIDGE_HAS(lit, id) ? 10000u : 0u;
+    has += BRIDGE_HAS(near, id) ? 100000u : 0u;
     return (has);
 }
 
@@ -64,6 +67,8 @@ BRIDGE_FUNC(look)
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach spans", BRIDGE_SPANS(looking), 0);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach has", has_kinds(first),
         has_kinds(second));
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "reach stale",
+        has_kinds(first + (keep & 32 ? 0 : (uint64_t)1 << 32)), 0);
     BRIDGE_SET(marked_t, by, ticks, 0, 0,
         BRIDGE_GET(marked_t, by, ticks, 0, 0) + 1u);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach ticks", BRIDGE_HAS(ticks, 0) ? 1u : 0u,
@@ -92,6 +97,7 @@ BRIDGE_FUNC(gone)
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach gone",
         BRIDGE_IS_ALIVE(second) ? 1u : 0u, dead);
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "reach has gone", has_kinds(second), 0);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach first",
         BRIDGE_IS_ALIVE(first) ? 1u : 0u, BRIDGE_HAS(mark, first) ? 1u : 0u);
     return (0);
@@ -142,6 +148,8 @@ static void declare_types(void)
         BRIDGE_DELETE, BRIDGE_SINGLETON, BRIDGE_ON_DESTROY_REMOVE);
     flag = BRIDGE_DECLARE_TAG("game:Flag", BRIDGE_DELETE, BRIDGE_TABLE,
         BRIDGE_ON_DESTROY_REMOVE);
+    near = BRIDGE_COMPONENT("game:Near", marked_t, BRIDGE_DELETE,
+        BRIDGE_DIRECT_INDEXED, BRIDGE_ON_DESTROY_REMOVE);
 }
 
 static void declare_all(void)
@@ -220,6 +228,7 @@ BRIDGE_FUNC(init)
     first = make_spot(1.0f);
     if (!(keep & 16))
         BRIDGE_ATTACH(first, mark, m);
+    BRIDGE_ATTACH(first, near, t);
     second = make_spot(2.0f);
     if (!(keep & 8))
         BRIDGE_ATTACH_ZEROED(second, flag);
