@@ -19,30 +19,35 @@
 
     #define BRIDGE_DECLARE(kind, name, T, on_unload, storage, on_destroy) \
         bridge_declare(BRIDGE_STATE(bridge_declaration_t, \
-            bridge_put(name, sizeof(name) - 1), sizeof(name) - 1, kind, \
-            sizeof(T), alignof(T), \
-            bridge_put(T##_desc, sizeof(T##_desc) - 1), sizeof(T##_desc) - 1, \
+            bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
+            BRIDGE_TEXT_BYTES(name), kind, sizeof(T), alignof(T), \
+            bridge_put(T##_desc, BRIDGE_TEXT_BYTES(T##_desc)), \
+            BRIDGE_TEXT_BYTES(T##_desc), \
             on_unload, storage, on_destroy))
     #define BRIDGE_COMPONENT(name, T, on_unload, storage, on_destroy) \
         BRIDGE_DECLARE(BRIDGE_STRUCT, name, T, on_unload, storage, on_destroy)
 
     #define BRIDGE_DECLARE_TAG(name, on_unload, storage, on_destroy) \
         bridge_declare(BRIDGE_STATE(bridge_declaration_t, \
-            bridge_put(name, sizeof(name) - 1), sizeof(name) - 1, BRIDGE_TAG, \
+            bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
+            BRIDGE_TEXT_BYTES(name), BRIDGE_TAG, \
             0, 1, 0, 0, on_unload, storage, on_destroy))
 
     #define BRIDGE_ADD_SYSTEM(name, phase, terms, count, changes, \
         change_count, before, before_count) \
         bridge_add_system(BRIDGE_STATE(bridge_system_statement_t, \
-            bridge_put(name, sizeof(name) - 1), sizeof(name) - 1, \
-            bridge_put(phase, sizeof(phase) - 1), sizeof(phase) - 1, \
+            bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
+            BRIDGE_TEXT_BYTES(name), \
+            bridge_put(phase, BRIDGE_TEXT_BYTES(phase)), \
+            BRIDGE_TEXT_BYTES(phase), \
             bridge_put(terms, (count) * sizeof(bridge_term_t)), count, \
             BRIDGE_PUT_SLOTS(changes, change_count), change_count, \
             BRIDGE_PUT_SLOTS(before, before_count), before_count))
     #define BRIDGE_OBSERVER(name, events, terms, count, changes, \
         change_count, before, before_count) \
         bridge_observe(BRIDGE_STATE(bridge_observer_statement_t, \
-            bridge_put(name, sizeof(name) - 1), sizeof(name) - 1, events, \
+            bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
+            BRIDGE_TEXT_BYTES(name), events, \
             bridge_put(terms, (count) * sizeof(bridge_term_t)), count, \
             BRIDGE_PUT_SLOTS(changes, change_count), change_count, \
             BRIDGE_PUT_SLOTS(before, before_count), before_count))
@@ -50,9 +55,15 @@
         bridge_put(slots, (count) * sizeof(uint32_t))
 
     #define BRIDGE_ATTACH(id, slot, value) \
-        bridge_attach(id, slot, bridge_lend(&(value), sizeof(value)))
+        bridge_attach_sized(id, slot, &(value), sizeof(value))
 
     #define BRIDGE_AT(a, b) (((uint64_t)(uint32_t)(a) << 32) | (uint32_t)(b))
+    #define BRIDGE_GET_ID(T, field, slot, id) \
+        BRIDGE_GET_(((T *)0)->field)(slot, (uint64_t)(id), \
+            (uint32_t)offsetof(T, field))
+    #define BRIDGE_SET_ID(T, field, slot, id, value) \
+        BRIDGE_SET_(((T *)0)->field)(slot, (uint64_t)(id), \
+            (uint32_t)offsetof(T, field), (value))
     #define BRIDGE_GET(T, field, slot, a, b) \
         BRIDGE_GET_(((T *)0)->field)(slot, BRIDGE_AT(a, b), \
             (uint32_t)offsetof(T, field))

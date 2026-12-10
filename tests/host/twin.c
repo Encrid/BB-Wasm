@@ -4,6 +4,7 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "cases.h"
 
@@ -92,5 +93,35 @@ void test_run_reach(host_t *h)
     a.cfg.setting_count = 1;
     host_load(h, &a);
     run_phases(h, TEST_REACH_RUN, 5);
+    host_close(h);
+}
+
+static const char *const TEST_CHECK_PHASES[] = { "poke" };
+
+static const char *const TEST_CHECK_RUN[] = { "poke", "poke" };
+
+static const char *const TEST_CHECK_READ[] = { "seen:Spot" };
+
+void test_run_check(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT,
+        .v = { .i = atoi(h->arg) } };
+
+    h->cfg.phases = TEST_CHECK_PHASES;
+    h->cfg.phase_count = 1;
+    h->cfg.budget.sparse_sets = 1;
+    h->cfg.budget.direct_indexed = 1;
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:check@0.1.0", "twin-check");
+    a.cfg.spawns = 8;
+    a.cfg.persistent = 64;
+    a.cfg.settings = &probe;
+    a.cfg.setting_count = 1;
+    a.cfg.read = TEST_CHECK_READ;
+    a.cfg.read_count = 1;
+    host_load(h, &a);
+    run_phases(h, TEST_CHECK_RUN, 2);
     host_close(h);
 }
