@@ -22,7 +22,7 @@ static const bridge_setting_t TEST_TWIN[4][3] = {
         { .key = "label", .kind = BRIDGE_STRING, .v = { .s = "hello" } } },
 };
 
-static const bridge_setting_t TEST_REACH[8][4] = {
+static const bridge_setting_t TEST_REACH[9][4] = {
     { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:Spot" } } },
     { { .key = "ask", .kind = BRIDGE_STRING, .v = { .s = "game:None" } } },
     { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 1 } } },
@@ -31,6 +31,7 @@ static const bridge_setting_t TEST_REACH[8][4] = {
     { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 8 } } },
     { { .key = "mark", .kind = BRIDGE_INT, .v = { .i = 6 } } },
     { { .key = "ticks", .kind = BRIDGE_INT, .v = { .i = 5 } } },
+    { { .key = "keep", .kind = BRIDGE_INT, .v = { .i = 18 } } },
 };
 
 static const char *const TEST_REACH_PHASES[] = {

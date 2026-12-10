@@ -36,6 +36,16 @@ static void look_row(uint32_t table, uint32_t r)
         BRIDGE_SET_TOGGLE(lit, table, r, !on);
 }
 
+static uint32_t has_kinds(uint64_t id)
+{
+    uint32_t has = BRIDGE_HAS(spot, id) ? 1u : 0u;
+
+    has += BRIDGE_HAS(mark, id) ? 10u : 0u;
+    has += BRIDGE_HAS(flag, id) ? 100u : 0u;
+    has += BRIDGE_HAS(ticks, id) ? 1000u : 0u;
+    return (has);
+}
+
 BRIDGE_FUNC(look)
 {
     uint32_t s = 0;
@@ -52,6 +62,8 @@ BRIDGE_FUNC(look)
         s++;
     }
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach spans", BRIDGE_SPANS(looking), 0);
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "reach has", has_kinds(first),
+        has_kinds(second));
     BRIDGE_SET(marked_t, by, ticks, 0, 0,
         BRIDGE_GET(marked_t, by, ticks, 0, 0) + 1u);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "reach ticks", BRIDGE_HAS(ticks, 0) ? 1u : 0u,
@@ -206,7 +218,8 @@ BRIDGE_FUNC(init)
     m.by = (uint32_t)mark_by;
     t.by = (uint32_t)ticks_from;
     first = make_spot(1.0f);
-    BRIDGE_ATTACH(first, mark, m);
+    if (!(keep & 16))
+        BRIDGE_ATTACH(first, mark, m);
     second = make_spot(2.0f);
     if (!(keep & 8))
         BRIDGE_ATTACH_ZEROED(second, flag);
