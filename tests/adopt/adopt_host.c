@@ -34,6 +34,38 @@ static backend_instance_t *make_host(adopt_t *t, backend_module_t **host,
     return (i);
 }
 
+static int find_stub([[maybe_unused]] void *ud,
+    [[maybe_unused]] const uint64_t *args, uint64_t *results)
+{
+    results[0] = 7;
+    return (0);
+}
+
+static int check_find(adopt_t *t)
+{
+    static const enum backend_type one[1] = { BACKEND_I32 };
+    backend_sig_t sig = { .params = one, .param_count = 1, .results = one,
+        .result_count = 1 };
+    backend_entry_t find = { "bridge", "find", find_stub, nullptr, &sig };
+    backend_module_t *seek = adopt_compile(t, MODULE_DIR "/seek.wasm", 0,
+        &t->err);
+    backend_instance_t *i = seek ? t->api.instance_create(seek, nullptr, 0,
+        &t->err) : nullptr;
+    int32_t status = -1;
+
+    if (!i)
+        return (adopt_fail("seek did not make an instance: %s", t->err.text));
+    if (t->in.find)
+        (void)t->api.define_func(i, &find, &t->err);
+    if (adopt_run(t, i, "init", &status))
+        printf("a module that imports find, unset: %s\n", t->err.text);
+    else
+        printf("a module that imports find, set: answered %d\n", status);
+    t->api.instance_destroy(i);
+    t->api.module_destroy(seek);
+    return (0);
+}
+
 int adopt_check_host_function(adopt_t *t)
 {
     backend_module_t *host;
@@ -46,7 +78,7 @@ int adopt_check_host_function(adopt_t *t)
         status);
     t->api.instance_destroy(i);
     t->api.module_destroy(host);
-    return (0);
+    return (check_find(t));
 }
 
 static int call_timed(adopt_t *t, backend_instance_t *i, backend_func_t *f,

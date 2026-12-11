@@ -19,4 +19,10 @@ static inline void bridge_set_toggle(uint32_t slot, uint32_t table,
     acc_set_toggle(slot, table, row, on);
 }
 
+static inline uint32_t bridge_next_on(uint32_t slot, uint32_t table,
+    uint32_t row)
+{
+    return (acc_next_on(slot, table, row));
+}
+
 #endif
