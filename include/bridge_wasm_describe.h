@@ -24,8 +24,9 @@ static inline uint32_t bridge_copy_description(bridge_ask_t *a)
     uint32_t size;
 
     a->out = bridge_take_scratch(a->room);
-    size = bridge_describe(BRIDGE_STATE(bridge_lookup_t, name, a->name_len,
-        a->index, a->out, a->room));
+    size = bridge_describe(BRIDGE_STATE(bridge_lookup_t,
+        sizeof(bridge_lookup_t), name, a->name_len, a->index, a->out,
+        a->room));
     if (size && size <= a->room)
         acc_copy_from_private(a->to, a->out, size);
     acc_set_own_32(offsetof(bridge_header_t, scratch_used), used);
@@ -37,8 +38,8 @@ static inline uint32_t bridge_find_type(const char *name, uint32_t name_len,
 {
     uint32_t used = BRIDGE_HEADER(scratch_used);
     uint32_t at = name_len ? bridge_put(name, name_len) : 0;
-    uint32_t slot = bridge_find(BRIDGE_STATE(bridge_lookup_t, at, name_len,
-        index, 0, 0));
+    uint32_t slot = bridge_find(BRIDGE_STATE(bridge_lookup_t,
+        sizeof(bridge_lookup_t), at, name_len, index, 0, 0));
 
     acc_set_own_32(offsetof(bridge_header_t, scratch_used), used);
     return (slot);
