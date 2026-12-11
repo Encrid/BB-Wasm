@@ -34,4 +34,5 @@ A module keeps its import list and its export list, an instance keeps its bounds
 | `wasm_get_engine` | Declared here, given by `docs/intern/wasm_adopted.c.md`. |
 | `wasm_make_offered`, `wasm_make_types` and `wasm_call_offered` | Declared here, given by `docs/intern/wasm_offered.c.md`. |
 | `wasm_set_limits` and `instance_set_work_limit` | Declared here, given by `docs/intern/wasm_limits.c.md`. |
+| `wasm_knows_header` | Declared here, given by `docs/intern/wasm_header.c.md`. |
 | `wasm_find_func` | Declared here, given by `docs/intern/wasm_func.c.md`. |

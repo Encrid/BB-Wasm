@@ -76,7 +76,8 @@ static int64_t get_int(const bridge_given_t *g, int64_t otherwise)
 static void declare_all(bridge_given_copy_t *c)
 {
     bridge_term_t moved[1] = {{ 0, BRIDGE_WRITE, BRIDGE_AND, 0 }};
-    bridge_term_t heard[1] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 }};
+    bridge_term_t heard[2] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
 
     position = BRIDGE_COMPONENT("game:Position", position_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
@@ -86,9 +87,10 @@ static void declare_all(bridge_given_copy_t *c)
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     moved[0].slot = position;
     heard[0].slot = marked;
+    heard[1].slot = label;
     moving = BRIDGE_ADD_SYSTEM("move", "update", moved, 1, nullptr, 0,
         nullptr, 0);
-    hearing = BRIDGE_OBSERVER("hear", BRIDGE_ON_ENTER, heard, 1, nullptr, 0,
+    hearing = BRIDGE_OBSERVER("hear", BRIDGE_ON_ENTER, heard, 2, nullptr, 0,
         nullptr, 0);
     BRIDGE_COPY_GIVEN(c);
     step = get_int(BRIDGE_FIND_GIVEN(c, "step"), 1);

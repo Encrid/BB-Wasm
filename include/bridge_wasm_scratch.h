@@ -25,6 +25,12 @@ static inline uint32_t bridge_take_scratch(uint32_t len)
     return (BRIDGE_HEADER(scratch) + used);
 }
 
+static inline void bridge_set_own_64(uint32_t at, uint64_t v)
+{
+    acc_set_own_32(at, (uint32_t)v);
+    acc_set_own_32(at + 4u, (uint32_t)(v >> 32));
+}
+
 static inline uint32_t bridge_put(const void *bytes, uint32_t len)
 {
     uint32_t at = bridge_take_scratch(len);

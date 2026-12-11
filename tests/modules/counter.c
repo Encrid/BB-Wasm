@@ -54,14 +54,16 @@ BRIDGE_EXPORT(rosters) int rosters(void)
 
 BRIDGE_EXPORT(init) int init(void)
 {
-    bridge_term_t terms[1] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 }};
+    bridge_term_t terms[2] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 },
+        { 0, BRIDGE_READ, BRIDGE_OPTIONAL, 0 }};
 
     position = BRIDGE_COMPONENT("game:Position", position_t, BRIDGE_STRIP,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     roster = BRIDGE_COMPONENT("game:Roster", roster_t, BRIDGE_STRIP,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     terms[0].slot = position;
-    counting = BRIDGE_ADD_SYSTEM("count", "update", terms, 1, nullptr, 0, nullptr, 0);
+    terms[1].slot = roster;
+    counting = BRIDGE_ADD_SYSTEM("count", "update", terms, 2, nullptr, 0, nullptr, 0);
     terms[0].slot = roster;
     listing = BRIDGE_ADD_SYSTEM("rosters", "present", terms, 1, nullptr, 0, nullptr, 0);
     return (0);

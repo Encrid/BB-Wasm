@@ -32,6 +32,18 @@ static inline uint32_t bridge_copy_description(bridge_ask_t *a)
     return (size);
 }
 
+static inline uint32_t bridge_find_type(const char *name, uint32_t name_len,
+    uint32_t index)
+{
+    uint32_t used = BRIDGE_HEADER(scratch_used);
+    uint32_t at = name_len ? bridge_put(name, name_len) : 0;
+    uint32_t slot = bridge_find(BRIDGE_STATE(bridge_lookup_t, at, name_len,
+        index, 0, 0));
+
+    acc_set_own_32(offsetof(bridge_header_t, scratch_used), used);
+    return (slot);
+}
+
 static inline const void *bridge_get_described(const bridge_ask_t *a,
     uint32_t at)
 {

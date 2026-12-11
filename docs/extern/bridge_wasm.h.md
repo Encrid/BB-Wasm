@@ -30,5 +30,27 @@ The last three parameters fill the fields of `bridge_declaration_t` with the sam
 `BRIDGE_GET_ID` and `BRIDGE_SET_ID` read and write a field of the cell of an id, in a sparse set, a direct-indexed type or a singleton.
 They pass the whole id as the location, so a stale id traps: `docs/intern/bridge_wasm.wat.md`, *resolve*. A singleton takes any id.
 
+While a system or an observer runs, its terms bound what these four macros and the toggle macros reach.
+A read traps where the terms do not name the type, and a write traps where they do not state `BRIDGE_WRITE`.
+`docs/intern/bridge_wasm.wat.md`, *resolve*, gives the check. BB-Native fails a check at the same place.
+
 `BRIDGE_PUT_SLOTS` stages a list of slots in the arena; `BRIDGE_GET_` and `BRIDGE_SET_` begin the get and set accessors those two pick from.
 `docs/extern/bridge_wasm_acc.h.md` describes the accessors these macros build on.
+
+## The size of the header
+
+Bridge writes `size` of the header before the backend makes an instance.
+The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 136 bytes, with one line:
+
+- `the header has <size> bytes, and this backend knows only a header of 136`
+
+So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/wasm_header.c.md`.
+Each accessor of a cell reads the header in the private memory, so a module that reaches a cell imports that memory.
+The backend refuses an instance of such a module that gets no private memory:
+
+- `the instance has no private memory, so it has no header`
+
+A module that imports no private memory has no accessor of a cell, and reaches no cell.
+Bridge publishes the types of a module after its `init`, so the header of the first `init` holds no type.
+A read or a write of a cell in that `init` traps, and fails the load. A module gives first values through `BRIDGE_ATTACH`.
+Each release of BB-Wasm names the version of Bridge and the size of the header that it needs.

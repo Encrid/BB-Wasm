@@ -130,7 +130,7 @@ The first `zig build` of a version of zig on a machine takes longer, because zig
 3. It stops if no file matches the sources: `no file matches the sources of <name>`.
 4. It sets `{output}`, then `{work}`, `{sources}`, `{defines}`, `{include}`, `{link}`, `{archives}` and `{manifest}`, then `{flags}`, which can use them.
    `{flags}` holds the `flags` of the kind, then the `flags` of the artifact.
-   For the build of a changed copy, `tree` names its folder. Then it sets `{tree}`, and `{flags}` also holds the `probed` of the kind.
+   For the build of a changed copy, `tree` names its folder. Then it sets `{tree}`, and `{probed}` holds the `probed` of the kind, else nothing.
    With `inputs`, it also sets `{inputs}`: a folder after `--embed-dir=` for each file of the key.
    A file that is not there stops the build before it: `<file> is not there, and <name> reads it`.
 5. It makes the folder of the output, and the folder `obj`.

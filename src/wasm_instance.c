@@ -58,20 +58,21 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
     backend_err_t *err)
 {
-    backend_instance_t *i = calloc(1, sizeof(*i));
+    backend_instance_t *i;
     wasmtime_error_t *error = nullptr;
     wasm_trap_t *trap = nullptr;
     uint32_t k = 0;
 
+    if (!wasm_knows_header(m, memories, count, err))
+        return (nullptr);
+    i = calloc(1, sizeof(*i));
     if (!i) {
         wasm_fail(err, WASM_NO_MEMORY, nullptr, nullptr);
         return (nullptr);
     }
     open_store(i, m, count);
-    while (k < count && !error && !trap) {
-        error = give_memory(i, &memories[k], &trap);
-        k++;
-    }
+    while (k < count && !error && !trap)
+        error = give_memory(i, &memories[k++], &trap);
     if (!error && !trap)
         return (i);
     wasm_fail(err, "cannot give a module the memory it imports", error, trap);

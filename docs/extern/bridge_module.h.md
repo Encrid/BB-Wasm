@@ -25,6 +25,11 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_TRIGGERS(observer)` | The number of triggers of an observer. |
 | `BRIDGE_TRIGGER_ID(observer, i)` | The id of the trigger `i`. |
 | `BRIDGE_TRIGGER_EVENTS(observer, i)` | The events of the trigger `i`. |
+| `BRIDGE_SORT(query, T, field, slot)` | Sorts the rows of a query by a field of a scalar type, and gives a `bridge_sorted_t`. |
+| `BRIDGE_SORT_BY(query, compare)` | Sorts the rows of a query by a function of the module. |
+| `BRIDGE_SORTED_ID(sorted, i)` | The id at `i` of a sorted list. |
+
+The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 
 ## Entities
 
@@ -46,6 +51,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | --- | --- |
 | `BRIDGE_HAS(slot, id)` | True if a live entity has the component, in each storage kind. A singleton answers the same for any id. |
 | `BRIDGE_IS_ON(slot, table, row)` | True if the bit of a toggle is set. |
+| `BRIDGE_NEXT_ON(slot, table, row)` | The next row on from `row`, or the row count: `docs/extern/bridge_wasm_toggle.h.md`, *A walk of a toggle*. |
 | `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Sets or clears the bit of a toggle. |
 
 ## Settings, descriptions and arenas
@@ -57,6 +63,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_GIVEN_AT(copy, at)` | The bytes of the copy at an offset of the settings, for example the bytes of a text. |
 | `BRIDGE_COPY_DESCRIPTION(ask)` | Asks for a type by its name or index. It fills the room of a `bridge_ask_t`, and gives the size. |
 | `BRIDGE_DESCRIBED_AT(ask, at)` | The bytes of the copy at an offset of the description. |
+| `BRIDGE_FIND(name)`, `BRIDGE_FIND_INDEX(index)` | Find a slot: `docs/extern/bridge_wasm_describe.h.md`, *A slot by its name*. |
 | `BRIDGE_ALLOC(len)` | Takes bytes of the persistent arena, and gives their offset. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)` | Copies bytes of the module to the shared memory. |
 | `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |

@@ -38,6 +38,7 @@
     #define BRIDGE_IS_ON(slot, table, row) bridge_is_on(slot, table, row)
     #define BRIDGE_SET_TOGGLE(slot, table, row, on) \
         bridge_set_toggle(slot, table, row, on)
+    #define BRIDGE_NEXT_ON(slot, table, row) bridge_next_on(slot, table, row)
 
     #define BRIDGE_COPY_GIVEN(copy) bridge_copy_given(copy)
     #define BRIDGE_FIND_GIVEN(copy, key) \
@@ -45,11 +46,22 @@
     #define BRIDGE_GIVEN_AT(copy, at) bridge_get_given_at(copy, at)
     #define BRIDGE_COPY_DESCRIPTION(ask) bridge_copy_description(ask)
     #define BRIDGE_DESCRIBED_AT(ask, at) bridge_get_described(ask, at)
+    #define BRIDGE_FIND(name) \
+        bridge_find_type(name, BRIDGE_TEXT_BYTES(name), 0)
+    #define BRIDGE_FIND_INDEX(index) bridge_find_type(nullptr, 0, index)
 
     #define BRIDGE_ALLOC(len) bridge_alloc(len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \
         acc_copy_to_shared(at, from, len)
     #define BRIDGE_COPY_FROM_SHARED(to, at, len) \
         acc_copy_from_shared(to, at, len)
+
+    #define BRIDGE_SORT(query, T, field, slot) \
+        bridge_sort(query, &(bridge_sort_key_t){ slot, \
+            (uint32_t)offsetof(T, field), \
+            (uint32_t)sizeof(((T *)0)->field), \
+            BRIDGE_SORT_KIND(((T *)0)->field) }, nullptr)
+    #define BRIDGE_SORT_BY(query, compare) bridge_sort(query, nullptr, compare)
+    #define BRIDGE_SORTED_ID(sorted, i) bridge_get_sorted(sorted, i)
 
 #endif

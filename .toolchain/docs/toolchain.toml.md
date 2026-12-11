@@ -107,7 +107,7 @@ A kind can also have these keys:
 | --- | --- |
 | `flags` | The flags that the kind adds to `{flags}` of each artifact of the kind. |
 | `dump` | The command that gives the syntax tree of one source of the kind. With no `dump`, the kind uses `[rewrite] dump`. |
-| `probed` | The flags that the kind adds to `{flags}` only when it builds the tree of a run of `rewrite.py`: `.toolchain/docs/rewrite.py.md`. They can name `{tree}`, the folder of that tree. The syntax tree does not get them. |
+| `probed` | The items of `{probed}` when the kind builds the tree of a run of `rewrite.py`, for a step that names that variable: `.toolchain/docs/rewrite.py.md`. They can name `{tree}`, the folder of that tree. The syntax tree does not get them. |
 
 ## [rewrite]
 

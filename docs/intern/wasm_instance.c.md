@@ -16,5 +16,5 @@ The linker does not take the extern, so `give_memory` deletes it after the defin
 
 | Function | Result |
 | --- | --- |
-| `instance_create` | Makes an instance and gives it every imported memory. Gives null with `err` on a failure. |
+| `instance_create` | Makes an instance and gives it every imported memory. Gives null with `err` on a failure, and when `wasm_knows_header` refuses the header. |
 | `instance_destroy` | Frees the found functions, the linker and the store, then the instance. |
