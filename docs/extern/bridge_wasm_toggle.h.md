@@ -1,7 +1,32 @@
 # include/bridge_wasm_toggle.h
 
-This header reads a toggle's row bit and writes it, by slot, table and row.
+This header reads a toggle's row bit and writes it, by slot, table and row, and walks the rows that are on.
 The accessors find the bits word below the column, then test or change the one bit.
+
+## A walk of a toggle
+
+`bridge_next_on(slot, table, row)`, the macro `BRIDGE_NEXT_ON(slot, table, row)`, walks the rows on.
+It gives the first row from `row` whose bit is on, or the row count of the table when no row is on from there.
+A walk starts at row 0, and asks again from the row after each row that it gets:
+
+```c
+uint32_t row = BRIDGE_NEXT_ON(lit, table, 0);
+
+while (row < BRIDGE_ROWS(table)) {
+    use(row);
+    row = BRIDGE_NEXT_ON(lit, table, row + 1);
+}
+```
+
+It reads the count of the rows on, which Bridge keeps in the `uint32_t` 12 bytes before the column, as its header `bridge_abi.h` tells.
+
+- A count of 0: it gives the row count at once, and the walk skips the table.
+- A count of each row: it gives `row` with no test of a bit, and the walk reads the table as a plain column.
+- Any other count: it tests the bits, 64 rows at a time, and gives the first row on. A bit past the last row does not count.
+
+Bridge counts at each barrier, and after each level for each toggle that a system of the level writes.
+So a system finds an exact count for the bits that ran before it. A bit that the walking system itself turns does not change the count that it walks by.
+Its checks are the checks of a read of a bit.
 
 ## Functions
 
@@ -9,3 +34,4 @@ The accessors find the bits word below the column, then test or change the one b
 | --- | --- |
 | `bridge_is_on` | Gives whether the bit of a row is set. |
 | `bridge_set_toggle` | Sets or clears the bit of a row. |
+| `bridge_next_on` | Gives the next row on from a row, or the row count. |

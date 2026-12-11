@@ -51,6 +51,7 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | --- | --- |
 | `BRIDGE_HAS(slot, id)` | True if a live entity has the component, in each storage kind. A singleton answers the same for any id. |
 | `BRIDGE_IS_ON(slot, table, row)` | True if the bit of a toggle is set. |
+| `BRIDGE_NEXT_ON(slot, table, row)` | The next row on from `row`, or the row count: `docs/extern/bridge_wasm_toggle.h.md`, *A walk of a toggle*. |
 | `BRIDGE_SET_TOGGLE(slot, table, row, on)` | Sets or clears the bit of a toggle. |
 
 ## Settings, descriptions and arenas

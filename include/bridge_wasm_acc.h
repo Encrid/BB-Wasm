@@ -69,6 +69,8 @@ BRIDGE_ACC(acc_is_on) uint32_t acc_is_on(uint32_t slot, uint32_t table,
     uint32_t row);
 BRIDGE_ACC(acc_set_toggle) void acc_set_toggle(uint32_t slot, uint32_t table,
     uint32_t row, uint32_t on);
+BRIDGE_ACC(acc_next_on) uint32_t acc_next_on(uint32_t slot, uint32_t table,
+    uint32_t row);
 
 BRIDGE_ACC(acc_get_own_32) uint32_t acc_get_own_32(uint32_t at);
 BRIDGE_ACC(acc_get_own_64) uint64_t acc_get_own_64(uint32_t at);

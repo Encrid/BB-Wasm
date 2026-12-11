@@ -38,6 +38,7 @@
     #define BRIDGE_IS_ON(slot, table, row) bridge_is_on(slot, table, row)
     #define BRIDGE_SET_TOGGLE(slot, table, row, on) \
         bridge_set_toggle(slot, table, row, on)
+    #define BRIDGE_NEXT_ON(slot, table, row) bridge_next_on(slot, table, row)
 
     #define BRIDGE_COPY_GIVEN(copy) bridge_copy_given(copy)
     #define BRIDGE_FIND_GIVEN(copy, key) \

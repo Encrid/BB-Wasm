@@ -19,5 +19,6 @@ The host calls are the load-time and phase entries: declare, add_system, observe
 | `acc_get_rows` | Gives the row count of a table, from the table directory. |
 | `acc_has` | Gives 1 when a slot kept outside a table is present for an id. |
 | `acc_is_on` and `acc_set_toggle` | Read and set a row's bit in a toggle. |
+| `acc_next_on` | Gives the next row on of a toggle from a row, by the count of the rows on. |
 | `acc_get_own_32`, `acc_get_own_64` and `acc_set_own_32` | Get and set a value of the private memory. |
 | `acc_copy_to_private`, `acc_copy_from_private`, `acc_copy_to_shared` and `acc_copy_from_shared` | Copy bytes between the module's own memory and the other two. |

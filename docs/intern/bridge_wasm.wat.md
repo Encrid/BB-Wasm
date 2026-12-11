@@ -42,7 +42,9 @@ Each accessor below builds on `$resolve` or reads the header the same way:
 - `acc_get_location` gives the table and the row of an id, or all ones when the id is dead. `acc_get_entity` gives the id of a row, from the block of its table.
 - `acc_get_rows` gives the row count of a table. It traps when the id is past the tables of the header.
 - `acc_has` tells whether a sparse, direct-indexed, or singleton slot holds a value for an id.
-- `acc_is_on` and `acc_set_toggle` read and write the presence bit of a row of a toggle. `$toggle_bits` checks the slot and calls `$check_access` for both.
+- `acc_is_on` and `acc_set_toggle` read and write the presence bit of a row of a toggle. `$toggle_bits` checks the row, after `$toggle_column` checks the slot, the access and the table.
+- `acc_next_on` reads the count of the rows on, 12 bytes before the column, after `$toggle_column`. A count of 0 gives the row count, and a count of each row gives the row with no test of a bit.
+  Else it finds the next bit on with `i64.ctz`, a word of 64 rows at a time: `docs/extern/bridge_wasm_toggle.h.md`, *A walk of a toggle*.
 - `acc_get_own_32`, `acc_get_own_64` and `acc_set_own_32` reach the private memory. `acc_set_own_32` writes 4 bytes, and traps unless all 4 stay below the published table.
   It also traps below the scratch arena, except at the 2 fields that a module writes: `scratch_used` at offset 12 and `ring_head` at offset 24.
 - `acc_copy_to_private` copies into the scratch region: from the scratch arena, and below the published table. `acc_copy_from_private` copies out of the same region.
