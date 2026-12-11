@@ -1295,6 +1295,14 @@ static const host_case_t TEST_CASES[] = {
         test_run_walk, "1", test_set_wasm },
     { "walk-2",
         test_run_walk, "2", test_set_wasm },
+    { "find-011",
+        test_run_lookup, "011", test_set_wasm },
+    { "find-111",
+        test_run_lookup, "111", test_set_wasm },
+    { "find-051",
+        test_run_lookup, "051", test_set_wasm },
+    { "find-010",
+        test_run_lookup, "010", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {

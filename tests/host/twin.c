@@ -168,3 +168,30 @@ void test_run_walk(host_t *h)
     run_phases(h, TEST_WALK_PHASES, 2);
     host_close(h);
 }
+
+static const char *const TEST_FIND_PHASES[] = { "look", "look" };
+
+void test_run_lookup(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t far = { .key = "far", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[2] - '0' } };
+    bridge_setting_t asks[2] = { { .key = "ask", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[0] - '0' } }, { .key = "index",
+        .kind = BRIDGE_INT, .v = { .i = h->arg[1] - '0' } } };
+
+    h->cfg.phases = TEST_FIND_PHASES;
+    h->cfg.phase_count = 1;
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:hold@0.1.0", "twin-hold");
+    a.cfg.settings = &far;
+    a.cfg.setting_count = 1;
+    host_load(h, &a);
+    host_state_wasm(&a, "game:find@0.1.0", "twin-find");
+    a.cfg.settings = asks;
+    a.cfg.setting_count = 2;
+    host_load(h, &a);
+    run_phases(h, TEST_FIND_PHASES, 2);
+    host_close(h);
+}

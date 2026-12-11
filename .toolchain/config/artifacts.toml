@@ -1828,3 +1828,21 @@ folder = "wasm"
 sources = ["tests/modules/twin_walk.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-hold"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_hold.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-find"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_find.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
