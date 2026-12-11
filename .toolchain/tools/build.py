@@ -99,8 +99,8 @@ def planned(config, values, artifact, tree=None):
     mine['inputs'] = ['--embed-dir=' + folder for folder in dict.fromkeys(Path(file).parent.as_posix() for file in read(artifact, mine))]
     if tree:
         mine['tree'] = Path(tree).as_posix()
-    mine['flags'] = expanded(kind.get('flags', []) + (kind.get('probed', []) if tree else []) + artifact.get('flags', []),
-                             mine)
+    mine['probed'] = expanded(kind.get('probed', []), mine) if tree else []
+    mine['flags'] = expanded(kind.get('flags', []) + artifact.get('flags', []), mine)
     return kind, mine
 
 
