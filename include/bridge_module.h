@@ -46,6 +46,9 @@
     #define BRIDGE_GIVEN_AT(copy, at) bridge_get_given_at(copy, at)
     #define BRIDGE_COPY_DESCRIPTION(ask) bridge_copy_description(ask)
     #define BRIDGE_DESCRIBED_AT(ask, at) bridge_get_described(ask, at)
+    #define BRIDGE_FIND(name) \
+        bridge_find_type(name, BRIDGE_TEXT_BYTES(name), 0)
+    #define BRIDGE_FIND_INDEX(index) bridge_find_type(nullptr, 0, index)
 
     #define BRIDGE_ALLOC(len) bridge_alloc(len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \

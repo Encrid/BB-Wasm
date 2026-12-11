@@ -30,6 +30,7 @@ BRIDGE_IMPORT(attach) void bridge_attach(uint64_t id, uint32_t slot,
 BRIDGE_IMPORT(detach) void bridge_detach(uint64_t id, uint32_t slot);
 BRIDGE_IMPORT(alloc) uint32_t bridge_alloc(uint32_t len);
 BRIDGE_IMPORT(describe) uint32_t bridge_describe(uint32_t at);
+BRIDGE_IMPORT(find) uint32_t bridge_find(uint32_t at);
 
 BRIDGE_ACC(acc_get_i8) int32_t acc_get_i8(uint32_t slot, uint64_t ab,
     uint32_t field);
