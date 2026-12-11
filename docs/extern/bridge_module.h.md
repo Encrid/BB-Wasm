@@ -63,6 +63,7 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | `BRIDGE_GIVEN_AT(copy, at)` | The bytes of the copy at an offset of the settings, for example the bytes of a text. |
 | `BRIDGE_COPY_DESCRIPTION(ask)` | Asks for a type by its name or index. It fills the room of a `bridge_ask_t`, and gives the size. |
 | `BRIDGE_DESCRIBED_AT(ask, at)` | The bytes of the copy at an offset of the description. |
+| `BRIDGE_FIND(name)`, `BRIDGE_FIND_INDEX(index)` | Find a slot: `docs/extern/bridge_wasm_describe.h.md`, *A slot by its name*. |
 | `BRIDGE_ALLOC(len)` | Takes bytes of the persistent arena, and gives their offset. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)` | Copies bytes of the module to the shared memory. |
 | `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |
