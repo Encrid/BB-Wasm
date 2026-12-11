@@ -863,7 +863,7 @@ static const host_case_t TEST_CASES[] = {
         test_count_toggled, "shield-half", test_set_wasm },
     { "BRIDGE_SPARSE_SET-every-second-walked",
         test_walk_sparse, "hit-half", test_set_wasm },
-    { "add_system-the-last-operator-loaded",
+    { "add_system-a-known-operator-loaded",
         test_state_bad_term, "badterm-known", test_set_wasm },
     { "bridge_load-loaded-module-keeps-its-type",
         test_undo_load, "badterm-known", test_set_wasm },
@@ -1323,6 +1323,12 @@ static const host_case_t TEST_CASES[] = {
         test_run_sched, "112", test_set_wasm },
     { "sched-113",
         test_run_sched, "113", test_set_wasm },
+    { "query-10",
+        test_run_query, "10", test_set_wasm },
+    { "query-20",
+        test_run_query, "20", test_set_wasm },
+    { "query-11",
+        test_run_query, "11", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {
