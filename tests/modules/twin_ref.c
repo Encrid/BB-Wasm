@@ -36,11 +36,11 @@ static uint32_t count_listed(uint32_t q)
     return (mask);
 }
 
-static uint32_t count_holders(uint64_t target)
+static uint32_t count_holders(uint64_t target, uint32_t size)
 {
     uint64_t room[4];
     bridge_holders_ask_t a = { slot[LINK], target, room,
-        probe == 1 ? 1u << 30 : sizeof(room) };
+        probe == 1 ? UINT32_MAX : size };
 
     return (BRIDGE_HOLDERS(&a));
 }
@@ -74,6 +74,7 @@ static void make_first(void)
 BRIDGE_FUNC(make)
 {
     uint64_t from[2];
+    uint64_t none[1] = { 0 };
 
     frame++;
     if (frame == 1)
@@ -82,7 +83,10 @@ BRIDGE_FUNC(make)
     from[1] = id[H0];
     if (frame == 2)
         BRIDGE_LOG(BRIDGE_LOG_INFO, "cloned", frame,
-            BRIDGE_CLONE(from, &id[C0], probe == 2 ? 1u << 27 : 2));
+            BRIDGE_CLONE(from, &id[C0], probe == 2 ? 1u << 29 : 2));
+    if (frame == 4)
+        BRIDGE_LOG(BRIDGE_LOG_INFO, "cloned the id 0", frame,
+            BRIDGE_CLONE(none, from, 1));
     if (frame == 3) {
         BRIDGE_DESTROY(id[P0]);
         BRIDGE_DESTROY(id[P1]);
@@ -107,11 +111,13 @@ BRIDGE_FUNC(lacks)
 BRIDGE_FUNC(look)
 {
     BRIDGE_LOG(BRIDGE_LOG_INFO, "holders of p0", frame,
-        count_holders(id[P0]));
+        count_holders(id[P0], 32));
     BRIDGE_LOG(BRIDGE_LOG_INFO, "holders of p1", frame,
-        count_holders(id[P1]));
+        count_holders(id[P1], 32));
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "holders of p1 in no room", frame,
+        count_holders(id[P1], 0));
     BRIDGE_LOG(BRIDGE_LOG_INFO, "holders of c0", frame,
-        frame > 1 ? count_holders(id[C0]) : 0);
+        frame > 1 ? count_holders(id[C0], 32) : 0);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "c1 owner is c0", frame, frame > 1
         && BRIDGE_IS_ALIVE(id[C1])
         && get_owner(id[C1]) == id[C0]);

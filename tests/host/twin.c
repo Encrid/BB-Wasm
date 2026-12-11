@@ -248,7 +248,7 @@ void test_run_query(host_t *h)
 static const char *const TEST_REF_PHASES[] = { "make", "look" };
 
 static const char *const TEST_REF_RUN[] = { "make", "look", "make", "look",
-    "make", "look" };
+    "make", "look", "make" };
 
 void test_run_ref(host_t *h)
 {
@@ -266,6 +266,6 @@ void test_run_ref(host_t *h)
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
     host_load(h, &a);
-    run_phases(h, TEST_REF_RUN, 6);
+    run_phases(h, TEST_REF_RUN, 7);
     host_close(h);
 }
