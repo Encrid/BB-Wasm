@@ -147,3 +147,24 @@ void test_run_sort(host_t *h)
     run_phases(h, TEST_SORT_PHASES, 1);
     host_close(h);
 }
+
+static const char *const TEST_WALK_PHASES[] = { "shape", "walk" };
+
+void test_run_walk(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t mode = { .key = "mode", .kind = BRIDGE_INT,
+        .v = { .i = atoi(h->arg) } };
+
+    h->cfg.phases = TEST_WALK_PHASES;
+    h->cfg.phase_count = 2;
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:walk@0.1.0", "twin-walk");
+    a.cfg.spawns = 8;
+    a.cfg.settings = &mode;
+    a.cfg.setting_count = 1;
+    host_load(h, &a);
+    run_phases(h, TEST_WALK_PHASES, 2);
+    host_close(h);
+}

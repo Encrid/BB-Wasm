@@ -1289,6 +1289,12 @@ static const host_case_t TEST_CASES[] = {
         test_run_sort, "0", test_set_wasm },
     { "sort-4096-times-in-a-call",
         test_run_sort, "4096", test_set_wasm },
+    { "walk-0",
+        test_run_walk, "0", test_set_wasm },
+    { "walk-1",
+        test_run_walk, "1", test_set_wasm },
+    { "walk-2",
+        test_run_walk, "2", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {
