@@ -41,29 +41,37 @@ static int find_stub([[maybe_unused]] void *ud,
     return (0);
 }
 
-static int check_find(adopt_t *t)
+static int check_import(adopt_t *t, const char *name, const char *path,
+    uint32_t params, uint32_t set)
 {
-    static const enum backend_type one[1] = { BACKEND_I32 };
-    backend_sig_t sig = { .params = one, .param_count = 1, .results = one,
-        .result_count = 1 };
-    backend_entry_t find = { "bridge", "find", find_stub, nullptr, &sig };
-    backend_module_t *seek = adopt_compile(t, MODULE_DIR "/seek.wasm", 0,
-        &t->err);
-    backend_instance_t *i = seek ? t->api.instance_create(seek, nullptr, 0,
+    static const enum backend_type two[2] = { BACKEND_I32, BACKEND_I32 };
+    backend_sig_t sig = { .params = two, .param_count = params,
+        .results = two, .result_count = 1 };
+    backend_entry_t entry = { "bridge", name, find_stub, nullptr, &sig };
+    backend_module_t *m = adopt_compile(t, path, 0, &t->err);
+    backend_instance_t *i = m ? t->api.instance_create(m, nullptr, 0,
         &t->err) : nullptr;
     int32_t status = -1;
 
     if (!i)
-        return (adopt_fail("seek did not make an instance: %s", t->err.text));
-    if (t->in.find)
-        (void)t->api.define_func(i, &find, &t->err);
+        return (adopt_fail("%s did not make an instance: %s", path,
+            t->err.text));
+    if (set)
+        (void)t->api.define_func(i, &entry, &t->err);
     if (adopt_run(t, i, "init", &status))
-        printf("a module that imports find, unset: %s\n", t->err.text);
+        printf("a module that imports %s, unset: %s\n", name, t->err.text);
     else
-        printf("a module that imports find, set: answered %d\n", status);
+        printf("a module that imports %s, set: answered %d\n", name, status);
     t->api.instance_destroy(i);
-    t->api.module_destroy(seek);
+    t->api.module_destroy(m);
     return (0);
+}
+
+static int check_find(adopt_t *t)
+{
+    (void)check_import(t, "find", MODULE_DIR "/seek.wasm", 1, t->in.find);
+    return (check_import(t, "queued", MODULE_DIR "/queue.wasm", 2,
+        t->in.queued));
 }
 
 int adopt_check_host_function(adopt_t *t)

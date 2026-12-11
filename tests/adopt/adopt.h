@@ -31,6 +31,7 @@ typedef struct {
     uint32_t header;
     uint32_t lend;
     uint32_t find;
+    uint32_t queued;
 } adopt_in_t;
 
 typedef struct {

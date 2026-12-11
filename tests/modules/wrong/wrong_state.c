@@ -8,7 +8,8 @@
 bridge_declaration_t wrong_state_type(void)
 {
     constexpr uint32_t len = sizeof(position_t_desc) - 1;
-    bridge_declaration_t d = { bridge_put("game:Odd", 8), 8, BRIDGE_STRUCT,
+    bridge_declaration_t d = { sizeof(bridge_declaration_t),
+        bridge_put("game:Odd", 8), 8, BRIDGE_STRUCT,
         sizeof(position_t), alignof(position_t),
         bridge_put(position_t_desc, len), len, BRIDGE_STRIP, BRIDGE_TABLE,
         BRIDGE_ON_DESTROY_REMOVE };
@@ -19,9 +20,10 @@ bridge_declaration_t wrong_state_type(void)
 bridge_system_statement_t wrong_state_system(void)
 {
     bridge_term_t term = { wrong_position, BRIDGE_READ, BRIDGE_AND, 0 };
-    bridge_system_statement_t s = { bridge_put("again", 5), 5,
+    bridge_system_statement_t s = { sizeof(bridge_system_statement_t),
+        bridge_put("again", 5), 5,
         bridge_put("update", 6), 6, bridge_put(&term, sizeof(term)), 1, 0,
-        0 };
+        0, 0, 0, BRIDGE_IDLE_RUN, BRIDGE_RUN_SHARED };
 
     return (s);
 }
@@ -29,7 +31,8 @@ bridge_system_statement_t wrong_state_system(void)
 bridge_observer_statement_t wrong_state_observer(void)
 {
     bridge_term_t term = { wrong_position, BRIDGE_READ, BRIDGE_AND, 0 };
-    bridge_observer_statement_t o = { bridge_put("again", 5), 5,
+    bridge_observer_statement_t o = { sizeof(bridge_observer_statement_t),
+        bridge_put("again", 5), 5,
         BRIDGE_ON_ENTER, bridge_put(&term, sizeof(term)), 1, 0, 0 };
 
     return (o);

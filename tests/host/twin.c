@@ -195,3 +195,52 @@ void test_run_lookup(host_t *h)
     run_phases(h, TEST_FIND_PHASES, 2);
     host_close(h);
 }
+
+static const char *const TEST_SCHED_PHASES[] = { "idle", "work" };
+
+void test_run_sched(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t given[3] = { { .key = "idle", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[0] - '0' } }, { .key = "run", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[1] - '0' } }, { .key = "mark",
+        .kind = BRIDGE_INT, .v = { .i = h->arg[2] - '0' } } };
+
+    h->cfg.phases = TEST_SCHED_PHASES;
+    h->cfg.phase_count = 2;
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:sched@0.1.0", "twin-sched");
+    a.cfg.spawns = 8;
+    a.cfg.settings = given;
+    a.cfg.setting_count = 3;
+    host_load(h, &a);
+    run_phases(h, TEST_SCHED_PHASES, 2);
+    host_close(h);
+}
+
+static const char *const TEST_QUERY_PHASES[] = { "grow", "look" };
+
+static const char *const TEST_QUERY_RUN[] = { "grow", "look", "grow", "look",
+    "grow", "look" };
+
+void test_run_query(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t old = { .key = "old", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[1] - '0' } };
+
+    h->cfg.phases = TEST_QUERY_PHASES;
+    h->cfg.phase_count = 2;
+    h->cfg.budget.sparse_sets = 2;
+    h->cfg.track_changes = (enum bridge_flag)(h->arg[0] - '0');
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:query@0.1.0", "twin-query");
+    a.cfg.spawns = 8;
+    a.cfg.settings = &old;
+    a.cfg.setting_count = 1;
+    host_load(h, &a);
+    run_phases(h, TEST_QUERY_RUN, 6);
+    host_close(h);
+}

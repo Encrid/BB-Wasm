@@ -22,6 +22,9 @@ The last three parameters fill the fields of `bridge_declaration_t` with the sam
 
 `BRIDGE_ADD_SYSTEM` and `BRIDGE_OBSERVER` register a system and an observer, each with its terms, its changed slots and its `before`.
 `before` holds the systems or the observers that run before it.
+Each macro of a statement writes its size in `struct_size`, so Bridge reads the layout that the module was built with.
+
+`BRIDGE_ADD_SYSTEM` states `BRIDGE_IDLE_RUN` and `BRIDGE_RUN_SHARED`. `BRIDGE_ADD_SYSTEM_AS` takes the same parameters, then `idle` and `run`: an item of `enum bridge_idle` and one of `enum bridge_run`.
 
 `BRIDGE_ATTACH` lends a value, then attaches it to a slot, through `bridge_attach_sized`. A value whose size is not the size of the type traps.
 `BRIDGE_AT` packs a table and a row into one location.

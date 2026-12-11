@@ -20,6 +20,7 @@
 
     #define BRIDGE_DECLARE(kind, name, T, on_unload, storage, on_destroy) \
         bridge_declare(BRIDGE_STATE(bridge_declaration_t, \
+            sizeof(bridge_declaration_t), \
             bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
             BRIDGE_TEXT_BYTES(name), kind, sizeof(T), alignof(T), \
             bridge_put(T##_desc, BRIDGE_TEXT_BYTES(T##_desc)), \
@@ -30,23 +31,31 @@
 
     #define BRIDGE_DECLARE_TAG(name, on_unload, storage, on_destroy) \
         bridge_declare(BRIDGE_STATE(bridge_declaration_t, \
+            sizeof(bridge_declaration_t), \
             bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
             BRIDGE_TEXT_BYTES(name), BRIDGE_TAG, \
             0, 1, 0, 0, on_unload, storage, on_destroy))
 
     #define BRIDGE_ADD_SYSTEM(name, phase, terms, count, changes, \
         change_count, before, before_count) \
+        BRIDGE_ADD_SYSTEM_AS(name, phase, terms, count, changes, \
+            change_count, before, before_count, BRIDGE_IDLE_RUN, \
+            BRIDGE_RUN_SHARED)
+    #define BRIDGE_ADD_SYSTEM_AS(name, phase, terms, count, changes, \
+        change_count, before, before_count, idle, run) \
         bridge_add_system(BRIDGE_STATE(bridge_system_statement_t, \
+            sizeof(bridge_system_statement_t), \
             bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
             BRIDGE_TEXT_BYTES(name), \
             bridge_put(phase, BRIDGE_TEXT_BYTES(phase)), \
             BRIDGE_TEXT_BYTES(phase), \
             bridge_put(terms, (count) * sizeof(bridge_term_t)), count, \
             BRIDGE_PUT_SLOTS(changes, change_count), change_count, \
-            BRIDGE_PUT_SLOTS(before, before_count), before_count))
+            BRIDGE_PUT_SLOTS(before, before_count), before_count, idle, run))
     #define BRIDGE_OBSERVER(name, events, terms, count, changes, \
         change_count, before, before_count) \
         bridge_observe(BRIDGE_STATE(bridge_observer_statement_t, \
+            sizeof(bridge_observer_statement_t), \
             bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
             BRIDGE_TEXT_BYTES(name), events, \
             bridge_put(terms, (count) * sizeof(bridge_term_t)), count, \
