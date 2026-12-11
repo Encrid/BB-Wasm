@@ -83,13 +83,24 @@ static void poke_access(uint32_t table, bool bad)
         BRIDGE_SET_TOGGLE(bad ? dark : lit, table, 0, true);
 }
 
+static void poke_find(bool bad)
+{
+    uint32_t len = bad ? 1u << 30 : 9u;
+
+#if defined(BRIDGE_MODULE_NATIVE)
+    (void)bridge_native_find(BRIDGE_NATIVE_SELF, "game:Spot", len, 0);
+#else
+    (void)bridge_find_type("game:Spot", len, 0);
+#endif
+}
+
 static void poke_late(uint32_t table, bool bad)
 {
-    if (probe >= 74)
-        return;
-    if (probe >= 65)
+    if (probe >= 76)
+        poke_find(bad);
+    else if (probe >= 65 && probe <= 73)
         poke_access(table, bad);
-    else
+    else if (probe < 65)
         poke_sort(bad);
 }
 
