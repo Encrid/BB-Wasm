@@ -24,14 +24,22 @@ It reads the count of the rows on, which Bridge keeps in the `uint32_t` 12 bytes
 - A count of each row: it gives `row` with no test of a bit, and the walk reads the table as a plain column.
 - Any other count: it tests the bits, 64 rows at a time, and gives the first row on. A bit past the last row does not count.
 
-Bridge counts at each barrier, and after each level for each toggle that a system of the level writes.
-So a system finds an exact count for the bits that ran before it. A bit that the walking system itself turns does not change the count that it walks by.
 Its checks are the checks of a read of a bit.
+
+## The count between barriers
+
+A turn of a bit keeps the count. When the set changes the bit, it adds 1 for on and takes 1 for off, at once.
+When the bit already has the value, it changes neither the bit nor the count.
+So a walk agrees with the bits after each turn, in the system that turns them too.
+
+A turn needs a term of `BRIDGE_WRITE`, and the scheduler never runs two writers of one toggle together.
+So no other system writes the count meanwhile.
+Bridge counts again at each barrier, and after each level for each toggle that a system of the level writes. Its count is the authority.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
 | `bridge_is_on` | Gives whether the bit of a row is set. |
-| `bridge_set_toggle` | Sets or clears the bit of a row. |
+| `bridge_set_toggle` | Sets or clears the bit of a row, and keeps the count of the rows on. |
 | `bridge_next_on` | Gives the next row on from a row, or the row count. |
