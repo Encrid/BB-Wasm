@@ -49,9 +49,11 @@ BRIDGE_FUNC(shape)
 BRIDGE_FUNC(walk)
 {
     uint32_t table = BRIDGE_SPAN_TABLE(walking, 0);
+    uint32_t row = mode == 2 ? 6 : 3;
 
     walk_all(table, "before");
-    BRIDGE_SET_TOGGLE(lit, table, mode == 2 ? 6 : 3, mode != 1);
+    BRIDGE_SET_TOGGLE(lit, table, row, mode == 1);
+    BRIDGE_SET_TOGGLE(lit, table, row, mode != 1);
     walk_all(table, "after");
     return (0);
 }
