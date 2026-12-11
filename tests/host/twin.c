@@ -195,3 +195,26 @@ void test_run_lookup(host_t *h)
     run_phases(h, TEST_FIND_PHASES, 2);
     host_close(h);
 }
+
+static const char *const TEST_SCHED_PHASES[] = { "idle", "work" };
+
+void test_run_sched(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t given[3] = { { .key = "idle", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[0] - '0' } }, { .key = "run", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[1] - '0' } }, { .key = "mark",
+        .kind = BRIDGE_INT, .v = { .i = h->arg[2] - '0' } } };
+
+    h->cfg.phases = TEST_SCHED_PHASES;
+    h->cfg.phase_count = 2;
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:sched@0.1.0", "twin-sched");
+    a.cfg.spawns = 8;
+    a.cfg.settings = given;
+    a.cfg.setting_count = 3;
+    host_load(h, &a);
+    run_phases(h, TEST_SCHED_PHASES, 2);
+    host_close(h);
+}

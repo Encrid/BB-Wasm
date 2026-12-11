@@ -44,6 +44,18 @@ static inline uint32_t bridge_find_type(const char *name, uint32_t name_len,
     return (slot);
 }
 
+static inline uint32_t bridge_copy_queued(void *to, uint32_t room)
+{
+    uint32_t used = BRIDGE_HEADER(scratch_used);
+    uint32_t out = bridge_take_scratch(room);
+    uint32_t size = bridge_queued(out, room);
+
+    if (size && size <= room)
+        acc_copy_from_private(to, out, size);
+    acc_set_own_32(offsetof(bridge_header_t, scratch_used), used);
+    return (size);
+}
+
 static inline const void *bridge_get_described(const bridge_ask_t *a,
     uint32_t at)
 {
