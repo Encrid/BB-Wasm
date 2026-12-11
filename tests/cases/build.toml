@@ -3,6 +3,7 @@ code = [".toolchain/config/wasm_kinds.toml", ".toolchain/tools/build.py", "tests
 [[case]]
 name = "a wasm module whose header changes"
 run = ["{python}", "{root}/tests/build/rebuild.py", "{root}", "{build}", "{case}", "{target}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "wasm_module-a-change-of-only-a-header-builds-the-module-again", in = "said two", claims = { order = ["built after said one: one", "built after said two: two"] }, false = "said one" },
