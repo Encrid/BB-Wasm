@@ -244,3 +244,28 @@ void test_run_query(host_t *h)
     run_phases(h, TEST_QUERY_RUN, 6);
     host_close(h);
 }
+
+static const char *const TEST_REF_PHASES[] = { "make", "look" };
+
+static const char *const TEST_REF_RUN[] = { "make", "look", "make", "look",
+    "make", "look" };
+
+void test_run_ref(host_t *h)
+{
+    bridge_artifact_t a;
+    bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT,
+        .v = { .i = h->arg[1] - '0' } };
+
+    h->cfg.phases = TEST_REF_PHASES;
+    h->cfg.phase_count = 2;
+    h->cfg.budget.references = h->arg[0] == '1' ? 64 : BRIDGE_NONE;
+    if (host_open(h))
+        return;
+    host_state_wasm(&a, "game:ref@0.1.0", "twin-ref");
+    a.cfg.spawns = 16;
+    a.cfg.settings = &probe;
+    a.cfg.setting_count = 1;
+    host_load(h, &a);
+    run_phases(h, TEST_REF_RUN, 6);
+    host_close(h);
+}
