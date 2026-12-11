@@ -613,6 +613,8 @@ rows = [
     { name = "instance_create-a-header-of-136-bytes-made", in = "header-136", claims = { line = ["a header of 136 bytes: made"] }, false = "" },
     { name = "instance_create-a-module-that-imports-a-private-memory-lent-none-refused", in = "", claims = { line = ["a module that imports a private memory, lent none: the instance has no private memory, so it has no header"] }, false = "lend-private" },
     { name = "instance_create-a-module-that-imports-a-private-memory-lent-one-made", in = "lend-private", claims = { line = ["a module that imports a private memory, lent one: made"] }, false = "" },
+    { name = "define_func-find-unset-fails-the-module-that-imports-it", in = "", claims = { line = ["a module that imports find, unset: made no instance: unknown import: `bridge::find` has not been defined"] }, false = "find-set" },
+    { name = "define_func-find-set-answers-the-module-that-imports-it", in = "find-set", claims = { line = ["a module that imports find, set: answered 7"] }, false = "" },
     { name = "stack_margin-at-the-threshold-the-deepest-offered-function-runs", in = "", claims = { matches = ["at the threshold of \\d+ bytes, the offered function ran at the deepest wasm frame: trapped: call stack exhausted"] }, false = "below" },
     { name = "stack_margin-below-the-threshold-refused", in = "below", claims = { matches = ["below the threshold: did not run: the thread has \\d+ bytes of stack left, and max_wasm_stack and stack_margin need \\d+"] }, false = "" },
 ]
