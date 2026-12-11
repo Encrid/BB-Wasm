@@ -1,7 +1,7 @@
 # include/bridge_wasm_describe.h
 
 This header copies the description of a type of the world into the module's own memory, through the entry `describe`.
-It finds the slot of a type through the entry `find`.
+It finds the slot of a type through the entry `find`, and copies the queue of the module through the entry `queued`.
 `include/bridge_wasm.h` includes it.
 The entry and the layout of a description are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.10.0/docs/extern/bridge_abi.h.md#describe.
 
@@ -33,6 +33,15 @@ A module that calls it imports `find`, and a Bridge without that entry fails its
 
 It puts the name and the lookup in the scratch arena, then puts `scratch_used` back. It traps when the arena has no room for the name or the lookup.
 
+## The queue of the module
+
+`bridge_copy_queued(to, room)` copies the changes that the module queued since the last barrier into `to`, through the entry `queued`.
+It takes `room` bytes of the scratch arena for the copy, then puts `scratch_used` back. It traps when the arena has no such room.
+
+It gives how many bytes the changes take, and copies them only when they fit in `room`. Each change begins with a `bridge_change_t` of Bridge.
+`BRIDGE_QUEUED(to, room)` calls it. A `room` of 0 asks only for the size.
+A module that calls it imports `queued`, and a Bridge without that entry fails its load, as for `find`.
+
 ## Types
 
 | Type | Fields |
@@ -46,3 +55,4 @@ It puts the name and the lookup in the scratch arena, then puts `scratch_used` b
 | `bridge_copy_description` | Copies the description of a type into the module's own memory, and gives its size, or 0. |
 | `bridge_get_described` | Gives the address in the copy of an offset of the description. |
 | `bridge_find_type` | Asks `find` for a slot, and gives it. |
+| `bridge_copy_queued` | Copies the queue of the module into its own memory, and gives its size. |

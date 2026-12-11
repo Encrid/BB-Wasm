@@ -1307,6 +1307,22 @@ static const host_case_t TEST_CASES[] = {
         test_run_lookup, "051", test_set_wasm },
     { "find-010",
         test_run_lookup, "010", test_set_wasm },
+    { "sched-111",
+        test_run_sched, "111", test_set_wasm },
+    { "sched-211",
+        test_run_sched, "211", test_set_wasm },
+    { "sched-121",
+        test_run_sched, "121", test_set_wasm },
+    { "sched-110",
+        test_run_sched, "110", test_set_wasm },
+    { "sched-311",
+        test_run_sched, "311", test_set_wasm },
+    { "sched-131",
+        test_run_sched, "131", test_set_wasm },
+    { "sched-112",
+        test_run_sched, "112", test_set_wasm },
+    { "sched-113",
+        test_run_sched, "113", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {

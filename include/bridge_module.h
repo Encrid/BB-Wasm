@@ -49,6 +49,7 @@
     #define BRIDGE_FIND(name) \
         bridge_find_type(name, BRIDGE_TEXT_BYTES(name), 0)
     #define BRIDGE_FIND_INDEX(index) bridge_find_type(nullptr, 0, index)
+    #define BRIDGE_QUEUED(to, room) bridge_copy_queued(to, room)
 
     #define BRIDGE_ALLOC(len) bridge_alloc(len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \
