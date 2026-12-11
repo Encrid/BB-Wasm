@@ -29,6 +29,8 @@ To walk each type, call it with the index 0, 1 and on, until it gives 0.
 `bridge_find_type(name, name_len, index)` asks the entry `find` for the slot of a type, by its name, or by its index when `name_len` is 0.
 It gives the slot, or `UINT32_MAX` (`BRIDGE_NO_SLOT` of Bridge) when the module holds no such type yet.
 `BRIDGE_FIND(name)` takes the name as `BRIDGE_COMPONENT` does, and `BRIDGE_FIND_INDEX(index)` takes the index of the order of the names.
+A module that calls it imports `find`, and a Bridge without that entry fails its load. BB-Native fails the call with a check instead, since 0 is a slot.
+
 It puts the name and the lookup in the scratch arena, then puts `scratch_used` back. It traps when the arena has no room for the name or the lookup.
 
 ## Types

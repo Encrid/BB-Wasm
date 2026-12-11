@@ -20,7 +20,7 @@ static const adopt_in_t ADOPT_IN = {
     .params = { BACKEND_I32, BACKEND_I64 }, .param_count = 2,
     .module = "bridge", .field = "ping", .store_field = "block",
     .store_imports = 1, .stray = "stray", .timed = "init", .cleared = 0,
-    .header = 200, .lend = 0
+    .header = 200, .lend = 0, .find = 0
 };
 
 static const adopt_word_t ADOPT_WORDS[] = {
@@ -37,7 +37,8 @@ static const adopt_word_t ADOPT_WORDS[] = {
     { "spin", offsetof(adopt_in_t, timed), sizeof(char *), 0, "spin" },
     { "cleared", offsetof(adopt_in_t, cleared), 4, 4, nullptr },
     { "header-136", offsetof(adopt_in_t, header), 4, 136, nullptr },
-    { "lend-private", offsetof(adopt_in_t, lend), 4, 1, nullptr }
+    { "lend-private", offsetof(adopt_in_t, lend), 4, 1, nullptr },
+    { "find-set", offsetof(adopt_in_t, find), 4, 1, nullptr }
 };
 
 constexpr size_t ADOPT_WORD_COUNT = sizeof(ADOPT_WORDS) / sizeof(*ADOPT_WORDS);

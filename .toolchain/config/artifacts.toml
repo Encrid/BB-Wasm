@@ -58,6 +58,13 @@ folder = "wasm"
 sources = ["tests/modules/edges.wat"]
 
 [[artifact]]
+name = "seek"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/seek.wat"]
+
+[[artifact]]
 name = "trapstart"
 kind = "wasm_text"
 test = true
