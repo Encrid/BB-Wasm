@@ -19,8 +19,9 @@ steps = [
 output = "{name}.wasm"
 dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-o", "{work}.dump", "{source}"]
 probed = ["-Wl,--export=c23b_outcomes", "{tree}/c23b_area.c"]
+each = { run = ["{zig}", "cc", "-c", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
 steps = [
-    { run = ["{zig}", "cc", "{wasm_compile}", "{flags}", "{defines}", "{include}", "-Wl,--no-entry", "-o", "{work}.raw.wasm", "{sources}", "{archives}"] },
+    { run = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "-Wl,--no-entry", "-o", "{work}.raw.wasm", "{objects}", "{probed}", "{archives}"] },
     { run = ["{python}", "{toolchain}/tools/wasm_guard.py", "{work}.raw.wasm"] },
     { run = ["{wasm_opt}", "{work}.raw.wasm", "{wasm_features}", "-O3", "-o", "{work}.own.wasm"] },
     { run = ["{wasm_merge}", "{work}.own.wasm", "main", "{link}", "acc", "{wasm_features}", "-o", "{work}.merged.wasm"] },
