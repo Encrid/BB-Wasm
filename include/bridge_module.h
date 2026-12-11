@@ -16,6 +16,7 @@
     #define BRIDGE_SPANS(query) bridge_get_span_count(query)
     #define BRIDGE_SPAN_TABLE(query, i) \
         bridge_get_span_table(bridge_get_span(query, i))
+    #define BRIDGE_LISTED(query, i) bridge_get_listed(query, i)
     #define BRIDGE_ROWS(table) acc_get_rows(table)
     #define BRIDGE_TRIGGERS(observer) bridge_get_trigger_count(observer)
     #define BRIDGE_TRIGGER_ID(observer, i) \
@@ -50,6 +51,8 @@
         bridge_find_type(name, BRIDGE_TEXT_BYTES(name), 0)
     #define BRIDGE_FIND_INDEX(index) bridge_find_type(nullptr, 0, index)
     #define BRIDGE_QUEUED(to, room) bridge_copy_queued(to, room)
+    #define BRIDGE_HOLDERS(ask) bridge_copy_holders(ask)
+    #define BRIDGE_CLONE(from, to, count) bridge_copy_clone(from, to, count)
 
     #define BRIDGE_ALLOC(len) bridge_alloc(len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \
