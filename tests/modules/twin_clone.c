@@ -15,7 +15,7 @@ static uint32_t frame;
 static int64_t probe;
 static uint64_t source;
 static uint64_t copy;
-static uint32_t act;
+static uint32_t act_system;
 
 static void declare_as(void);
 
@@ -61,8 +61,9 @@ static void add_raw(void)
         : bridge_native_put(BRIDGE_NATIVE_SELF, none, BRIDGE_TEXT_BYTES(none)),
         probe == 9 ? BRIDGE_TEXT_BYTES(phase) : BRIDGE_TEXT_BYTES(none),
         bridge_native_put(BRIDGE_NATIVE_SELF, slot, 0), 0,
-        BRIDGE_PUT_SLOTS(slot, KINDS), KINDS, BRIDGE_PUT_SLOTS(&act, 1), 1,
-        BRIDGE_IDLE_RUN, BRIDGE_RUN_SHARED);
+        BRIDGE_PUT_SLOTS(slot, KINDS), KINDS,
+        BRIDGE_PUT_SLOTS(&act_system, 1), 1, BRIDGE_IDLE_RUN,
+        BRIDGE_RUN_SHARED);
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "added", 0,
         BRIDGE_NATIVE_SELF->add_system(BRIDGE_NATIVE_SELF, at));
@@ -74,7 +75,8 @@ static void add_raw(void)
         : bridge_put(none, BRIDGE_TEXT_BYTES(none)),
         probe == 9 ? BRIDGE_TEXT_BYTES(phase) : BRIDGE_TEXT_BYTES(none),
         bridge_put(slot, 0), 0, BRIDGE_PUT_SLOTS(slot, KINDS), KINDS,
-        BRIDGE_PUT_SLOTS(&act, 1), 1, BRIDGE_IDLE_RUN, BRIDGE_RUN_SHARED);
+        BRIDGE_PUT_SLOTS(&act_system, 1), 1, BRIDGE_IDLE_RUN,
+        BRIDGE_RUN_SHARED);
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "added", 0, bridge_add_system(at));
 #endif
@@ -134,8 +136,8 @@ BRIDGE_FUNC(init)
     probe = g && g->kind == BRIDGE_GIVEN_INT ? g->v.i : 0;
     frame = 0;
     declare_all();
-    act = BRIDGE_ADD_SYSTEM("act", "act", nullptr, 0, slot, KINDS, nullptr,
-        0);
+    act_system = BRIDGE_ADD_SYSTEM("act", "act", nullptr, 0, slot, KINDS,
+        nullptr, 0);
     if (probe == 9 || probe == 10)
         add_raw();
     return (0);
