@@ -53,6 +53,30 @@
     #define BRIDGE_QUEUED(to, room) bridge_copy_queued(to, room)
     #define BRIDGE_HOLDERS(ask) bridge_copy_holders(ask)
     #define BRIDGE_CLONE(from, to, count) bridge_copy_clone(from, to, count)
+    #define BRIDGE_LIST_PUT(list, from, count) \
+        ((list).head = bridge_put_items(from, count, \
+            (uint32_t)sizeof((list).items[0])))
+    #define BRIDGE_TEXT_PUT(text, bytes, len) \
+        ((text) = bridge_put_text(bytes, len))
+    #define BRIDGE_LIST_COUNT(T, list, slot, a, b) \
+        acc_list_count(slot, BRIDGE_AT(a, b), (uint32_t)offsetof(T, list))
+    #define BRIDGE_LIST_ROOM(T, list, slot, a, b) \
+        acc_list_room(slot, BRIDGE_AT(a, b), (uint32_t)offsetof(T, list))
+    #define BRIDGE_LIST_ITEM(T, list, slot, i) \
+        (&(bridge_wasm_item_t){ slot, (uint32_t)offsetof(T, list), i })
+    #define BRIDGE_LIST_GET(T, list, slot, a, b, i) \
+        (*(typeof(((T *)0)->list.items[0]) *)bridge_list_take( \
+            (typeof(((T *)0)->list.items[0])[1]){}, \
+            BRIDGE_LIST_ITEM(T, list, slot, i), BRIDGE_AT(a, b)))
+    #define BRIDGE_LIST_SET(T, list, slot, a, b, i, value) \
+        bridge_list_give((typeof(((T *)0)->list.items[0])[1]){ value }, \
+            BRIDGE_LIST_ITEM(T, list, slot, i), BRIDGE_AT(a, b))
+    #define BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room) \
+        bridge_text_copy(BRIDGE_LIST_ITEM(T, text, slot, 0), BRIDGE_AT(a, b), \
+            to, room)
+    #define BRIDGE_RESIZE(T, list, slot, id, room) \
+        bridge_ask_resize(&(bridge_resize_t){ sizeof(bridge_resize_t), slot, \
+            id, (uint32_t)offsetof(T, list), room })
 
     #define BRIDGE_ALLOC(len) bridge_alloc(len)
     #define BRIDGE_COPY_TO_SHARED(at, from, len) \
