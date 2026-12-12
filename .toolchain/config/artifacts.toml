@@ -114,6 +114,13 @@ folder = "wasm"
 sources = ["tests/modules/noreload.wat"]
 
 [[artifact]]
+name = "noshutdown"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/noshutdown.wat"]
+
+[[artifact]]
 name = "ok"
 kind = "wasm_text"
 test = true
@@ -1907,3 +1914,33 @@ folder = "wasm"
 sources = ["tests/modules/twin_clone.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-edge"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_edge.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["EDGE=0"]
+
+[[artifact]]
+name = "twin-edge-was"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_edge.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["EDGE=1"]
+
+[[artifact]]
+name = "twin-edge-bee"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_edge.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["EDGE=2"]
