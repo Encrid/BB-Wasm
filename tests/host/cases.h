@@ -74,8 +74,6 @@ void test_start_elsewhere(test_elsewhere_t *e, bridge_world_t *w, int frames,
 void test_join_elsewhere(test_elsewhere_t *e);
 
 typedef struct {
-    uint32_t path_at[4];
-    uint32_t path_count;
     uint32_t out_of_step;
     bool quiet;
     bridge_setting_t settings[10];
@@ -209,11 +207,10 @@ void test_misname_constant(host_t *h);
 void test_state_no_config(host_t *h);
 void test_leave_config_unset(host_t *h);
 void test_name_missing_config(host_t *h);
-void test_state_small_arena(host_t *h);
+void test_state_small_heap(host_t *h);
 void test_configure_twice(host_t *h);
 void test_reload_configured(host_t *h);
 void test_drop_configured(host_t *h);
-void test_reseed(host_t *h);
 void test_leave_no_room(host_t *h);
 void test_configure_table(host_t *h);
 void test_churn(host_t *h);
@@ -256,5 +253,8 @@ void test_run_lookup(host_t *h);
 void test_run_sched(host_t *h);
 void test_run_query(host_t *h);
 void test_run_ref(host_t *h);
+void test_run_phases(host_t *h, const char *const *phases,
+    uint32_t count);
+void test_run_list(host_t *h);
 
 #endif

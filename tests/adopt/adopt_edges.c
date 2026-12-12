@@ -202,7 +202,7 @@ static int edge_bare(adopt_t *t)
         0, &err);
     backend_memory_import_t lent[1] = {{ "bridge",
         t->in.lend ? "private" : "shared", t->memory }};
-    uint32_t size = 136;
+    uint32_t size = 148;
     uint32_t kept;
     backend_instance_t *i = nullptr;
 

@@ -68,6 +68,12 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | `BRIDGE_QUEUED(to, room)` | Copies the queue of the module: `docs/extern/bridge_wasm_describe.h.md`, *The queue of the module*. |
 | `BRIDGE_HOLDERS(ask)` | Copies the holders of a target: `docs/extern/bridge_wasm_refs.h.md`, *The holders of a target*. |
 | `BRIDGE_CLONE(from, to, count)` | Clones entities: `docs/extern/bridge_wasm_refs.h.md`, *A clone*. |
+| `BRIDGE_LIST_PUT(list, from, count)`, `BRIDGE_TEXT_PUT(text, bytes, len)` | Set the head of a list or a string in a value to items in the scratch arena: `docs/extern/bridge_wasm_items.h.md`. |
+| `BRIDGE_RESIZE(T, list, slot, id, room)` | Asks for another room of a list: `docs/extern/bridge_wasm_items.h.md`, *Another room*. |
+| `BRIDGE_LIST_COUNT(T, list, slot, a, b)`, `BRIDGE_LIST_ROOM(T, list, slot, a, b)` | Call `acc_list_count` and `acc_list_room`. |
+| `BRIDGE_LIST_GET(T, list, slot, a, b, i)`, `BRIDGE_LIST_SET(T, list, slot, a, b, i, value)` | Read or write item `i` of a list field: `docs/extern/bridge_wasm_list.h.md`. An item is a value, a struct too. |
+| `BRIDGE_LIST_ITEM(T, list, slot, i)` | Builds the `bridge_wasm_item_t` of the macros above. |
+| `BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room)` | Calls `bridge_text_copy`. |
 | `BRIDGE_ALLOC(len)` | Takes bytes of the persistent arena, and gives their offset. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)` | Copies bytes of the module to the shared memory. |
 | `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |

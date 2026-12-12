@@ -4,6 +4,9 @@ A wasm module compiles this header, with `bridge_abi.h`, to reach Bridge and rea
 It pulls in the accessors, the scratch arena, and the readers for spans, entities, kept storage, toggles, observers and the log.
 It pulls in the copy of the description of a type: `docs/extern/bridge_wasm_describe.h.md`.
 It pulls in the holders, the clone and the list of a query: `docs/extern/bridge_wasm_refs.h.md`.
+
+It pulls in the items of an attach and the resize: `docs/extern/bridge_wasm_items.h.md`.
+It pulls in the readers of the items of a list: `docs/extern/bridge_wasm_list.h.md`.
 It pulls in the copy of the settings of the module: `docs/extern/bridge_wasm_given.h.md`.
 It adds the macros a module registers with, and reads and writes its cells through.
 
@@ -44,9 +47,9 @@ A read traps where the terms do not name the type, and a write traps where they 
 ## The size of the header
 
 Bridge writes `size` of the header before the backend makes an instance.
-The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 136 bytes, with one line:
+The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 148 bytes, with one line:
 
-- `the header has <size> bytes, and this backend knows only a header of 136`
+- `the header has <size> bytes, and this backend knows only a header of 148`
 
 So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/wasm_header.c.md`.
 Each accessor of a cell reads the header in the private memory, so a module that reaches a cell imports that memory.

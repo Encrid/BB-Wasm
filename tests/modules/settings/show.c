@@ -26,12 +26,12 @@ static void say_title(void)
 static void say_path(void)
 {
     char text[64];
-    uint32_t len = BRIDGE_GET(settings_t, path.len, settings, 0, 0);
+    uint32_t len = bridge_text_copy(&(bridge_wasm_item_t){ settings,
+        (uint32_t)offsetof(settings_t, path), 0 }, BRIDGE_AT(0, 0), text,
+        sizeof(text));
 
     if (len > sizeof(text))
-        len = sizeof(text);
-    acc_copy_from_shared(text,
-        BRIDGE_GET(settings_t, path.at, settings, 0, 0), len);
+        len = 0;
     bridge_log(BRIDGE_LOG_INFO, &(bridge_line_t){ text, len, 0, 0 });
 }
 
@@ -42,8 +42,6 @@ static void say_wide(void)
         (uint32_t)BRIDGE_GET(settings_t, ratio, settings, 0, 0));
     BRIDGE_LOG(BRIDGE_LOG_INFO, "big",
         (uint32_t)(BRIDGE_GET(settings_t, big, settings, 0, 0) >> 32), 0);
-    BRIDGE_LOG(BRIDGE_LOG_INFO, "path at",
-        BRIDGE_GET(settings_t, path.at, settings, 0, 0), 0);
 }
 
 BRIDGE_EXPORT(show) int show(void)

@@ -54,14 +54,11 @@ BRIDGE_FUNC(hear)
     uint64_t at = BRIDGE_LOCATION(BRIDGE_TRIGGER_ID(hearing, 0));
     uint32_t table = BRIDGE_LOCATION_TABLE(at);
     uint32_t row = BRIDGE_LOCATION_ROW(at);
-    uint32_t len = BRIDGE_GET(label_t, text.len, label, table, row);
+    uint32_t len = BRIDGE_TEXT_COPY(label_t, text, label, table, row, text,
+        sizeof(text));
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "twin heard", BRIDGE_TRIGGERS(hearing),
         BRIDGE_GET(marked_t, by, marked, table, row));
-    if (len > sizeof(text))
-        len = sizeof(text);
-    BRIDGE_COPY_FROM_SHARED(text,
-        BRIDGE_GET(label_t, text.at, label, table, row), len);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "twin label", len, add_bytes(text, len));
     return (0);
 }
@@ -103,10 +100,7 @@ static void attach_label(uint64_t id, const bridge_given_copy_t *c)
 
     if (!g || g->kind != BRIDGE_GIVEN_TEXT)
         return;
-    l.text.len = g->v.text.len;
-    l.text.at = BRIDGE_ALLOC(l.text.len);
-    BRIDGE_COPY_TO_SHARED(l.text.at, BRIDGE_GIVEN_AT(c, g->v.text.at),
-        l.text.len);
+    BRIDGE_TEXT_PUT(l.text, BRIDGE_GIVEN_AT(c, g->v.text.at), g->v.text.len);
     BRIDGE_ATTACH(id, label, l);
 }
 
