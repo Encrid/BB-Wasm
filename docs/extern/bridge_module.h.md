@@ -12,7 +12,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_MODULE` | Is written one time at file scope in one source of the module. Here it only checks that a pointer has 4 bytes. |
 | `BRIDGE_FUNC(name)` | Starts the definition of the export `name`, a function `int name(void)` that Bridge calls. |
 
-`BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG`, `BRIDGE_ADD_SYSTEM`, `BRIDGE_ADD_SYSTEM_AS`, `BRIDGE_OBSERVER`, `BRIDGE_ATTACH`, `BRIDGE_GET`, `BRIDGE_SET`, `BRIDGE_GET_ID`, `BRIDGE_SET_ID` and `BRIDGE_LOG` are part of the API too.
+`BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG`, their forms `_NO_COPY` and `_AS`, `BRIDGE_ADD_SYSTEM`, `BRIDGE_ADD_SYSTEM_AS`, `BRIDGE_OBSERVER`, `BRIDGE_ATTACH`, `BRIDGE_GET`, `BRIDGE_SET`, `BRIDGE_GET_ID`, `BRIDGE_SET_ID` and `BRIDGE_LOG` are part of the API too.
 `docs/extern/bridge_wasm.h.md` and `docs/extern/bridge_wasm_log.h.md` give them.
 
 ## Spans and triggers
@@ -38,6 +38,8 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | --- | --- |
 | `BRIDGE_SPAWN()` | Makes an entity, and gives its id. |
 | `BRIDGE_DESTROY(id)` | Destroys an entity. |
+| `BRIDGE_TRIGGER_REMOVED(observer, i)` | Tells whether trigger `i` carries the values that it removed. |
+| `BRIDGE_REMOVED_HAS(observer, i, terms, count, k)`, `BRIDGE_REMOVED_GET(T, observer, i, terms, count, k)` | Read the bit of term `k`, and its value as a `T`: `docs/extern/bridge_wasm_removed.h.md`. |
 | `BRIDGE_ATTACH_ZEROED(id, slot)` | Attaches the zero value of a slot. A tag can only take this attach. |
 | `BRIDGE_DETACH(id, slot)` | Detaches a component from an entity. |
 | `BRIDGE_IS_ALIVE(id)` | True if the id is not 0 and names a live entity. |
@@ -68,6 +70,14 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | `BRIDGE_QUEUED(to, room)` | Copies the queue of the module: `docs/extern/bridge_wasm_describe.h.md`, *The queue of the module*. |
 | `BRIDGE_HOLDERS(ask)` | Copies the holders of a target: `docs/extern/bridge_wasm_refs.h.md`, *The holders of a target*. |
 | `BRIDGE_CLONE(from, to, count)` | Clones entities: `docs/extern/bridge_wasm_refs.h.md`, *A clone*. |
+| `BRIDGE_LIST_PUT(list, from, count)`, `BRIDGE_TEXT_PUT(text, bytes, len)` | Set the head of a list or a string in a value to items in the scratch arena: `docs/extern/bridge_wasm_items.h.md`. |
+| `BRIDGE_RESIZE(T, list, slot, id, room)` | Asks for another room of a list: `docs/extern/bridge_wasm_items.h.md`, *Another room*. |
+| `BRIDGE_LIST_COUNT(T, list, slot, a, b)`, `BRIDGE_LIST_ROOM(T, list, slot, a, b)` | Call `acc_list_count` and `acc_list_room`. |
+| `BRIDGE_LIST_GET(T, list, slot, a, b, i)`, `BRIDGE_LIST_SET(T, list, slot, a, b, i, value)` | Read or write item `i` of a list field: `docs/extern/bridge_wasm_list.h.md`. An item is a value, a struct too. |
+| `BRIDGE_LIST_ITEM(T, list, slot, i)` | Builds the `bridge_wasm_item_t` of the macros above. |
+| `BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room)` | Calls `bridge_text_copy`. |
+| `BRIDGE_SEND(slot, value)`, `BRIDGE_SEND_ZEROED(slot)` | Call `bridge_send_sized`, or `send` with `BRIDGE_ZEROED`: `docs/extern/bridge_wasm_message.h.md`. |
+| `BRIDGE_MESSAGES(observer)`, `BRIDGE_MESSAGE_GET(T, observer, i)` | Read the count of the messages of an observer, and value `i` as a `T`, through `bridge_get_message`. |
 | `BRIDGE_ALLOC(len)` | Takes bytes of the persistent arena, and gives their offset. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)` | Copies bytes of the module to the shared memory. |
 | `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |
