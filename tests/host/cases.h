@@ -125,6 +125,8 @@ void test_set_counting(host_t *h);
 void test_set_noting(host_t *h);
 
 void test_load_named(host_t *h);
+void test_load_swept(host_t *h);
+void test_sweep(const char *call, unsigned at);
 void test_load_short(host_t *h);
 void test_load_hex(host_t *h);
 void test_load_chain(host_t *h);

@@ -157,6 +157,8 @@ static const host_case_t TEST_CASES[] = {
     { "bridge_destroy-shuts-down-what-is-loaded",
         test_destroy_loaded, "hang", test_set_noting },
     { "bridge_load-loaded", test_load_named, "ok", test_set_small },
+    { "bridge_load-each-refused-calloc-refuses-the-load",
+        test_load_swept, "ok", test_set_small },
     { "bridge_load-memory-with-a-data-segment",
         test_load_named, "image", test_set_small },
     { "bridge_load-init-trapped", test_load_named, "oob", test_set_small },
@@ -1384,6 +1386,14 @@ static const bridge_setting_t TEST_SETTINGS[10] = {
     { .key = "ratio", .kind = BRIDGE_INT, .v = { .i = 3 } },
     { .key = "big", .kind = BRIDGE_INT, .v = { .i = 8'589'934'592ll } }
 };
+
+void test_sweep(const char *call, unsigned at)
+{
+    if (at)
+        sweep_refuse(call, at);
+    else
+        sweep_plan("");
+}
 
 static void fill_kept(test_kept_t *kept)
 {
