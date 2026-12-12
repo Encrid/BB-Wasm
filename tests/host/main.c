@@ -1339,6 +1339,10 @@ static const host_case_t TEST_CASES[] = {
         test_run_ref, "12", test_set_wasm },
     { "ref-13",
         test_run_ref, "13", test_set_wasm },
+    { "ref-14",
+        test_run_ref, "14", test_set_wasm },
+    { "ref-15",
+        test_run_ref, "15", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {
