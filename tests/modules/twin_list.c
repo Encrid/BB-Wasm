@@ -75,6 +75,11 @@ static void scribble_cell(void)
     ((uint32_t *)(BRIDGE_NATIVE_SELF->shared_base + cell))[0] = 8;
 }
 
+static void write_cell(void)
+{
+    scribble_cell();
+}
+
 #else
 
 static void scribble_cell(void)
@@ -82,6 +87,14 @@ static void scribble_cell(void)
     uint32_t at = 8;
 
     BRIDGE_COPY_TO_SHARED(BRIDGE_HEADER(heap_lo), &at, sizeof(at));
+}
+
+static void write_cell(void)
+{
+    uint32_t record = acc_get_own_32(BRIDGE_HEADER(lists) + 4 * slot[BAG]);
+    uint32_t at = 8;
+
+    BRIDGE_COPY_TO_SHARED(record + 4, &at, sizeof(at));
 }
 
 #endif
@@ -96,6 +109,8 @@ static void probe_in_place(uint32_t table, uint32_t row)
         (void)BRIDGE_LIST_COUNT(inside_t, l, slot[BAG], table, row);
     if (probe == 6)
         scribble_cell();
+    if (probe == 7)
+        write_cell();
 }
 
 static void write_in_place(void)
@@ -148,6 +163,18 @@ static void look_row(uint32_t table, uint32_t row)
         slot[BAG], table, row), (uint32_t)(p.x * 10 + p.y));
 }
 
+BRIDGE_FUNC(peek)
+{
+    uint64_t at;
+
+    if (frame < 2 || (probe != 8 && probe != 9))
+        return (0);
+    at = BRIDGE_LOCATION(id[0]);
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "peek", BRIDGE_LIST_COUNT(bag_t, items,
+        slot[BAG], BRIDGE_LOCATION_TABLE(at), BRIDGE_LOCATION_ROW(at)), 0);
+    return (0);
+}
+
 BRIDGE_FUNC(look)
 {
     uint32_t table;
@@ -185,6 +212,10 @@ static void add_all(void)
     look[2].slot = slot[HOLD];
     query = BRIDGE_ADD_SYSTEM("look", "look", look, 3, nullptr, 0, nullptr,
         0);
+    look[0].slot = slot[PLAIN];
+    look[1].slot = slot[BAG];
+    (void)BRIDGE_ADD_SYSTEM("peek", "look", look, probe == 9 ? 2 : 1,
+        nullptr, 0, nullptr, 0);
 }
 
 BRIDGE_FUNC(init)
