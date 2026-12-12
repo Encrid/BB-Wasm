@@ -44,7 +44,7 @@ static const char *const TEST_REACH_RUN[] = {
     "look", "change", "gone", "look", "ask"
 };
 
-static void run_phases(host_t *h, const char *const *phases, uint32_t count)
+void test_run_phases(host_t *h, const char *const *phases, uint32_t count)
 {
     uint32_t i = 0;
 
@@ -92,7 +92,7 @@ void test_run_reach(host_t *h)
     a.cfg.settings = TEST_REACH[*h->arg - '0'];
     a.cfg.setting_count = 1;
     host_load(h, &a);
-    run_phases(h, TEST_REACH_RUN, 5);
+    test_run_phases(h, TEST_REACH_RUN, 5);
     host_close(h);
 }
 
@@ -122,7 +122,7 @@ void test_run_check(host_t *h)
     a.cfg.read = TEST_CHECK_READ;
     a.cfg.read_count = 1;
     host_load(h, &a);
-    run_phases(h, TEST_CHECK_RUN, 2);
+    test_run_phases(h, TEST_CHECK_RUN, 2);
     host_close(h);
 }
 
@@ -144,7 +144,7 @@ void test_run_sort(host_t *h)
     a.cfg.settings = &repeat;
     a.cfg.setting_count = 1;
     host_load(h, &a);
-    run_phases(h, TEST_SORT_PHASES, 1);
+    test_run_phases(h, TEST_SORT_PHASES, 1);
     host_close(h);
 }
 
@@ -165,7 +165,7 @@ void test_run_walk(host_t *h)
     a.cfg.settings = &mode;
     a.cfg.setting_count = 1;
     host_load(h, &a);
-    run_phases(h, TEST_WALK_PHASES, 2);
+    test_run_phases(h, TEST_WALK_PHASES, 2);
     host_close(h);
 }
 
@@ -192,7 +192,7 @@ void test_run_lookup(host_t *h)
     a.cfg.settings = asks;
     a.cfg.setting_count = 2;
     host_load(h, &a);
-    run_phases(h, TEST_FIND_PHASES, 2);
+    test_run_phases(h, TEST_FIND_PHASES, 2);
     host_close(h);
 }
 
@@ -215,7 +215,7 @@ void test_run_sched(host_t *h)
     a.cfg.settings = given;
     a.cfg.setting_count = 3;
     host_load(h, &a);
-    run_phases(h, TEST_SCHED_PHASES, 2);
+    test_run_phases(h, TEST_SCHED_PHASES, 2);
     host_close(h);
 }
 
@@ -241,7 +241,7 @@ void test_run_query(host_t *h)
     a.cfg.settings = &old;
     a.cfg.setting_count = 1;
     host_load(h, &a);
-    run_phases(h, TEST_QUERY_RUN, 6);
+    test_run_phases(h, TEST_QUERY_RUN, 6);
     host_close(h);
 }
 
@@ -266,6 +266,6 @@ void test_run_ref(host_t *h)
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
     host_load(h, &a);
-    run_phases(h, TEST_REF_RUN, 7);
+    test_run_phases(h, TEST_REF_RUN, 7);
     host_close(h);
 }

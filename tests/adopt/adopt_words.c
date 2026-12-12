@@ -38,6 +38,7 @@ static const adopt_word_t ADOPT_WORDS[] = {
     { "spin", offsetof(adopt_in_t, timed), sizeof(char *), 0, "spin" },
     { "cleared", offsetof(adopt_in_t, cleared), 4, 4, nullptr },
     { "header-136", offsetof(adopt_in_t, header), 4, 136, nullptr },
+    { "header-148", offsetof(adopt_in_t, header), 4, 148, nullptr },
     { "lend-private", offsetof(adopt_in_t, lend), 4, 1, nullptr },
     { "find-set", offsetof(adopt_in_t, find), 4, 1, nullptr },
     { "queued-set", offsetof(adopt_in_t, queued), 4, 1, nullptr }

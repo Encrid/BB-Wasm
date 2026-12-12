@@ -34,7 +34,19 @@ BRIDGE_IMPORT(find) uint32_t bridge_find(uint32_t at);
 BRIDGE_IMPORT(queued) uint32_t bridge_queued(uint32_t out, uint32_t len);
 BRIDGE_IMPORT(holders) uint32_t bridge_holders(uint32_t at);
 BRIDGE_IMPORT(clone) uint32_t bridge_clone(uint32_t at);
+BRIDGE_IMPORT(resize) void bridge_resize(uint32_t at);
+BRIDGE_IMPORT(send) void bridge_send(uint32_t slot, uint32_t ptr);
 
+BRIDGE_ACC(acc_list_count) uint32_t acc_list_count(uint32_t slot,
+    uint64_t ab, uint32_t field);
+BRIDGE_ACC(acc_list_room) uint32_t acc_list_room(uint32_t slot, uint64_t ab,
+    uint32_t field);
+BRIDGE_ACC(acc_list_get) void acc_list_get(uint32_t slot, uint64_t ab,
+    uint32_t field, uint64_t to);
+BRIDGE_ACC(acc_list_set) void acc_list_set(uint32_t slot, uint64_t ab,
+    uint32_t field, uint64_t from);
+BRIDGE_ACC(acc_list_copy) void acc_list_copy(uint32_t slot, uint64_t ab,
+    uint32_t field, uint32_t to);
 BRIDGE_ACC(acc_get_i8) int32_t acc_get_i8(uint32_t slot, uint64_t ab,
     uint32_t field);
 BRIDGE_ACC(acc_get_u8) uint32_t acc_get_u8(uint32_t slot, uint64_t ab,

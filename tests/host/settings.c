@@ -46,26 +46,6 @@ void test_configure_twice(host_t *h)
     host_close(h);
 }
 
-void test_reseed(host_t *h)
-{
-    const test_noted_t *more = test_get_noted(h);
-    const uint32_t *at = more->path_at;
-    bridge_artifact_t a;
-
-    if (host_open(h))
-        return;
-    test_state_configured(h, &a, "game:settings@0.1.0");
-    host_load(h, &a);
-    host_run_frames(h, 1);
-    host_unload(h, "game:settings@0.1.0");
-    test_get_noted(h)->settings[5].v.s = h->arg;
-    host_load(h, &a);
-    host_run_frames(h, 1);
-    printf("settings text %s\n", more->path_count == 2 && at[0] == at[1]
-        ? "written to the same place" : "not written to the same place");
-    host_close(h);
-}
-
 void test_reload_settings(host_t *h, bool drop)
 {
     bridge_artifact_t a;

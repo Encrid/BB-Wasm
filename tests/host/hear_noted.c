@@ -17,10 +17,6 @@ void test_hear_noted(void *ud, const bridge_record_t *r)
 {
     test_noted_t *more = ud;
 
-    if (r->len == 7 && begins(r, "path at", 7) && more->path_count < 4) {
-        more->path_at[more->path_count] = r->arg[0];
-        more->path_count++;
-    }
     if (r->len > 40 && begins(r, "the entity index is out of step", 31))
         more->out_of_step++;
     if (more->quiet && r->level > BRIDGE_WARN)

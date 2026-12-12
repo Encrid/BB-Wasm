@@ -12,7 +12,7 @@ bridge_declaration_t wrong_state_type(void)
         bridge_put("game:Odd", 8), 8, BRIDGE_STRUCT,
         sizeof(position_t), alignof(position_t),
         bridge_put(position_t_desc, len), len, BRIDGE_STRIP, BRIDGE_TABLE,
-        BRIDGE_ON_DESTROY_REMOVE };
+        BRIDGE_ON_DESTROY_REMOVE, BRIDGE_ON_CLONE_COPY };
 
     return (d);
 }

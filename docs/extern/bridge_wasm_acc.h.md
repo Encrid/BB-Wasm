@@ -6,7 +6,7 @@ This header declares the host calls a module imports and the accessors that reac
 ## The imports and the macros
 
 `BRIDGE_IMPORT`, `BRIDGE_ACC` and `BRIDGE_EXPORT` mark a function as a host call, an accessor, or a module export.
-The host calls are the load-time and phase entries: declare, add_system, observe, spawn, destroy, attach, detach, alloc, describe, find, queued, holders and clone.
+The host calls are the load-time and phase entries: declare, add_system, observe, spawn, destroy, attach, detach, alloc, describe, find, queued, holders, clone, resize and send.
 `BRIDGE_HEADER` reads a field of the private header by its offset.
 
 ## Functions
@@ -22,3 +22,5 @@ The host calls are the load-time and phase entries: declare, add_system, observe
 | `acc_next_on` | Gives the next row on of a toggle from a row, by the count of the rows on. |
 | `acc_get_own_32`, `acc_get_own_64` and `acc_set_own_32` | Get and set a value of the private memory. |
 | `acc_copy_to_private`, `acc_copy_from_private`, `acc_copy_to_shared` and `acc_copy_from_shared` | Copy bytes between the module's own memory and the other two. |
+| `acc_list_count` and `acc_list_room` | Give the count of a list field, at most its room, and its room. |
+| `acc_list_get`, `acc_list_set` and `acc_list_copy` | Copy an item of a list out or in, or copy each item of a list out. |
