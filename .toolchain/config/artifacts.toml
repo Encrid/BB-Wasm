@@ -1879,3 +1879,12 @@ folder = "wasm"
 sources = ["tests/modules/twin_list.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-post"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_post.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]

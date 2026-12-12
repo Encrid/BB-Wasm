@@ -14,6 +14,7 @@
     #include "bridge_wasm_kept.h"
     #include "bridge_wasm_list.h"
     #include "bridge_wasm_log.h"
+    #include "bridge_wasm_message.h"
     #include "bridge_wasm_observer.h"
     #include "bridge_wasm_refs.h"
     #include "bridge_wasm_scratch.h"
