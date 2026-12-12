@@ -227,7 +227,7 @@ static const char *const TEST_QUERY_RUN[] = { "grow", "look", "grow", "look",
 void test_run_query(host_t *h)
 {
     bridge_artifact_t a;
-    bridge_setting_t old = { .key = "old", .kind = BRIDGE_INT,
+    bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT,
         .v = { .i = h->arg[1] - '0' } };
 
     h->cfg.phases = TEST_QUERY_PHASES;
@@ -238,7 +238,7 @@ void test_run_query(host_t *h)
         return;
     host_state_wasm(&a, "game:query@0.1.0", "twin-query");
     a.cfg.spawns = 8;
-    a.cfg.settings = &old;
+    a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
     host_load(h, &a);
     test_run_phases(h, TEST_QUERY_RUN, 6);
@@ -254,7 +254,7 @@ void test_run_ref(host_t *h)
 {
     bridge_artifact_t a;
     bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT,
-        .v = { .i = h->arg[1] - '0' } };
+        .v = { .i = strtol(h->arg + 1, nullptr, 10) } };
 
     h->cfg.phases = TEST_REF_PHASES;
     h->cfg.phase_count = 2;

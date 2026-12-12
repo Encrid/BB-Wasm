@@ -1731,6 +1731,27 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["WIDE"]
 
+
+[[artifact]]
+name = "wkinds-light"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wkinds.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["LIGHT"]
+
+[[artifact]]
+name = "wkinds-blue"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wkinds.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["BLUE_EIGHT"]
+
 [[artifact]]
 name = "wgiven"
 kind = "wasm_module"

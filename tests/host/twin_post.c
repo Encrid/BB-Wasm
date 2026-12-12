@@ -3,6 +3,8 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <stdlib.h>
+
 #include "cases.h"
 
 static const char *const TEST_POST_PHASES[] = { "shoot" };
@@ -14,7 +16,7 @@ void test_run_post(host_t *h)
 {
     bridge_artifact_t a;
     bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT,
-        .v = { .i = h->arg[1] - '0' } };
+        .v = { .i = strtol(h->arg + 1, nullptr, 10) } };
 
     h->cfg.phases = TEST_POST_PHASES;
     h->cfg.phase_count = 1;
