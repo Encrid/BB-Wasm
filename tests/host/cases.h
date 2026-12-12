@@ -255,5 +255,6 @@ void test_run_walk(host_t *h);
 void test_run_lookup(host_t *h);
 void test_run_sched(host_t *h);
 void test_run_query(host_t *h);
+void test_run_ref(host_t *h);
 
 #endif

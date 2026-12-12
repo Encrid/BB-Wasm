@@ -11,7 +11,9 @@ Do not change `project.py` or the files of `.toolchain`.
 - Python 3.11 or a later version.
 - zig at the version of `[zig] version` in `.toolchain/toolchain.toml`. The command `fetch` downloads this zig.
 
-The tools use the zig in `build/zig` of the folder of `project.py` first.
+The tools use the zig in `../zig/<version>` beside the folder of `project.py` first.
+It lies outside the project: zig names the files of its own folder by the working folder when that folder holds them.
+Thus a build run from another folder, as a test case does, would compile the C runtime of the target again.
 If that zig is not there, the tools use the zig on the path.
 The tools stop if the version of zig is not the pinned version.
 

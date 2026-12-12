@@ -9,7 +9,7 @@ It is the same in each project, and a project does not change it.
 | Key | Value |
 | --- | --- |
 | `version` | The pinned version of zig. |
-| `folder` | The folder that `fetch` fills with zig, from the folder of `project.py`. |
+| `folder` | The folder that `fetch` fills with zig, from the folder of `project.py`. `{version}` stands for `version`. It lies outside the project: `.toolchain/docs/project.py.md`. |
 | `url` | The address of the archive. `fetch` puts the values in `{version}`, `{host}` and `{format}`. |
 | `archives.<target>` | For a machine of the target: the `host` and the `format` of the archive, and its `sha256` digest. |
 

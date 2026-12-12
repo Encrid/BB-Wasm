@@ -18,8 +18,12 @@ import take
 from shared import die, expand, located
 
 
+def zig_folder(zig):
+    return shared.HERE / zig['folder'].format(version=zig['version'])
+
+
 def zig_found(zig):
-    fetched = [p for p in (shared.HERE / zig['folder']).glob('*/zig*') if p.name in ('zig', 'zig.exe')]
+    fetched = [p for p in zig_folder(zig).glob('*/zig*') if p.name in ('zig', 'zig.exe')]
     path = str(fetched[0]) if fetched else shutil.which('zig')
     version = path and subprocess.run([path, 'version'], capture_output=True, text=True).stdout.strip()
     return Path(path).as_posix() if version == zig['version'] else None
@@ -105,7 +109,7 @@ def fetch_zig(config, home):
     zig = config['zig']
     archive = zig['archives'].get(home) or die('zig is fetched on a machine that runs a target')
     url = zig['url'].format(version=zig['version'], host=archive['host'], format=archive['format'])
-    fetched(url, archive['sha256'], shared.HERE / zig['folder'], config['fetch'])
+    fetched(url, archive['sha256'], zig_folder(zig), config['fetch'])
     return zig_found(zig) or die('the archive holds no zig %s' % zig['version'])
 
 

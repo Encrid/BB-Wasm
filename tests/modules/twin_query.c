@@ -15,7 +15,15 @@ static uint32_t query[3];
 static uint32_t frame;
 static uint64_t id[5];
 
-static uint32_t count_rows(uint32_t q, uint32_t test, uint32_t *passed)
+static bool has_each(uint32_t tests, uint64_t e)
+{
+    for (uint32_t k = 0; k < KINDS; k++)
+        if ((tests & (1u << k)) && !BRIDGE_HAS(slot[k], e))
+            return (false);
+    return (true);
+}
+
+static uint32_t count_rows(uint32_t q, uint32_t tests, uint32_t *passed)
 {
     uint32_t table;
     uint32_t rows = 0;
@@ -24,7 +32,7 @@ static uint32_t count_rows(uint32_t q, uint32_t test, uint32_t *passed)
     for (uint32_t s = 0; s < BRIDGE_SPANS(q); s++) {
         table = BRIDGE_SPAN_TABLE(q, s);
         for (uint32_t r = 0; r < BRIDGE_ROWS(table); r++, rows++)
-            *passed += BRIDGE_HAS(slot[test], BRIDGE_ENTITY(table, r));
+            *passed += has_each(tests, BRIDGE_ENTITY(table, r));
     }
     return (rows);
 }
@@ -49,7 +57,7 @@ BRIDGE_FUNC(grow)
 BRIDGE_FUNC(changed)
 {
     uint32_t passed;
-    uint32_t rows = count_rows(query[0], A, &passed);
+    uint32_t rows = count_rows(query[0], 1u << A, &passed);
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "changed", frame, rows);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "passed", frame, passed);
@@ -59,7 +67,7 @@ BRIDGE_FUNC(changed)
 BRIDGE_FUNC(either)
 {
     uint32_t passed;
-    uint32_t rows = count_rows(query[1], B, &passed);
+    uint32_t rows = count_rows(query[1], 1u << B, &passed);
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "either", frame, rows);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "passed", frame, passed);
@@ -69,7 +77,7 @@ BRIDGE_FUNC(either)
 BRIDGE_FUNC(lead)
 {
     uint32_t passed;
-    uint32_t rows = count_rows(query[2], T, &passed);
+    uint32_t rows = count_rows(query[2], (1u << S) | (1u << T), &passed);
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "lead", frame, rows);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "passed", frame, passed);

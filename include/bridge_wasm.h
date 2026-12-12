@@ -13,6 +13,7 @@
     #include "bridge_wasm_kept.h"
     #include "bridge_wasm_log.h"
     #include "bridge_wasm_observer.h"
+    #include "bridge_wasm_refs.h"
     #include "bridge_wasm_scratch.h"
     #include "bridge_wasm_sort.h"
     #include "bridge_wasm_span.h"
