@@ -66,6 +66,7 @@
         bridge_find_type(name, BRIDGE_TEXT_BYTES(name), 0)
     #define BRIDGE_FIND_INDEX(index) bridge_find_type(nullptr, 0, index)
     #define BRIDGE_QUEUED(to, room) bridge_copy_queued(to, room)
+    #define BRIDGE_HAS_ROOM(bytes) bridge_has_room(bytes)
     #define BRIDGE_HOLDERS(ask) bridge_copy_holders(ask)
     #define BRIDGE_CLONE(from, to, count) bridge_copy_clone(from, to, count)
     #define BRIDGE_LIST_PUT(list, from, count) \

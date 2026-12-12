@@ -14,6 +14,11 @@
             const char (*)[sizeof(text)]: 1, default: -1)]) * 0 \
             + sizeof(text) - 1)
 
+static inline bool bridge_has_room(uint32_t bytes)
+{
+    return (BRIDGE_HEADER(changes_left) >= bytes);
+}
+
 static inline uint32_t bridge_take_scratch(uint32_t len)
 {
     uint32_t used = (BRIDGE_HEADER(scratch_used) + 7u) & ~7u;
