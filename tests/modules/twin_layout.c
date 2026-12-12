@@ -56,7 +56,7 @@ BRIDGE_SCHEMA_STRUCT_DESC(vec_t, VEC_FIELDS);
 #elif V == 5
     #define X_FIELDS { uint32_t a; uint16_t b; uint8_t arr[2]; \
         vec_t at; switch_t mode; }
-#elif V == 6
+#elif V == 6 || V == 15
     #define X_FIELDS { uint32_t a; uint16_t bee; uint8_t arr[4]; \
         vec_t at; switch_t mode; }
 #elif V == 7
@@ -71,7 +71,15 @@ BRIDGE_SCHEMA_STRUCT_DESC(vec_t, VEC_FIELDS);
 #endif
 
 BRIDGE_SCHEMA_STRUCT_TYPE(x_t, X_FIELDS);
+#if V == 15
+BRIDGE_SCHEMA_STRUCT_DESC_WAS(x_t, { bee b; }, X_FIELDS);
+#else
 BRIDGE_SCHEMA_STRUCT_DESC(x_t, X_FIELDS);
+#endif
+#if defined(OTHER)
+BRIDGE_SCHEMA_STRUCT_TYPE(y_t, { vec_t at; });
+BRIDGE_SCHEMA_STRUCT_DESC(y_t, { vec_t at; });
+#endif
 
 BRIDGE_MODULE;
 
@@ -137,7 +145,7 @@ static void add_row(sums_t *s, uint32_t t, uint32_t r)
 {
     s->n++;
     s->a += BRIDGE_GET(x_t, a, x_slot, t, r);
-#if V == 6
+#if V == 6 || V == 15
     s->b += BRIDGE_GET(x_t, bee, x_slot, t, r);
 #elif V != 4
     s->b += BRIDGE_GET(x_t, b, x_slot, t, r);
@@ -178,6 +186,12 @@ BRIDGE_FUNC(init)
 {
     bridge_term_t one[1] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 }};
 
+#if defined(OTHER)
+    (void)BRIDGE_COMPONENT("st:Y", y_t, BRIDGE_DELETE, BRIDGE_TABLE,
+        BRIDGE_ON_DESTROY_REMOVE);
+    (void)one;
+    return (0);
+#endif
     (void)BRIDGE_DECLARE(BRIDGE_ENUM, "st:switch_t", switch_t, BRIDGE_STRIP,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
 #if V == 13
