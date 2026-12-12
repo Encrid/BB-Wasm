@@ -62,10 +62,10 @@ static void make_first(void)
         id[k] = BRIDGE_SPAWN();
         BRIDGE_ATTACH(id[k], slot[MARK], v);
     }
-    BRIDGE_ATTACH(id[P0], slot[PLAYER], v);
+    BRIDGE_ATTACH(id[probe == 21 ? P1 : P0], slot[PLAYER], v);
     l.owner = id[P0];
     BRIDGE_ATTACH(id[H0], slot[LINK], l);
-    l.owner = id[P1];
+    l.owner = id[probe == 22 ? P0 : P1];
     BRIDGE_ATTACH(id[H1], slot[LINK], l);
     l = (link_t){ 0, id[P1] };
     BRIDGE_ATTACH(id[H2], slot[LINK], l);
@@ -74,7 +74,7 @@ static void make_first(void)
 BRIDGE_FUNC(make)
 {
     uint64_t from[2];
-    uint64_t none[1] = { 0 };
+    uint64_t none[1] = { probe == 23 ? id[H1] : 0 };
 
     frame++;
     if (frame == 1)
@@ -83,12 +83,14 @@ BRIDGE_FUNC(make)
     from[1] = id[H0];
     if (frame == 2)
         BRIDGE_LOG(BRIDGE_LOG_INFO, "cloned", frame,
-            BRIDGE_CLONE(from, &id[C0], probe == 2 ? 1u << 29 : 2));
+            BRIDGE_CLONE(probe == 25 ? &from[1] : from, &id[C0],
+            probe == 2 ? 1u << 29 : probe == 25 ? 1 : 2));
     if (frame == 4)
         BRIDGE_LOG(BRIDGE_LOG_INFO, "cloned the id 0", frame,
             BRIDGE_CLONE(none, from, 1));
     if (frame == 3) {
-        BRIDGE_DESTROY(id[P0]);
+        if (probe != 24)
+            BRIDGE_DESTROY(id[P0]);
         BRIDGE_DESTROY(id[P1]);
     }
     return (0);

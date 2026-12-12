@@ -13,11 +13,19 @@
         float x; \
         float y; \
     }
-    #define TEAM_VALUES { \
-        RED, \
-        GREEN, \
-        BLUE = 7 \
-    }
+    #ifdef BLUE_EIGHT
+        #define TEAM_VALUES { \
+            RED, \
+            GREEN, \
+            BLUE = 8 \
+        }
+    #else
+        #define TEAM_VALUES { \
+            RED, \
+            GREEN, \
+            BLUE = 7 \
+        }
+    #endif
     #define FLAGS_VALUES { \
         SOLID = 1, \
         HIDDEN = 0x8000 \
@@ -31,6 +39,15 @@
             bridge_text_t label; \
             double mass; \
             float extra; \
+        }
+    #elif defined(LIGHT)
+        #define BODY_FIELDS { \
+            vec2_t at; \
+            vec2_t path[3]; \
+            team_t team; \
+            flags_t flags; \
+            bridge_text_t label; \
+            float mass; \
         }
     #else
         #define BODY_FIELDS { \

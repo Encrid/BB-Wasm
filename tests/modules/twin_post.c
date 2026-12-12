@@ -22,7 +22,7 @@ static int64_t probe;
 
 static void send_hits(uint32_t count, uint32_t first)
 {
-    hit_t h = { 7, 0 };
+    hit_t h = { probe == 20 ? 8u : 7u, 0 };
 
     for (uint32_t i = 0; i < count; i++) {
         h.damage = first + i;
@@ -60,6 +60,8 @@ BRIDGE_FUNC(hear)
         (void)BRIDGE_MESSAGE_GET(hit_t, heard, count);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "heard", count, sum + who * 100u);
     BRIDGE_SEND_ZEROED(ping);
+    if (probe == 21)
+        BRIDGE_SEND_ZEROED(ping);
     return (0);
 }
 

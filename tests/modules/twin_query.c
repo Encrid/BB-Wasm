@@ -13,6 +13,7 @@ enum { A, B, S, T, KINDS };
 static uint32_t slot[KINDS];
 static uint32_t query[3];
 static uint32_t frame;
+static int64_t probe;
 static uint64_t id[5];
 
 static bool has_each(uint32_t tests, uint64_t e)
@@ -39,7 +40,8 @@ static uint32_t count_rows(uint32_t q, uint32_t tests, uint32_t *passed)
 
 BRIDGE_FUNC(grow)
 {
-    static const uint8_t carries[5] = { 1, 2, 3, 12, 4 };
+    const uint8_t carries[5] = { probe == 2 ? 8 : 1, 2, 3,
+        probe == 5 ? 4 : 12, 4 };
     marked_t v = { 1 };
 
     frame++;
@@ -49,8 +51,11 @@ BRIDGE_FUNC(grow)
             if (carries[i] & (1u << k))
                 BRIDGE_ATTACH(id[i], slot[k], v);
     }
-    if (frame == 3)
+    if (frame == 2 && probe == 3)
         BRIDGE_ATTACH(id[0], slot[A], v);
+    if (frame == 3)
+        BRIDGE_ATTACH(id[probe == 4 ? 1 : 0], slot[probe == 4 ? B : A],
+            v);
     return (0);
 }
 
@@ -125,10 +130,11 @@ BRIDGE_FUNC(init)
 {
     uint64_t room[16];
     bridge_given_copy_t c = { room, sizeof(room), 0, 0 };
-    const bridge_given_t *old;
+    const bridge_given_t *g;
 
     BRIDGE_COPY_GIVEN(&c);
-    old = BRIDGE_FIND_GIVEN(&c, "old");
+    g = BRIDGE_FIND_GIVEN(&c, "probe");
+    probe = g && g->kind == BRIDGE_GIVEN_INT ? g->v.i : 0;
     frame = 0;
     slot[A] = BRIDGE_COMPONENT("game:A", marked_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
@@ -138,7 +144,7 @@ BRIDGE_FUNC(init)
         BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
     slot[T] = BRIDGE_COMPONENT("game:T", marked_t, BRIDGE_DELETE,
         BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
-    if (old && old->kind == BRIDGE_GIVEN_INT && old->v.i)
+    if (probe == 1)
         add_old();
     add_all();
     return (0);
