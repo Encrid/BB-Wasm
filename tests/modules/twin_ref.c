@@ -9,19 +9,27 @@
     #define LINK_FIELDS \
         { bridge_ref_clear_t owner; bridge_ref_cascade_t parent; }
 
+    #define KEEP_FIELDS { bridge_ref_keep_t who; }
+    #define HELD_FIELDS { bridge_ref_clear_t who; }
+
 BRIDGE_SCHEMA_STRUCT_TYPE(link_t, LINK_FIELDS);
 BRIDGE_SCHEMA_STRUCT_DESC(link_t, LINK_FIELDS);
+BRIDGE_SCHEMA_STRUCT_TYPE(keep_t, KEEP_FIELDS);
+BRIDGE_SCHEMA_STRUCT_DESC(keep_t, KEEP_FIELDS);
+BRIDGE_SCHEMA_STRUCT_TYPE(held_t, HELD_FIELDS);
+BRIDGE_SCHEMA_STRUCT_DESC(held_t, HELD_FIELDS);
 
 BRIDGE_MODULE;
 
-enum { LINK, PLAYER, MARK, KINDS };
+enum { LINK, PLAYER, MARK, KEEP, KINDS };
 enum { P0, P1, H0, H1, H2, C0, C1, IDS };
 
 static uint32_t slot[KINDS];
-static uint32_t query[2];
+static uint32_t query[3];
 static uint32_t frame;
 static int64_t probe;
 static uint64_t id[IDS];
+static uint64_t keeper;
 
 static uint32_t count_listed(uint32_t q)
 {
@@ -57,6 +65,7 @@ static void make_first(void)
 {
     marked_t v = { 1 };
     link_t l = { 0, 0 };
+    keep_t k = { 0 };
 
     for (uint32_t k = P0; k <= H2; k++) {
         id[k] = BRIDGE_SPAWN();
@@ -69,6 +78,9 @@ static void make_first(void)
     BRIDGE_ATTACH(id[H1], slot[LINK], l);
     l = (link_t){ 0, id[P1] };
     BRIDGE_ATTACH(id[H2], slot[LINK], l);
+    keeper = BRIDGE_SPAWN();
+    k.who = id[H2];
+    BRIDGE_ATTACH(keeper, slot[KEEP], k);
 }
 
 BRIDGE_FUNC(make)
@@ -99,6 +111,23 @@ BRIDGE_FUNC(has)
     if (probe == 3)
         (void)BRIDGE_LISTED(query[0], BRIDGE_SPANS(query[0]));
     BRIDGE_LOG(BRIDGE_LOG_INFO, "has", frame, count_listed(query[0]));
+    return (0);
+}
+
+BRIDGE_FUNC(parented)
+{
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "parent", frame, count_listed(query[2]));
+    return (0);
+}
+
+BRIDGE_FUNC(kept)
+{
+    uint64_t at = BRIDGE_LOCATION(keeper);
+    uint64_t who = BRIDGE_GET(keep_t, who, slot[KEEP],
+        BRIDGE_LOCATION_TABLE(at), BRIDGE_LOCATION_ROW(at));
+
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "keep names h2, h2 alive", who == id[H2],
+        BRIDGE_IS_ALIVE(id[H2]));
     return (0);
 }
 
@@ -141,9 +170,15 @@ static void add_all(void)
     t[1].oper = BRIDGE_TARGET_NOT;
     query[1] = BRIDGE_ADD_SYSTEM("lacks", "look", t, 2, nullptr, 0,
         nullptr, 0);
+    t[1] = (bridge_term_t){ slot[MARK], BRIDGE_READ, BRIDGE_TARGET_AND,
+        probe == 4 ? 0 : 1 };
+    query[2] = BRIDGE_ADD_SYSTEM("parented", "look", t, 2, nullptr, 0,
+        nullptr, 0);
     t[0].slot = slot[MARK];
     t[1] = (bridge_term_t){ slot[LINK], BRIDGE_READ, BRIDGE_OPTIONAL, 0 };
     (void)BRIDGE_ADD_SYSTEM("look", "look", t, 2, nullptr, 0, nullptr, 0);
+    t[0].slot = slot[KEEP];
+    (void)BRIDGE_ADD_SYSTEM("kept", "look", t, 1, nullptr, 0, nullptr, 0);
 }
 
 BRIDGE_FUNC(init)
@@ -162,6 +197,11 @@ BRIDGE_FUNC(init)
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     slot[MARK] = BRIDGE_COMPONENT("game:Mark", marked_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
+    slot[KEEP] = probe == 5
+        ? BRIDGE_COMPONENT("game:Keep", held_t, BRIDGE_DELETE, BRIDGE_TABLE,
+            BRIDGE_ON_DESTROY_REMOVE)
+        : BRIDGE_COMPONENT("game:Keep", keep_t, BRIDGE_DELETE, BRIDGE_TABLE,
+            BRIDGE_ON_DESTROY_REMOVE);
     add_all();
     return (0);
 }
