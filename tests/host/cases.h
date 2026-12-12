@@ -198,6 +198,7 @@ void test_repair_by_load(host_t *h);
 void test_revive(host_t *h);
 void test_allow_not_reloadable(host_t *h);
 void test_leave_reload_out(host_t *h);
+void test_leave_shutdown_out(host_t *h);
 void test_reload_nothing(host_t *h);
 void test_configure(host_t *h);
 void test_misname_setting(host_t *h);
@@ -261,5 +262,6 @@ void test_run_list(host_t *h);
 void test_run_post(host_t *h);
 void test_run_leave(host_t *h);
 void test_run_clone(host_t *h);
+void test_run_edge(host_t *h);
 
 #endif
