@@ -19,7 +19,7 @@ while (row < BRIDGE_ROWS(table)) {
 ```
 
 A `row` at or past the row count gives the row count, and it reads nothing of the column.
-A kept table has 0 rows, and its `column_base` holds `BRIDGE_CARRIED` (1) in place of a column, so it reads nothing behind that base.
+A kept table has 0 rows and no column, so it reads nothing behind the base that `column_base` holds for it.
 Else it reads the count of the rows on, which Bridge keeps in the `uint32_t` 12 bytes before the column, as its header `bridge_abi.h` tells.
 
 - A count of 0: it gives the row count at once, and the walk skips the table.
