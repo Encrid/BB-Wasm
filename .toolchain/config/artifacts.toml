@@ -1897,3 +1897,13 @@ folder = "wasm"
 sources = ["tests/modules/twin_leave.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+
+[[artifact]]
+name = "twin-clone"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_clone.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]

@@ -23,23 +23,41 @@
     #include "bridge_wasm_span.h"
     #include "bridge_wasm_toggle.h"
 
-    #define BRIDGE_DECLARE(kind, name, T, on_unload, storage, on_destroy) \
+    #define BRIDGE_DECLARE_AS(kind, name, T, on_unload, storage, on_destroy, \
+        on_clone) \
         bridge_declare(BRIDGE_STATE(bridge_declaration_t, \
             sizeof(bridge_declaration_t), \
             bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
             BRIDGE_TEXT_BYTES(name), kind, sizeof(T), alignof(T), \
             bridge_put(T##_desc, BRIDGE_TEXT_BYTES(T##_desc)), \
             BRIDGE_TEXT_BYTES(T##_desc), \
-            on_unload, storage, on_destroy))
+            on_unload, storage, on_destroy, on_clone))
+    #define BRIDGE_DECLARE(kind, name, T, on_unload, storage, on_destroy) \
+        BRIDGE_DECLARE_AS(kind, name, T, on_unload, storage, on_destroy, \
+            BRIDGE_ON_CLONE_COPY)
+    #define BRIDGE_DECLARE_NO_COPY(kind, name, T, on_unload, storage, \
+        on_destroy) \
+        BRIDGE_DECLARE_AS(kind, name, T, on_unload, storage, on_destroy, \
+            BRIDGE_ON_CLONE_SKIP)
     #define BRIDGE_COMPONENT(name, T, on_unload, storage, on_destroy) \
         BRIDGE_DECLARE(BRIDGE_STRUCT, name, T, on_unload, storage, on_destroy)
+    #define BRIDGE_COMPONENT_NO_COPY(name, T, on_unload, storage, on_destroy) \
+        BRIDGE_DECLARE_NO_COPY(BRIDGE_STRUCT, name, T, on_unload, storage, \
+            on_destroy)
 
-    #define BRIDGE_DECLARE_TAG(name, on_unload, storage, on_destroy) \
+    #define BRIDGE_DECLARE_TAG_AS(name, on_unload, storage, on_destroy, \
+        on_clone) \
         bridge_declare(BRIDGE_STATE(bridge_declaration_t, \
             sizeof(bridge_declaration_t), \
             bridge_put(name, BRIDGE_TEXT_BYTES(name)), \
             BRIDGE_TEXT_BYTES(name), BRIDGE_TAG, \
-            0, 1, 0, 0, on_unload, storage, on_destroy))
+            0, 1, 0, 0, on_unload, storage, on_destroy, on_clone))
+    #define BRIDGE_DECLARE_TAG(name, on_unload, storage, on_destroy) \
+        BRIDGE_DECLARE_TAG_AS(name, on_unload, storage, on_destroy, \
+            BRIDGE_ON_CLONE_COPY)
+    #define BRIDGE_DECLARE_TAG_NO_COPY(name, on_unload, storage, on_destroy) \
+        BRIDGE_DECLARE_TAG_AS(name, on_unload, storage, on_destroy, \
+            BRIDGE_ON_CLONE_SKIP)
 
     #define BRIDGE_ADD_SYSTEM(name, phase, terms, count, changes, \
         change_count, before, before_count) \
