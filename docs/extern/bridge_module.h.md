@@ -16,14 +16,6 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 `docs/extern/bridge_wasm.h.md` and `docs/extern/bridge_wasm_log.h.md` give them.
 `BRIDGE_STATE`, `BRIDGE_PUT_SLOTS`, `BRIDGE_TEXT_BYTES` and `BRIDGE_AT` are part of the API too: `docs/extern/bridge_wasm_scratch.h.md` and `docs/extern/bridge_wasm.h.md`.
 
-## Forms that differ from BB-Native
-
-The two headers have the same macros, with the same parameters. These forms differ, and each difference has a cause:
-
-- A module of BB-Wasm imports the two memories, `shared` and `private`. A module of BB-Native reads them through two pointers of its table. A form for this is part of the backend.
-- `BRIDGE_LIST_ITEM` builds a `bridge_wasm_item_t` for the macros of the lists, since a wasm module cannot hold the address of a cell. BB-Native builds an address with `BRIDGE_NATIVE_ITEM`. Each one is a part of the macros of its own header, and no module calls it.
-- BB-Wasm defines the macros of the declarations, the systems and the cells in `include/bridge_wasm.h`, which this header includes. BB-Native defines them in its `include/bridge_module.h`.
-
 ## Spans and triggers
 
 | Macro | Result |
@@ -77,7 +69,7 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | `BRIDGE_DESCRIBED_AT(ask, at)` | The bytes of the copy at an offset of the description. |
 | `BRIDGE_FIND(name)`, `BRIDGE_FIND_INDEX(index)` | Find a slot: `docs/extern/bridge_wasm_describe.h.md`, *A slot by its name*. |
 | `BRIDGE_QUEUED(to, room)` | Copies the queue of the module: `docs/extern/bridge_wasm_describe.h.md`, *The queue of the module*. |
-| `BRIDGE_HAS_ROOM(bytes)` | Calls `bridge_has_room`: `docs/extern/bridge_wasm_scratch.h.md`. |
+| `BRIDGE_HAS_ROOM(bytes)` | Tells if `changes_left` of the header is at least `bytes`: the room that the queue of the changes has left. |
 | `BRIDGE_HOLDERS(ask)` | Copies the holders of a target: `docs/extern/bridge_wasm_refs.h.md`, *The holders of a target*. |
 | `BRIDGE_CLONE(from, to, count)` | Clones entities: `docs/extern/bridge_wasm_refs.h.md`, *A clone*. |
 | `BRIDGE_LIST_PUT(list, from, count)`, `BRIDGE_TEXT_PUT(text, bytes, len)` | Set the head of a list or a string in a value to items in the scratch arena: `docs/extern/bridge_wasm_items.h.md`. |
@@ -93,3 +85,11 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |
 
 `docs/extern/bridge_wasm_given.h.md` and `docs/extern/bridge_wasm_describe.h.md` give the two copies.
+
+## Forms that differ from BB-Native
+
+The two headers have the same macros, with the same parameters. These forms differ, and each difference has a cause:
+
+- A module of BB-Wasm imports the two memories, `shared` and `private`. A module of BB-Native reads them through two pointers of its table. A form for this is part of the backend.
+- `BRIDGE_LIST_ITEM` builds a `bridge_wasm_item_t` for the macros of the lists, since a wasm module cannot hold the address of a cell. BB-Native builds an address with `BRIDGE_NATIVE_ITEM`. Each one is a part of the macros of its own header, and no module calls it.
+- BB-Wasm defines the macros of the declarations, the systems and the cells in `include/bridge_wasm.h`, which this header includes. BB-Native defines them in its `include/bridge_module.h`.
