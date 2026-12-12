@@ -32,6 +32,15 @@
     #define BRIDGE_MESSAGES(observer) bridge_get_trigger_count(observer)
     #define BRIDGE_MESSAGE_GET(T, observer, i) \
         (*(T *)bridge_get_message(observer, i, (T[1]){}, sizeof(T)))
+    #define BRIDGE_TRIGGER_REMOVED(observer, i) \
+        (acc_get_own_32(bridge_get_trigger(observer, i) \
+            + (uint32_t)offsetof(bridge_trigger_t, removed)) != 0)
+    #define BRIDGE_REMOVED_HAS(observer, i, terms, count, k) \
+        bridge_removed_has(&(bridge_wasm_removed_t){ observer, i, terms, \
+            count }, k)
+    #define BRIDGE_REMOVED_GET(T, observer, i, terms, count, k) \
+        (*(T *)bridge_removed_value(&(bridge_wasm_removed_t){ observer, i, \
+            terms, count }, k, (T[1]){}, sizeof(T)))
     #define BRIDGE_ATTACH_ZEROED(id, slot) \
         bridge_attach(id, slot, BRIDGE_ZEROED)
     #define BRIDGE_DETACH(id, slot) bridge_detach(id, slot)

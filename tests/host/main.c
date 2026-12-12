@@ -1357,6 +1357,18 @@ static const host_case_t TEST_CASES[] = {
         test_run_post, "12", test_set_wasm },
     { "post-13",
         test_run_post, "13", test_set_wasm },
+    { "leave-10",
+        test_run_leave, "10", test_set_wasm },
+    { "leave-00",
+        test_run_leave, "00", test_set_wasm },
+    { "leave-11",
+        test_run_leave, "11", test_set_wasm },
+    { "leave-12",
+        test_run_leave, "12", test_set_wasm },
+    { "leave-13",
+        test_run_leave, "13", test_set_wasm },
+    { "leave-14",
+        test_run_leave, "14", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {

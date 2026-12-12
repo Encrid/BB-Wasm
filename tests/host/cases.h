@@ -257,5 +257,6 @@ void test_run_phases(host_t *h, const char *const *phases,
     uint32_t count);
 void test_run_list(host_t *h);
 void test_run_post(host_t *h);
+void test_run_leave(host_t *h);
 
 #endif

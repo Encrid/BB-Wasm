@@ -9,6 +9,13 @@
     #include "bridge_wasm_observer.h"
     #include "bridge_wasm_scratch.h"
 
+static inline void bridge_own_copy(void *to, uint32_t at, uint32_t size)
+{
+    for (uint32_t k = 0; k < size; k++)
+        ((uint8_t *)to)[k] = (uint8_t)(acc_get_own_32(at + (k & ~3u))
+            >> ((k & 3u) * 8u));
+}
+
 static inline void bridge_send_sized(uint32_t slot, const void *bytes,
     uint32_t len)
 {
@@ -28,10 +35,7 @@ static inline void *bridge_get_message(uint32_t observer, uint32_t i,
 
     if (i >= acc_get_own_32(at))
         __builtin_trap();
-    at = acc_get_own_32(at + 4u) + i * size;
-    for (uint32_t k = 0; k < size; k++)
-        ((uint8_t *)to)[k] = (uint8_t)(acc_get_own_32(at + (k & ~3u))
-            >> ((k & 3u) * 8u));
+    bridge_own_copy(to, acc_get_own_32(at + 4u) + i * size, size);
     return (to);
 }
 
