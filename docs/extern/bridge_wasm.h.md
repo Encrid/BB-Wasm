@@ -21,10 +21,16 @@ It adds the macros a module registers with, and reads and writes its cells throu
 | `BRIDGE_DECLARE` | `kind`, `name`, `T`, `on_unload`, `storage`, `on_destroy` |
 | `BRIDGE_COMPONENT` | `name`, `T`, `on_unload`, `storage`, `on_destroy`. The kind is `BRIDGE_STRUCT`. |
 | `BRIDGE_DECLARE_TAG` | `name`, `on_unload`, `storage`, `on_destroy`. The kind is `BRIDGE_TAG`. |
+| `BRIDGE_DECLARE_AS`, `BRIDGE_DECLARE_TAG_AS` | The parameters of `BRIDGE_DECLARE` or `BRIDGE_DECLARE_TAG`, then `on_clone`. |
 
 `name` is a string literal or an array of `char`, and `T` is a type with the descriptor `T##_desc`.
 `BRIDGE_TEXT_BYTES` of `docs/extern/bridge_wasm_scratch.h.md` gives the bytes of each text, and stops the build for a pointer.
-The last three parameters fill the fields of `bridge_declaration_t` with the same names.
+The parameters `on_unload`, `storage`, `on_destroy` and `on_clone` fill the fields of `bridge_declaration_t` with the same names.
+
+`on_clone` tells whether `clone` copies the component to each copy.
+The three macros with no `on_clone` state `BRIDGE_ON_CLONE_COPY`.
+`BRIDGE_DECLARE_NO_COPY`, `BRIDGE_COMPONENT_NO_COPY` and `BRIDGE_DECLARE_TAG_NO_COPY` take the same parameters, and state `BRIDGE_ON_CLONE_SKIP`.
+A copy does not get such a component, and the source keeps it. A prefab is such a tag.
 
 `BRIDGE_ADD_SYSTEM` and `BRIDGE_OBSERVER` register a system and an observer, each with its terms, its changed slots and its `before`.
 `before` holds the systems or the observers that run before it.
