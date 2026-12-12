@@ -28,9 +28,10 @@ void test_name_missing_config(host_t *h)
     load_built(h, "settings", h->arg, 64);
 }
 
-void test_state_small_arena(host_t *h)
+void test_state_small_heap(host_t *h)
 {
-    load_built(h, "settings", "game:Settings", strtol(h->arg, nullptr, 10));
+    h->cfg.budget.heap = strtol(h->arg, nullptr, 10);
+    load_built(h, "settings", "game:Settings", 64);
 }
 
 void test_leave_no_room(host_t *h)

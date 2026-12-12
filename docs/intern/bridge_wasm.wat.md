@@ -53,6 +53,27 @@ Each accessor below builds on `$resolve` or reads the header the same way:
   It reads the start of the published table from offset 32. So it holds no copy of the place that Bridge gives the arena.
 - `acc_copy_to_shared` copies into the shared memory, and stays inside one owned range. `acc_copy_from_shared` copies out, inside the arena bounds.
 
+## The cells of a list
+
+Where the items of a list are and their room lie in a cell that only a barrier writes: https://github.com/Encrid/Bridge/blob/feat/data/docs/extern/bridge_abi.h.md#the-cells-of-a-list.
+`$place` takes the steps that Bridge gives, and traps at each step that fails:
+
+1. It resolves the head of the list, 8 bytes, through `$resolve`, with the flag of a store or a load.
+2. It reads the record of the slot from `lists` of the header, at offset 144. It finds the list of the field.
+   A slot with no record, or no list at the field, traps.
+3. It finds the index of the entity. A table or a toggle reads the id from `blocks`, at offset 88. A singleton takes 0, and a kept type the low 32 bits of the id.
+4. It reads `at` and `room` from the cell, and `count` from the row, bounded by `room`.
+5. With `at` at 0, the items follow the head in the row. Else `at` plus `room` items must lie between `heap_lo` and `heap_hi`, at offsets 136 and 140.
+
+`$place` gives one of 4 values by its last argument: where the items are, the count, the room, or the size of an item.
+`$item_at` traps for an index of the room or more, and gives where the item is.
+
+- `acc_list_count` and `acc_list_room` give the count and the room.
+- `acc_list_get` and `acc_list_set` copy 1 item out or in. A store resolves the head with the flag of a store, so a read-only type traps.
+- `acc_list_copy` copies the count of items out, for a string.
+
+A module never writes `at` or `room`, so a head that it writes in its row reaches no block but its own.
+
 ## The build
 
 The module build optimizes the compiled module, then merges this file into it as `acc`, and strips the exports.
