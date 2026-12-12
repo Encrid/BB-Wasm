@@ -21,6 +21,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | --- | --- |
 | `BRIDGE_SPANS(query)` | The number of spans of a query. |
 | `BRIDGE_SPAN_TABLE(query, i)` | The table of the span `i` of a query. |
+| `BRIDGE_LISTED(query, i)` | The id at `i` that the barrier listed for a system with a target term: `docs/extern/bridge_wasm_refs.h.md`. |
 | `BRIDGE_ROWS(table)` | The number of rows of a table. |
 | `BRIDGE_TRIGGERS(observer)` | The number of triggers of an observer. |
 | `BRIDGE_TRIGGER_ID(observer, i)` | The id of the trigger `i`. |
@@ -65,6 +66,8 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | `BRIDGE_DESCRIBED_AT(ask, at)` | The bytes of the copy at an offset of the description. |
 | `BRIDGE_FIND(name)`, `BRIDGE_FIND_INDEX(index)` | Find a slot: `docs/extern/bridge_wasm_describe.h.md`, *A slot by its name*. |
 | `BRIDGE_QUEUED(to, room)` | Copies the queue of the module: `docs/extern/bridge_wasm_describe.h.md`, *The queue of the module*. |
+| `BRIDGE_HOLDERS(ask)` | Copies the holders of a target: `docs/extern/bridge_wasm_refs.h.md`, *The holders of a target*. |
+| `BRIDGE_CLONE(from, to, count)` | Clones entities: `docs/extern/bridge_wasm_refs.h.md`, *A clone*. |
 | `BRIDGE_ALLOC(len)` | Takes bytes of the persistent arena, and gives their offset. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)` | Copies bytes of the module to the shared memory. |
 | `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |
