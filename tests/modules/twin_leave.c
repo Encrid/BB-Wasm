@@ -74,7 +74,8 @@ static void make(void)
     BRIDGE_LIST_PUT(p.items, THREE, 3);
     for (uint32_t i = 0; i < 3; i++) {
         ids[i] = BRIDGE_SPAWN();
-        BRIDGE_ATTACH(ids[i], held, ((held_t){ 10 * (i + 1), i }));
+        BRIDGE_ATTACH(ids[i], held, ((held_t){ 10 * (i + 1)
+            + (probe == 21 + i), i }));
     }
     BRIDGE_ATTACH(ids[0], pack, p);
 }
@@ -116,7 +117,8 @@ BRIDGE_FUNC(init)
     terms[1].slot = held;
     terms[2].slot = pack;
     (void)BRIDGE_ADD_SYSTEM("act", "act", nullptr, 0, changed, 3, nullptr, 0);
-    watcher = BRIDGE_OBSERVER("gone", BRIDGE_ON_ENTER | BRIDGE_ON_LEAVE,
+    watcher = BRIDGE_OBSERVER("gone", probe == 20 ? BRIDGE_ON_LEAVE
+        : BRIDGE_ON_ENTER | BRIDGE_ON_LEAVE,
         terms, 3, nullptr, 0, nullptr, 0);
     return (0);
 }

@@ -41,16 +41,16 @@ static void make_first(void)
 {
     bag_t a = {};
     bag_t b = {};
-    tags_t t = { { { 0, 1 }, { 42 } } };
+    tags_t t = { { { 0, 1 }, { probe == 25 ? 43u : 42u } } };
     plain_t p = {};
-    tags_t h = { { { 0, 1 }, { 11 } } };
+    tags_t h = { { { 0, 1 }, { probe == 26 ? 12u : 11u } } };
 
     a.items.head.count = 2;
-    a.items.items[0] = 7;
+    a.items.items[0] = probe == 20 ? 8 : 7;
     a.items.items[1] = 9;
     a.pairs.head.count = 1;
-    a.pairs.items[0] = (pair_t){ 3, 4 };
-    BRIDGE_TEXT_PUT(a.name, "ab", 2);
+    a.pairs.items[0] = (pair_t){ 3, probe == 21 ? 5 : 4 };
+    BRIDGE_TEXT_PUT(a.name, probe == 27 ? "ac" : "ab", 2);
     BRIDGE_LIST_PUT(b.items, FIVE, probe == 2 ? 1u << 30 : 5);
     id[0] = BRIDGE_SPAWN();
     id[1] = BRIDGE_SPAWN();
@@ -121,11 +121,12 @@ static void write_in_place(void)
 
     BRIDGE_SET(bag_t, items.head.count, slot[BAG], table, row, 3);
     BRIDGE_SET(bag_t, items.head.at, slot[BAG], table, row, 64);
-    BRIDGE_LIST_SET(bag_t, items, slot[BAG], table, row, 2, 5);
+    BRIDGE_LIST_SET(bag_t, items, slot[BAG], table, row, 2,
+        probe == 23 ? 6u : 5u);
     BRIDGE_SET(bag_t, pairs.head.count, slot[BAG], table, row, 3);
     BRIDGE_SET(bag_t, pairs.head.at, slot[BAG], table, row, 64);
     BRIDGE_LIST_SET(bag_t, pairs, slot[BAG], table, row, 0,
-        ((pair_t){ 6, 7 }));
+        ((pair_t){ 6, probe == 24 ? 8 : 7 }));
     probe_in_place(table, row);
 }
 
@@ -135,7 +136,7 @@ BRIDGE_FUNC(make)
     if (frame == 1)
         make_first();
     if (frame == 2)
-        BRIDGE_RESIZE(bag_t, items, slot[BAG], id[0], 6);
+        BRIDGE_RESIZE(bag_t, items, slot[BAG], id[0], probe == 22 ? 7 : 6);
     if (frame == 3)
         write_in_place();
     return (0);
