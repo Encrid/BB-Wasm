@@ -74,6 +74,8 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | `BRIDGE_LIST_GET(T, list, slot, a, b, i)`, `BRIDGE_LIST_SET(T, list, slot, a, b, i, value)` | Read or write item `i` of a list field: `docs/extern/bridge_wasm_list.h.md`. An item is a value, a struct too. |
 | `BRIDGE_LIST_ITEM(T, list, slot, i)` | Builds the `bridge_wasm_item_t` of the macros above. |
 | `BRIDGE_TEXT_COPY(T, text, slot, a, b, to, room)` | Calls `bridge_text_copy`. |
+| `BRIDGE_SEND(slot, value)`, `BRIDGE_SEND_ZEROED(slot)` | Call `bridge_send_sized`, or `send` with `BRIDGE_ZEROED`: `docs/extern/bridge_wasm_message.h.md`. |
+| `BRIDGE_MESSAGES(observer)`, `BRIDGE_MESSAGE_GET(T, observer, i)` | Read the count of the messages of an observer, and value `i` as a `T`, through `bridge_get_message`. |
 | `BRIDGE_ALLOC(len)` | Takes bytes of the persistent arena, and gives their offset. |
 | `BRIDGE_COPY_TO_SHARED(at, from, len)` | Copies bytes of the module to the shared memory. |
 | `BRIDGE_COPY_FROM_SHARED(to, at, len)` | Copies bytes of the shared memory to the module. |

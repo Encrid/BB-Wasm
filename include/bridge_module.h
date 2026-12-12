@@ -26,6 +26,12 @@
 
     #define BRIDGE_SPAWN() bridge_spawn()
     #define BRIDGE_DESTROY(id) bridge_destroy(id)
+    #define BRIDGE_SEND(slot, value) \
+        bridge_send_sized(slot, &(value), sizeof(value))
+    #define BRIDGE_SEND_ZEROED(slot) bridge_send(slot, BRIDGE_ZEROED)
+    #define BRIDGE_MESSAGES(observer) bridge_get_trigger_count(observer)
+    #define BRIDGE_MESSAGE_GET(T, observer, i) \
+        (*(T *)bridge_get_message(observer, i, (T[1]){}, sizeof(T)))
     #define BRIDGE_ATTACH_ZEROED(id, slot) \
         bridge_attach(id, slot, BRIDGE_ZEROED)
     #define BRIDGE_DETACH(id, slot) bridge_detach(id, slot)

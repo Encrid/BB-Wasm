@@ -35,6 +35,7 @@ BRIDGE_IMPORT(queued) uint32_t bridge_queued(uint32_t out, uint32_t len);
 BRIDGE_IMPORT(holders) uint32_t bridge_holders(uint32_t at);
 BRIDGE_IMPORT(clone) uint32_t bridge_clone(uint32_t at);
 BRIDGE_IMPORT(resize) void bridge_resize(uint32_t at);
+BRIDGE_IMPORT(send) void bridge_send(uint32_t slot, uint32_t ptr);
 
 BRIDGE_ACC(acc_list_count) uint32_t acc_list_count(uint32_t slot,
     uint64_t ab, uint32_t field);

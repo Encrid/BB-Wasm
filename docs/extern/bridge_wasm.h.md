@@ -7,6 +7,7 @@ It pulls in the holders, the clone and the list of a query: `docs/extern/bridge_
 
 It pulls in the items of an attach and the resize: `docs/extern/bridge_wasm_items.h.md`.
 It pulls in the readers of the items of a list: `docs/extern/bridge_wasm_list.h.md`.
+It pulls in the send and the messages of an observer: `docs/extern/bridge_wasm_message.h.md`.
 It pulls in the copy of the settings of the module: `docs/extern/bridge_wasm_given.h.md`.
 It adds the macros a module registers with, and reads and writes its cells through.
 
