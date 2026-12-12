@@ -1928,6 +1928,171 @@ include = ["{bridge}/include", "include", "tests/modules"]
 
 
 [[artifact]]
+name = "twin-layout0"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=0"]
+
+
+[[artifact]]
+name = "twin-layout1"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=1"]
+
+
+[[artifact]]
+name = "twin-layout2"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=2"]
+
+
+[[artifact]]
+name = "twin-layout3"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=3"]
+
+
+[[artifact]]
+name = "twin-layout4"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=4"]
+
+
+[[artifact]]
+name = "twin-layout5"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=5"]
+
+
+[[artifact]]
+name = "twin-layout6"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=6"]
+
+
+[[artifact]]
+name = "twin-layout7"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=7"]
+
+
+[[artifact]]
+name = "twin-layout8"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=8"]
+
+
+[[artifact]]
+name = "twin-layout9"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=9"]
+
+
+[[artifact]]
+name = "twin-layout10"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=10"]
+
+
+[[artifact]]
+name = "twin-layout11"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=11"]
+
+
+[[artifact]]
+name = "twin-layout12"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=12"]
+
+
+[[artifact]]
+name = "twin-layout13"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=13"]
+
+
+[[artifact]]
+name = "twin-layout14"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_layout.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["V=14"]
+
+
+[[artifact]]
 name = "twin-clone"
 kind = "wasm_module"
 test = true
