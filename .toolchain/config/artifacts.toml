@@ -2115,6 +2115,16 @@ defines = ["V=0", "OTHER"]
 
 
 [[artifact]]
+name = "twin-kept"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_kept.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+
+[[artifact]]
 name = "twin-clone"
 kind = "wasm_module"
 test = true
