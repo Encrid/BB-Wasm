@@ -14,11 +14,12 @@ The barrier after the call hands the value to each observer of the type. A tag t
 
 An observer of `BRIDGE_ON_MESSAGE` has values in place of triggers, in the order of the sends. Its list in the private memory gives their count.
 `bridge_get_message(observer, i, to, size)` copies value `i`, `size` bytes after value `i - 1`, into `to`, and gives `to`.
-It reads the private memory through `acc_get_own_32`, a byte at a time. An `i` of the count or more traps.
+It reads the private memory through `bridge_own_copy`. An `i` of the count or more traps.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
+| `bridge_own_copy` | Copies bytes of the private memory into the memory of the module, through `acc_get_own_32`. |
 | `bridge_send_sized` | Sends a value of a message type. |
 | `bridge_get_message` | Copies a value that an observer hears into the memory of the module. |

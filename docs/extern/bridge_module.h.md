@@ -38,6 +38,8 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 | --- | --- |
 | `BRIDGE_SPAWN()` | Makes an entity, and gives its id. |
 | `BRIDGE_DESTROY(id)` | Destroys an entity. |
+| `BRIDGE_TRIGGER_REMOVED(observer, i)` | Tells whether trigger `i` carries the values that it removed. |
+| `BRIDGE_REMOVED_HAS(observer, i, terms, count, k)`, `BRIDGE_REMOVED_GET(T, observer, i, terms, count, k)` | Read the bit of term `k`, and its value as a `T`: `docs/extern/bridge_wasm_removed.h.md`. |
 | `BRIDGE_ATTACH_ZEROED(id, slot)` | Attaches the zero value of a slot. A tag can only take this attach. |
 | `BRIDGE_DETACH(id, slot)` | Detaches a component from an entity. |
 | `BRIDGE_IS_ALIVE(id)` | True if the id is not 0 and names a live entity. |
