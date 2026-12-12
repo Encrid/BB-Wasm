@@ -14,7 +14,6 @@ The check is a `_Generic` on `&(text)`. Only an array of `char` gives a pointer 
 `bridge_put` stages bytes in the arena, counts them, and gives the offset; it traps when they do not fit.
 `bridge_lend` writes bytes past the used arena but leaves the used length as it was, for a value an entry reads during the call.
 `bridge_take_scratch` rounds the used length up to eight and reserves a run of bytes.
-`bridge_has_room(bytes)` tells if `changes_left` of the header is at least `bytes`: the room that the queue of the changes has left.
 
 ## A value attached
 
@@ -29,5 +28,4 @@ Then it lends the bytes and calls `attach`. A slot past the last type reaches `a
 | `bridge_set_own_64` | Writes 8 bytes of the private memory as two words, through `acc_set_own_32`. |
 | `bridge_lend` | Writes bytes past the used arena, for a value read during the call. |
 | `bridge_take_scratch` | Reserves a run of bytes in the arena and gives its offset. |
-| `bridge_has_room` | Tells if `changes_left` holds `bytes`. |
 | `bridge_attach_sized` | Attaches a value whose size is the size of the type, or traps. |
