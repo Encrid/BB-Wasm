@@ -262,9 +262,9 @@
     (local $base i32) (local $rows i32) (local $count i32) (local $bits i32) (local $word i64)
     (local.set $base (call $toggle_column (local.get $slot) (local.get $table) (i32.const 1)))
     (local.set $rows (call $table_rows (local.get $table)))
+    (if (i32.ge_u (local.get $row) (local.get $rows)) (then (return (local.get $rows))))
     (local.set $count (i32.load $shared (i32.sub (local.get $base) (i32.const 12))))
-    (if (i32.or (i32.ge_u (local.get $row) (local.get $rows)) (i32.eqz (local.get $count)))
-      (then (return (local.get $rows))))
+    (if (i32.eqz (local.get $count)) (then (return (local.get $rows))))
     (if (i32.eq (local.get $count) (local.get $rows)) (then (return (local.get $row))))
     (local.set $bits (i32.load $shared (i32.sub (local.get $base) (i32.const 16))))
     (loop $next
