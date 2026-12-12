@@ -1579,6 +1579,10 @@ static const host_case_t TEST_CASES[] = {
         test_run_clone, "111", test_set_wasm },
     { "clone-112",
         test_run_clone, "112", test_set_wasm },
+    { "kept-0",
+        test_run_kept, "k0", test_set_wasm },
+    { "kept-1",
+        test_run_kept, "k1", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {
