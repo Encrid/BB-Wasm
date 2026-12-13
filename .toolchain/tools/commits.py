@@ -4,9 +4,9 @@
 import re
 import subprocess
 
-from shared import arguments, base, config, die, report, repository
+from shared import arguments, config, die, report, repository
 
-BRANCH = 'dev'
+BRANCHES = ('dev', 'main')
 LINE = re.compile(r'(\w+)(?:\([^()\s]+\))?: (\S.*)')
 
 
@@ -22,15 +22,27 @@ def faults(message, rules):
     return found
 
 
+def published(root):
+    found = []
+    for branch in BRANCHES:
+        for name in ('origin/' + branch, branch):
+            done = subprocess.run(['git', '-C', str(root), 'rev-parse', '--verify', '-q', name + '^{commit}'],
+                                  capture_output=True)
+            if not done.returncode:
+                found.append(name)
+                break
+    return found
+
+
 def main():
     args = arguments('--commits')
     head = subprocess.run(['git', '-C', str(args.root), 'rev-parse', '--verify', '-q', 'HEAD'], capture_output=True)
     if args.commits is None and not (repository(args.root) and head.returncode == 0):
         return report([], 0, 'commits')
-    since = base(args.root, BRANCH) if args.commits is None else None
+    known = published(args.root) if args.commits is None else []
     span = [args.commits] if args.commits is not None else ['-1', 'HEAD']
-    if since and since != head.stdout.decode('ascii').strip():
-        span = [since + '..HEAD']
+    if known:
+        span = ['HEAD', '--not'] + known
     done = subprocess.run(['git', '-C', str(args.root), 'log', '-z', '--format=%h%n%B'] + span,
                           capture_output=True, text=True, encoding='utf-8')
     if done.returncode:
