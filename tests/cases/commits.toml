@@ -1,0 +1,12 @@
+code = [".toolchain/tools/commits.py", "tests/build/commits_range.py"]
+
+[[case]]
+name = "the commits of a branch"
+run = ["{python}", "{root}/tests/build/commits_range.py", "{root}", "{case}"]
+alone = true
+claims = { status = 0 }
+rows = [
+    { name = "commits-a-branch-from-main-checks-only-its-own-commits", in = "main good", claims = { matches = ["from main, the check gives 0: no fault in 1 commits"] }, false = "main bad" },
+    { name = "commits-a-branch-from-main-faults-its-own-commit", in = "main bad", claims = { matches = ["from main, the check gives 1: [0-9a-f]+: the line is not type\\(scope\\): description / faults: 1"] }, false = "main good" },
+    { name = "commits-a-branch-from-dev-checks-only-its-own-commits", in = "dev good", claims = { matches = ["from dev, the check gives 0: no fault in 1 commits"] }, false = "dev bad" },
+]
