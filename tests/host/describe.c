@@ -20,7 +20,9 @@ static void load_world(host_t *h, const char *world)
     bridge_artifact_t a;
 
     if (strncmp(world, "alone", 5)) {
-        state_kinds(&a, "kind:one@0.1.0", "wkinds");
+        state_kinds(&a, "kind:one@0.1.0", !strncmp(world, "light", 5)
+            ? "wkinds-light" : !strncmp(world, "blue", 4) ? "wkinds-blue"
+            : "wkinds");
         host_load(h, &a);
     }
     if (!strncmp(world, "two", 3)) {
