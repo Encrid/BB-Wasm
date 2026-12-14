@@ -127,6 +127,8 @@ void wasm_drop(wasmtime_error_t *error);
 int wasm_fail(backend_err_t *err, const char *what, wasmtime_error_t *error,
     wasm_trap_t *trap);
 
+int wasm_instantiate(backend_instance_t *i, backend_err_t *err);
+
 int wasm_read_settings(wasm_settings_t *s, const backend_setting_t *settings,
     uint32_t count, backend_err_t *err);
 

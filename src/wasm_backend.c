@@ -46,7 +46,8 @@ BACKEND_EXPORT enum backend_capability backend_get_capabilities(
     [[maybe_unused]] backend_t *b)
 {
     return (BACKEND_WORK_LIMIT | BACKEND_TIMEOUT | BACKEND_MEMORY_LIMIT
-        | BACKEND_ELEMENT_LIMIT | BACKEND_RELOAD | BACKEND_SIDE_BY_SIDE);
+        | BACKEND_ELEMENT_LIMIT | BACKEND_RELOAD | BACKEND_SIDE_BY_SIDE
+        | BACKEND_COPY);
 }
 
 BACKEND_EXPORT uint32_t backend_get_abi(void)

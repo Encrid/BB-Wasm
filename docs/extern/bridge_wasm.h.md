@@ -55,9 +55,10 @@ A read traps where the terms do not name the type, and a write traps where they 
 ## The size of the header
 
 Bridge writes `size` of the header before the backend makes an instance.
-The backend refuses a header of another size than `bridge_header_t` of the Bridge that it was built with, 148 bytes, with one line:
+The backend knows 2 sizes: 148 bytes, the size of `bridge_header_t`, and 152 bytes, `BRIDGE_HEADER_SPLIT` of a split system.
+It refuses a header of another size with one line:
 
-- `the header has <size> bytes, and this backend knows only a header of 148`
+- `the header has <size> bytes, and this backend knows only a header of 148 or 152`
 
 So a backend built for another Bridge fails the load, and never reads a field that it does not know: `docs/intern/wasm_header.c.md`.
 Each accessor of a cell reads the header in the private memory, so a module that reaches a cell imports that memory.
