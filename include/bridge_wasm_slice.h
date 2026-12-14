@@ -19,7 +19,7 @@ static inline bridge_slice_t bridge_get_slice(void)
     s.slice = (uint16_t)packed;
     s.slices = (uint16_t)(packed >> 16);
     if (!s.slices || s.slice >= s.slices)
-        return ((bridge_slice_t){ 0, 1 });
+        return ((bridge_slice_t){ 0, 0 });
     return (s);
 }
 
@@ -27,6 +27,8 @@ static inline uint32_t bridge_slice_first(uint32_t rows)
 {
     bridge_slice_t s = bridge_get_slice();
 
+    if (!s.slices)
+        return (0);
     return ((uint32_t)((uint64_t)rows * s.slice / s.slices));
 }
 
@@ -34,6 +36,8 @@ static inline uint32_t bridge_slice_end(uint32_t rows)
 {
     bridge_slice_t s = bridge_get_slice();
 
+    if (!s.slices)
+        return (0);
     return ((uint32_t)((uint64_t)rows * (s.slice + 1u) / s.slices));
 }
 

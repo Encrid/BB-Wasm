@@ -21,7 +21,7 @@ static const adopt_in_t ADOPT_IN = {
     .module = "bridge", .field = "ping", .store_field = "block",
     .store_imports = 1, .stray = "stray", .timed = "init", .cleared = 0,
     .header = 200, .lend = 0, .find = 0,
-    .queued = 0
+    .queued = 0, .old = 0
 };
 
 static const adopt_word_t ADOPT_WORDS[] = {
@@ -42,7 +42,8 @@ static const adopt_word_t ADOPT_WORDS[] = {
     { "header-152", offsetof(adopt_in_t, header), 4, 152, nullptr },
     { "lend-private", offsetof(adopt_in_t, lend), 4, 1, nullptr },
     { "find-set", offsetof(adopt_in_t, find), 4, 1, nullptr },
-    { "queued-set", offsetof(adopt_in_t, queued), 4, 1, nullptr }
+    { "queued-set", offsetof(adopt_in_t, queued), 4, 1, nullptr },
+    { "old-fallback", offsetof(adopt_in_t, old), 4, 1, nullptr }
 };
 
 constexpr size_t ADOPT_WORD_COUNT = sizeof(ADOPT_WORDS) / sizeof(*ADOPT_WORDS);
