@@ -86,6 +86,13 @@ folder = "wasm"
 sources = ["tests/modules/grow.wat"]
 
 [[artifact]]
+name = "copy-grow"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/copy_grow.wat"]
+
+[[artifact]]
 name = "host"
 kind = "wasm_text"
 test = true
