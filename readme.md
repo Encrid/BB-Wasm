@@ -121,6 +121,7 @@ The backend writes one of these reasons when it refuses a setting, a module, an 
 - `define_func: after the first call of the module, or too wide`
 - `cannot define a function`
 - `cannot give a module the memory it imports`
+- `cannot copy the own memory and the globals of the module into a new instance`
 - `the holder module exports no memory`
 - `an adopted block must be a whole number of 64 KiB pages`
 - `the operating system gave no event, mutex or thread to the watchdog`

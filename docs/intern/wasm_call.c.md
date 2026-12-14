@@ -10,7 +10,8 @@ For a timed call it sets the epoch deadline 1 tick ahead, records the call under
 The watchdog adds that 1 tick at the end of the timeout, so the call stops then. With no timeout, the deadline is `WASM_FAR`.
 `disarm` clears the active call and wakes the watchdog again.
 
-`instantiate` links the module at the first call. Thus the start function of the module runs in the armed call, under its timeout.
+`wasm_instantiate` links the module at the first call. Thus the start function of the module runs in the armed call, under its timeout.
+`instance_copy` makes a worker the same way before its first call: `docs/intern/wasm_copy.c.md`.
 It then finds each function that `instance_get_func` kept before: `docs/intern/wasm_func.c.md`.
 An instance that it cannot make fails the call, with `made no instance` and the reason in `err`.
 `run` runs the function with no argument, reads its one `i32` status, and reports a trap through `err`.
@@ -33,4 +34,5 @@ Thus a call that is no system, for example `shutdown`, never starts with the fue
 
 | Function | Result |
 | --- | --- |
+| `wasm_instantiate` | Links the module into the instance, if it is not linked, and finds each kept function. It gives 1 with `err` if it cannot. |
 | `call` | Runs an exported function and reports its `i32` status, or gives 1 with `err`. |

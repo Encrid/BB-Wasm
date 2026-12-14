@@ -36,7 +36,7 @@ static void disarm(backend_t *b)
     os_event_set(b->wake);
 }
 
-static int instantiate(backend_instance_t *i, backend_err_t *err)
+int wasm_instantiate(backend_instance_t *i, backend_err_t *err)
 {
     backend_func_t *f = i->funcs;
     wasm_trap_t *trap = nullptr;
@@ -87,7 +87,7 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
         return (1);
     }
     nanos = arm(i);
-    failed = instantiate(i, err) || run(f, status, err);
+    failed = wasm_instantiate(i, err) || run(f, status, err);
     if (nanos)
         disarm(i->b);
     instance_set_work_limit(i, WASM_FUEL);
