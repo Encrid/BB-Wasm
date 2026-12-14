@@ -33,7 +33,8 @@ typedef struct {
     uint32_t find;
     uint32_t queued;
     uint32_t old;
-    uint32_t roomy;
+    uint32_t copy_ran;
+    uint64_t copy_limit;
 } adopt_in_t;
 
 typedef struct {

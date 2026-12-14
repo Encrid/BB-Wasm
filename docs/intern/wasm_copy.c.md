@@ -7,7 +7,8 @@ Bridge calls it for each worker of a split system, after `init` and after each `
 
 `instance_copy` first links the module into `to` with `wasm_instantiate`, since a worker has had no call yet.
 A start function of the module thus runs at the copy, with the fuel of a call and no timeout.
-Then it walks the exports of `from`, and copies each one into the export of `to` with the same name:
+Then it walks the exports of `from`, and copies each one into the export of `to` at the same index.
+Both instances are of one module, so that export has the same name and the same kind:
 
 | Export | Copy |
 | --- | --- |
@@ -22,14 +23,14 @@ A module of the SDK exports its memory as `memory`. Its one mutable global is `_
 Each call returns with `__stack_pointer` at its start value, so after `init` it has the value that a new instance has.
 Thus a worker of a module of the SDK starts with the state of the module.
 
-If a copy fails, it gives 1 with its line of `readme.md`, *Messages*, and Bridge fails the load or the reload.
+If the growth of a memory fails, the copy gives 1 with its line of `readme.md`, *Messages*. Bridge then fails the load or the reload.
+An instance of `from` that has had no call has no state to copy, and the copy then does nothing.
 
 ## Functions
 
 | Function | Result |
 | --- | --- |
 | `copy_memory` | Grows the target memory to the size of the source when it is smaller, then copies the bytes. It gives 1 if the growth fails. |
-| `copy_global` | Copies the value of a mutable global, and leaves an immutable one. It gives 1 if the set fails. |
-| `copy_kind` | Copies a memory or a global into the export of `to` of the same name. It gives 1 if that export is of another kind. |
-| `copy_export` | Takes the export of `from` at an index, finds the export of `to` with its name, and copies a memory or a global. It gives -1 past the last export, and 1 if `to` lacks it. |
-| `instance_copy` | Links `to`, then copies each export up to the last. It gives 0, or 1 with `err`. |
+| `copy_global` | Copies the value of a mutable global, and leaves an immutable one. The global of `to` is of the same type, so the set cannot fail. |
+| `copy_export` | Takes the exports of `from` and `to` at an index, and copies a memory or a global. It gives -1 past the last export, and 1 if the growth of a memory fails. |
+| `instance_copy` | Links `to`, then copies each export up to the last. It gives 0, or 1 with `err`. It does nothing when `from` has had no call. |

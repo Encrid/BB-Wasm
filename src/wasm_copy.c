@@ -28,40 +28,25 @@ static int copy_memory(backend_instance_t *to, const backend_instance_t *from,
     return (0);
 }
 
-static int copy_global(backend_instance_t *to, const backend_instance_t *from,
+static void copy_global(backend_instance_t *to, const backend_instance_t *from,
     const wasmtime_global_t *source, const wasmtime_global_t *target)
 {
     wasm_globaltype_t *type = wasmtime_global_type(from->ctx, source);
     bool mutable = wasm_globaltype_mutability(type) == WASM_VAR;
     wasmtime_val_t value;
-    wasmtime_error_t *error;
 
     wasm_globaltype_delete(type);
     if (!mutable)
-        return (0);
+        return;
     wasmtime_global_get(from->ctx, source, &value);
-    error = wasmtime_global_set(to->ctx, target, &value);
-    if (!error)
-        return (0);
-    wasm_drop(error);
-    return (1);
-}
-
-static int copy_kind(backend_instance_t *to, const backend_instance_t *from,
-    const wasmtime_extern_t *item, const wasmtime_extern_t *target)
-{
-    if (target->kind != item->kind)
-        return (1);
-    if (item->kind == WASMTIME_EXTERN_MEMORY)
-        return (copy_memory(to, from, &item->of.memory, &target->of.memory));
-    return (copy_global(to, from, &item->of.global, &target->of.global));
+    wasm_drop(wasmtime_global_set(to->ctx, target, &value));
 }
 
 static int copy_export(backend_instance_t *to, const backend_instance_t *from,
     size_t index)
 {
-    wasmtime_extern_t item;
-    wasmtime_extern_t target;
+    wasmtime_extern_t item = {};
+    wasmtime_extern_t target = {};
     char *name;
     size_t len;
     int failed = 0;
@@ -69,15 +54,13 @@ static int copy_export(backend_instance_t *to, const backend_instance_t *from,
     if (!wasmtime_instance_export_nth(from->ctx, &from->instance, index, &name,
         &len, &item))
         return (-1);
-    if (item.kind == WASMTIME_EXTERN_MEMORY
-        || item.kind == WASMTIME_EXTERN_GLOBAL) {
-        failed = 1;
-        if (wasmtime_instance_export_get(to->ctx, &to->instance, name, len,
-            &target)) {
-            failed = copy_kind(to, from, &item, &target);
-            wasmtime_extern_delete(&target);
-        }
-    }
+    (void)wasmtime_instance_export_nth(to->ctx, &to->instance, index, &name,
+        &len, &target);
+    if (item.kind == WASMTIME_EXTERN_MEMORY)
+        failed = copy_memory(to, from, &item.of.memory, &target.of.memory);
+    else if (item.kind == WASMTIME_EXTERN_GLOBAL)
+        copy_global(to, from, &item.of.global, &target.of.global);
+    wasmtime_extern_delete(&target);
     wasmtime_extern_delete(&item);
     return (failed);
 }
