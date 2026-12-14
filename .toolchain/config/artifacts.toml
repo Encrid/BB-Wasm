@@ -2125,6 +2125,28 @@ include = ["{bridge}/include", "include", "tests/modules"]
 
 
 [[artifact]]
+name = "twin-slices"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_slices.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+
+[[artifact]]
+name = "stacked"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/stacked.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["DEEPER=0"]
+variants = [{ name = "stacked-deeper", defines = ["DEEPER=1"] }]
+
+
+[[artifact]]
 name = "twin-clone"
 kind = "wasm_module"
 test = true

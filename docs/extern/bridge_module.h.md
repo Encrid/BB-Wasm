@@ -24,6 +24,8 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_SPAN_TABLE(query, i)` | The table of the span `i` of a query. |
 | `BRIDGE_LISTED(query, i)` | The id at `i` that the barrier listed for a system with a target term: `docs/extern/bridge_wasm_refs.h.md`. |
 | `BRIDGE_ROWS(table)` | The number of rows of a table. |
+| `BRIDGE_SLICE_FIRST(rows)` | The first row of the slice of the call, for a table of `rows` rows: `docs/extern/bridge_wasm_slice.h.md`. |
+| `BRIDGE_SLICE_END(rows)` | The row past the last row of the slice of the call, for a table of `rows` rows. |
 | `BRIDGE_TRIGGERS(observer)` | The number of triggers of an observer. |
 | `BRIDGE_TRIGGER_ID(observer, i)` | The id of the trigger `i`. |
 | `BRIDGE_TRIGGER_EVENTS(observer, i)` | The events of the trigger `i`. |
