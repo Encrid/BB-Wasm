@@ -17,7 +17,7 @@ static int run_all(adopt_t *t)
         || adopt_check_stray(t, one) || adopt_check_host_function(t)
         || adopt_check_timed_calls(t) || adopt_check_refusals(t, one)
         || adopt_check_edges(t, one) || adopt_check_margin(t, false)
-        || adopt_check_slice(t);
+        || adopt_check_slice(t) || adopt_check_copy(t);
 
     t->api.instance_destroy(one);
     return (failed);
