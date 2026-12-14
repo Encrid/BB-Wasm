@@ -32,6 +32,9 @@ typedef struct {
     uint32_t lend;
     uint32_t find;
     uint32_t queued;
+    uint32_t old;
+    uint32_t copy_ran;
+    uint64_t copy_limit;
 } adopt_in_t;
 
 typedef struct {
@@ -97,6 +100,8 @@ int adopt_check_functions(adopt_t *t, backend_instance_t *one);
 int adopt_check_refusals(adopt_t *t, backend_instance_t *one);
 int adopt_check_edges(adopt_t *t, backend_instance_t *one);
 int adopt_check_margin(adopt_t *t, bool below);
+int adopt_check_slice(adopt_t *t);
+int adopt_check_copy(adopt_t *t);
 
 int adopt_say_refused(const char *what, bool refused,
     const backend_err_t *err);

@@ -10,8 +10,13 @@ With `--commits <range>`, `commits.py` checks each commit that `git log <range>`
 The workflow `ci` gives the range of the pull request.
 
 Without `--commits`, `commits.py` checks the commits of the branch, when `shared.repository` gives true and the repository has a commit.
-These are the commits of `git log <base>..HEAD`, and `shared.base` gives the base of the branch against `dev`.
-If git gives no base, or the base is `HEAD`, `commits.py` checks only the last commit, `HEAD`. Thus a commit on `dev` checks only itself.
+These are the commits of `git log HEAD --not <dev> <main>`: the commits that neither `dev` nor `main` holds.
+`<dev>` is `origin/dev`, or else `dev`, and `<main>` is `origin/main`, or else `main`. A branch that is not there is left out.
+
+Thus a branch from `main` does not get the faults of the merge commits that only `main` holds.
+A branch from `dev` checks the same commits as before.
+On `dev` or `main` with no commit of its own, it checks no commit, and it passes.
+If neither `dev` nor `main` is there, `commits.py` checks only the last commit, `HEAD`.
 With no repository, or a repository with no commit, it has no commit to check, and it passes. Thus a copy of the project without git passes.
 
 ## The checks
@@ -43,4 +48,5 @@ If `git log` fails, `commits.py` stops: `git log <range>: <error>`.
 | Function | Result |
 | --- | --- |
 | `faults(message, rules)` | Gives the faults of one message. `rules` is `[commits]` of the configuration. |
+| `published(root)` | Gives the names of `dev` and `main` that exist, the remote name first. |
 | `main()` | Reads the options, reads the messages with `git log`, and writes the faults. |

@@ -86,6 +86,13 @@ folder = "wasm"
 sources = ["tests/modules/grow.wat"]
 
 [[artifact]]
+name = "copy-grow"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/copy_grow.wat"]
+
+[[artifact]]
 name = "host"
 kind = "wasm_text"
 test = true
@@ -2122,6 +2129,39 @@ folder = "wasm"
 sources = ["tests/modules/twin_kept.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+
+[[artifact]]
+name = "twin-slices"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_slices.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+
+[[artifact]]
+name = "stacked"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/stacked.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["DEEPER=0"]
+variants = [{ name = "stacked-deeper", defines = ["DEEPER=1"] }]
+
+[[artifact]]
+name = "slice-rows"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/slice_rows.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+defines = ["OLD=0"]
+variants = [{ name = "slice-rows-old", defines = ["OLD=1"] }]
 
 
 [[artifact]]

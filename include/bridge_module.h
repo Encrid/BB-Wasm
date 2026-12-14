@@ -18,6 +18,8 @@
         bridge_get_span_table(bridge_get_span(query, i))
     #define BRIDGE_LISTED(query, i) bridge_get_listed(query, i)
     #define BRIDGE_ROWS(table) acc_get_rows(table)
+    #define BRIDGE_SLICE_FIRST(rows) bridge_slice_first(rows)
+    #define BRIDGE_SLICE_END(rows) bridge_slice_end(rows)
     #define BRIDGE_TRIGGERS(observer) bridge_get_trigger_count(observer)
     #define BRIDGE_TRIGGER_ID(observer, i) \
         bridge_get_trigger_id(bridge_get_trigger(observer, i))
