@@ -1,7 +1,7 @@
 # src/wasm_copy.c
 
 This file makes the own state of a new instance equal to that of an instance of the same module.
-Bridge calls it for each worker of a split system, after `init` and after each `reload`: https://github.com/Encrid/Bridge/blob/v0.18.0/docs/extern/bridge_backend.h.md#instance_copy.
+Bridge calls it for each worker of a split system, after `init` and after each `reload`: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_backend.h.md#instance_copy.
 
 ## What it copies
 

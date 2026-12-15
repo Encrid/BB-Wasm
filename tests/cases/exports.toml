@@ -1,0 +1,15 @@
+code = ["src/**", "tests/exports/**", ".toolchain/config/**"]
+
+[[case]]
+name = "the library of the backend exports each entry that BACKEND_EXPORT marks, and no other"
+process = "command"
+run = ["{python}", "{root}/tests/exports/exports.py", "{out}/backends/bridge_wasm{library}", "{root}/tests/exports/exports.toml"]
+claims = { status = 0, line = ["exports not stated: 0", "stated, not exports: 0"] }
+false = { run = ["{python}", "{root}/tests/exports/exports.py", "{out}/backends/bridge_wasm{library}", "{root}/tests/exports/exports.toml", "backend_create"] }
+
+[[case]]
+name = "the list of exports is each function that BACKEND_EXPORT marks in the sources"
+process = "command"
+run = ["{python}", "{root}/tests/exports/exports.py", "--marked", "{root}/tests/exports/exports.toml", "BACKEND_EXPORT", "{root}/src/wasm_backend.c", "{root}/src/wasm_call.c", "{root}/src/wasm_copy.c", "{root}/src/wasm_define.c", "{root}/src/wasm_func.c", "{root}/src/wasm_holder.c", "{root}/src/wasm_instance.c", "{root}/src/wasm_limits.c", "{root}/src/wasm_module.c"]
+claims = { status = 0, line = ["marked not stated: 0", "stated, not marked: 0"] }
+false = { run = ["{python}", "{root}/tests/exports/exports.py", "--marked", "{root}/tests/exports/exports.toml", "BACKEND_EXPORT", "{root}/src/wasm_call.c", "{root}/src/wasm_copy.c", "{root}/src/wasm_define.c", "{root}/src/wasm_func.c", "{root}/src/wasm_holder.c", "{root}/src/wasm_instance.c", "{root}/src/wasm_limits.c", "{root}/src/wasm_module.c"] }
