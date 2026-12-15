@@ -1,6 +1,6 @@
 # include/bridge_wasm_slice.h
 
-This header gives the slice of the call that runs, for a system of `BRIDGE_RUN_SPLIT`: https://github.com/Encrid/Bridge/blob/v0.18.0/docs/decisions/split_systems.md.
+This header gives the slice of the call that runs, for a system of `BRIDGE_RUN_SPLIT`: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/split_systems.md.
 A header of 152 bytes, `BRIDGE_HEADER_SPLIT`, holds a `bridge_slice_t` at `BRIDGE_SLICE_AT`. A header of 148 bytes has none, and the call is slice 0 of 1.
 
 Slice `i` of `n` slices of a table of `rows` rows is the rows from `rows * i / n` to `rows * (i + 1) / n`.

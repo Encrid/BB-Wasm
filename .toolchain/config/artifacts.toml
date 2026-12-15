@@ -11,7 +11,7 @@ folder = "backends"
 sources = ["src/*.c"]
 link = ["{bridge_os}/os.a", "{wasmtime_import}"]
 include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
-flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}", "{rpath}"]
+flags = ["{hidden}", "{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}", "{rpath}"]
 beside = ["{wasmtime}/{wasmtime_runtime}"]
 inputs = ["{out}/wasm/acc.wasm"]
 
