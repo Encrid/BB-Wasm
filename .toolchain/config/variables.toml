@@ -2,3 +2,4 @@
 quiet = ["-Wno-missing-field-initializers"]
 binaryen_top = "binaryen-version_133"
 acc_wasm = "{out}/wasm/acc.wasm"
+hidden = ["-fvisibility=hidden"]
