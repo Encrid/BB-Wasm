@@ -9,6 +9,13 @@ The copy is `instance_copy`, for the workers of a split system: `docs/intern/was
 It runs a module as wasm in wasmtime, so it can bound work, time, memories and tables, and hold two libraries at once.
 The header `bridge_backend.h` of Bridge lists what Bridge asks each backend for.
 
+## What the library exports
+
+The library compiles its sources with `-fvisibility=hidden`, and links `os.a` of mosl v0.9.1, which hides each function of the layer.
+So the library exports only the 20 functions that `BACKEND_EXPORT` marks. `tests/exports/exports.toml` lists them.
+The cases of `tests/cases/exports.toml` read the exports of the built library on each target, and claim that they equal the list.
+No other binary can bind to a function inside the library: `https://github.com/Encrid/Bridge/blob/v0.18.1/docs/decisions/one_mosl.md`.
+
 ## Starting and stopping
 
 `backend_create` allocates the backend, reads its settings with `wasm_read_settings`, and starts the watchdog with `wasm_start_watch`.
