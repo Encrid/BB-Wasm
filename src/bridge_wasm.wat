@@ -29,7 +29,8 @@
       (then (if (i32.eqz (i32.load $private
               (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
               (then (unreachable)))))
-    (if (i32.gt_u (i32.add (local.get $field) (local.get $width)) (local.get $stride))
+    (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
+          (i64.extend_i32_u (local.get $stride)))
       (then (unreachable)))
     (local.set $kind (i32.load $private
       (i32.add (i32.load $private (i32.const 100)) (i32.mul (local.get $slot) (i32.const 4)))))

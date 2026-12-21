@@ -19,7 +19,7 @@ It takes a slot, a packed location, a field, a width, and a flag that tells a st
 
 1. It traps if the slot is past the declared types, or a store names a read-only type.
 2. `$check_access` traps if the row of access of the system that runs denies the slot.
-3. It traps if the field and the width run past the stride of the type.
+3. It traps if the field and the width run past the stride of the type. The sum is of 64 bits, so a field near 2^32 does not wrap it.
 4. For a table or a toggle, it traps unless the row is below the row count. Then it returns the column base plus the row by the stride.
 5. For a singleton, it returns the kept cell of the slot. The location can hold any id.
 6. For a sparse set or a direct-indexed type, the location is the whole id. It traps for the id 0 and an index past the entity index.
