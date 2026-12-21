@@ -104,6 +104,21 @@
     #define BRIDGE_SET(T, field, slot, a, b, value) \
         BRIDGE_SET_(((T *)0)->field)(slot, BRIDGE_AT(a, b), \
             (uint32_t)offsetof(T, field), (value))
+    #define BRIDGE_COLUMN(T, field, slot, table, first, count) \
+        (&(bridge_wasm_column_t){ slot, table, first, count, \
+            (uint32_t)offsetof(T, field), (uint32_t)sizeof(((T *)0)->field) })
+    #define BRIDGE_COLUMN_GET(T, field, slot, table, first, count, to) \
+        acc_column_get(BRIDGE_COLUMN(T, field, slot, table, first, count), \
+            (typeof(((T *)0)->field) *){ to })
+    #define BRIDGE_COLUMN_SET(T, field, slot, table, first, count, from) \
+        acc_column_set(BRIDGE_COLUMN(T, field, slot, table, first, count), \
+            (const typeof(((T *)0)->field) *){ from })
+    #define BRIDGE_CELLS_GET(T, slot, table, first, count, to) \
+        acc_column_get(&(bridge_wasm_column_t){ slot, table, first, count, \
+            0, (uint32_t)sizeof(T) }, (T *){ to })
+    #define BRIDGE_CELLS_SET(T, slot, table, first, count, from) \
+        acc_column_set(&(bridge_wasm_column_t){ slot, table, first, count, \
+            0, (uint32_t)sizeof(T) }, (const T *){ from })
     #define BRIDGE_GET_(v) _Generic((v), \
         bool: acc_get_u8, char: acc_get_i8, signed char: acc_get_i8, \
         unsigned char: acc_get_u8, short: acc_get_i16, \
