@@ -20,6 +20,9 @@ The build of a module merges `acc.wasm`, the accessors of the SDK, into the modu
 A module compiles with SIMD by default. Then a loop over its own memory can work on 4 values in one instruction, about 3 times faster.
 A loop through `BRIDGE_GET` and `BRIDGE_SET` gets no gain, because each access is a call.
 
+`BRIDGE_COLUMN_GET` copies a field of a span of rows into the own memory with one check, and `BRIDGE_COLUMN_SET` copies it back.
+A loop over that copy gets the gain: `docs/extern/bridge_wasm.h.md`, *A copy of a column*.
+
 ## Install
 
 1. Install Python 3.11 or a later version.

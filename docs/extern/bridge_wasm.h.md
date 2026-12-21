@@ -52,6 +52,34 @@ A read traps where the terms do not name the type, and a write traps where they 
 `BRIDGE_PUT_SLOTS` stages a list of slots in the arena; `BRIDGE_GET_` and `BRIDGE_SET_` begin the get and set accessors those two pick from.
 `docs/extern/bridge_wasm_acc.h.md` describes the accessors these macros build on.
 
+## A copy of a column
+
+A column span is the rows from `first` to `first + count` of one table, in the column of one slot.
+`BRIDGE_COLUMN_GET` copies a field of each cell of a span into the own memory of the module, and `BRIDGE_COLUMN_SET` copies it back.
+`BRIDGE_CELLS_GET` and `BRIDGE_CELLS_SET` do the same for each whole cell.
+
+| Macro | Parameters |
+| --- | --- |
+| `BRIDGE_COLUMN` | `T`, `field`, `slot`, `table`, `first`, `count`. It gives the address of a `bridge_wasm_column_t` of the span. |
+| `BRIDGE_COLUMN_GET` | `T`, `field`, `slot`, `table`, `first`, `count`, `to` |
+| `BRIDGE_COLUMN_SET` | `T`, `field`, `slot`, `table`, `first`, `count`, `from` |
+| `BRIDGE_CELLS_GET` | `T`, `slot`, `table`, `first`, `count`, `to` |
+| `BRIDGE_CELLS_SET` | `T`, `slot`, `table`, `first`, `count`, `from` |
+
+`to` and `from` point to `count` packed values of the type of the field, or of `T`.
+The accessors `acc_column_get` and `acc_column_set` check the span once, before they copy a byte.
+A check that fails traps, and the copy writes nothing. The copy traps in these conditions:
+
+- The slot is not below the count of the declared types.
+- The type is not a table or a toggle, or the table has no column of it, or the table is past the last table.
+- The terms of the system that runs do not grant the read of a copy out, or the write of a copy in.
+- A copy in names a type outside the write grant of the module.
+- `field + width` is more than the stride of the type.
+- `first + count` is more than the row count. A count of 0 copies nothing.
+- The packed values do not fit in the own memory of the module.
+
+A span is valid only in the call that copies it.
+
 ## The size of the header
 
 Bridge writes `size` of the header before the backend makes an instance.
