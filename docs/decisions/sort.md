@@ -10,7 +10,7 @@ That order changes as tables come and go, since Bridge removes a matched table b
 A module that draws, ranks or sends its rows in an order of its own has no help for it.
 
 Any module that needs an order meets this: a list of scores, a draw order, the order of a send by id.
-A solution sorts the rows of a query in the scratch arena of the module, when the module asks, and gives the ids in order.
+A solution orders the ids of the rows that a query meets, on the ask of the module, with no lasting state.
 BB-Native makes the same choice, and both give the same order: `docs/decisions/sort.md` of BB-Native.
 
 ## 1. The problem
@@ -60,7 +60,7 @@ What the references teach:
 | A. The current state: no sort | Nothing to build. | Each module that needs an order writes its own sort, with its own ties. | Each module sorts as it can, and two backends can give two orders. |
 | B. An order kept by Bridge, as `order_by` of flecs or `registry.sort` of EnTT | The walk itself is in order. | A cost at each barrier or write, for each module. A change of Bridge and of its ABI. | Each world pays for an order, also with no module that needs one. |
 | C. Groups by value, as Unity and Mass | A walk by group skips the others. | Tables split by value, which Bridge chose against. Many small tables. | Storage splits by each grouped value. |
-| D. A helper of the backend that sorts the rows of a query in the scratch arena, as Bevy | No change of Bridge. The cost falls only on the call that sorts. The same order on both backends. | A sort at each call that needs it. The list is good only for that call. | A module sorts when it needs, and the order is the same everywhere. |
+| D. A backend helper that orders the rows of a query in scratch memory, as Bevy | No change of Bridge. The cost falls only on the call that sorts. The same order on both backends. | A sort at each call that needs it. The list is good only for that call. | A module sorts when it needs, and the order is the same everywhere. |
 
 ## 5. Overlap
 
@@ -87,17 +87,17 @@ What the references teach:
 
 ## 7. Tailor
 
-Option D is the base, and each choice names its need.
+The choices start from option D. Each one names the need that it serves.
 
 | Choice | Need |
 | --- | --- |
-| `BRIDGE_SORT(query, T, field, slot)` sorts by a scalar field. `BRIDGE_SORT_BY(query, compare)` sorts by a function of the module. | Extensible |
-| A record is 16 bytes: a key of 64 bits whose unsigned order is the order of the values, then the id. | Minimal, Portable |
-| Floats follow the total order of IEEE 754, and a `char` sorts as signed on each target. | Deterministic, Portable |
+| `BRIDGE_SORT(query, T, field, slot)` sorts by a scalar field. `BRIDGE_SORT_BY(query, compare)` takes a compare function from the module. | Extensible |
+| A record is 16 bytes: a 64-bit key, mapped so that unsigned compares keep the order of the values, then the id. | Minimal, Portable |
+| A float key uses the IEEE 754 totalOrder, and a `char` sorts as signed on each target. | Deterministic, Portable |
 | A tie goes to the smaller id, so the order is total and stable for the ids. | Deterministic, Explicit |
 | A heap sort in place, with no memory past the records. | Minimal, Fast |
 | The records come from the free scratch arena. A scratch too small traps in `bridge_take_scratch`, and Bridge fails the call. | Control, Explicit |
-| `BRIDGE_SORTED_ID` traps on an index past the count, and on a list that the scratch arena does not hold. | Explicit |
+| `BRIDGE_SORTED_ID` traps on an index past the count, and on a list outside the scratch arena. | Explicit |
 | The key reads as `BRIDGE_GET` and `BRIDGE_GET_ID` do, so their traps hold. | Explicit |
 
 The cases are `BRIDGE_SORT-each-key-sorted-and-ties-by-id` and the other cases of `BRIDGE_SORT` and `BRIDGE_SORTED_ID` in `tests/cases/wasm.toml`. They give the same bytes as the twin cases of BB-Native.
