@@ -14,6 +14,7 @@ For `BRIDGE_SORT_BY`, the function decides first, and a tie goes to the smaller 
 No two rows tie on the id, so the order is total.
 It does not hang on the order of the tables or of the rows, or on the backend.
 So the sort is stable for the order of the ids.
+The decision is `docs/decisions/sort.md`.
 
 `bridge_sort(query, k, compare)` takes the records, then sorts them in place, with a heap sort.
 It takes no memory past the records: `docs/extern/bridge_wasm_sort_key.h.md`, *The scratch arena*.
