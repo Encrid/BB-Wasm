@@ -475,6 +475,26 @@ why = "Each coding guide states each of its rules in full, for a reader of one l
 
 `.toolchain/docs/dup.py.md`, *Exceptions*, tells the faults of an exception.
 
+## [[paths.exception]]
+
+An exception lets a file hold a path of a machine, for `.toolchain/tools/paths.py`.
+A project writes it in `checks.toml` of `.toolchain/config`.
+
+| Key | Value |
+| --- | --- |
+| `paths` | The paths of the files. A path can contain `*`. |
+| `why` | The reason the files hold such a path. |
+
+For example:
+
+```toml
+[[paths.exception]]
+paths = ["tests/cases/library.toml"]
+why = "A case claims a made-up path of a library, which no machine holds."
+```
+
+`.toolchain/docs/paths.py.md`, *Exceptions*, tells the faults of an exception.
+
 ## [[branches.exception]]
 
 An exception lets a project keep a defensive branch that no case can reach, for `test --branches`.
