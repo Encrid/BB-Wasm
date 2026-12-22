@@ -32,6 +32,7 @@ Thus each such instance loses at most the frames of one trap.
 | `WASM_CUT_SAVE_ONCE` | `bridge_wasm_cut_save` | One read at the first call, and not one before each call. |
 
 Thus each false runs the code of the backend, and not a copy of it in a test.
+`[test] env` of `.toolchain/project.toml` removes `TEST_BACKEND` from the environment of each case. So a true case never runs a cut build, even from a shell that sets it.
 
 ## Functions
 

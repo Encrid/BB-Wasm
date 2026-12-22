@@ -43,8 +43,8 @@ constexpr char WASM_NO_MEMORY[] = "out of memory";
 constexpr char WASM_STACK[] = "__stack_pointer";
 constexpr char WASM_GIVE[] = "cannot give a module the memory it imports";
 constexpr char WASM_LOWERED[] = "did not run: a trap left the stack of the "
-    "module lower, and it exports no global __stack_pointer: link it with "
-    "-Wl,--export=__stack_pointer, or in Rust "
+    "module lower, and it exports no mutable i32 or i64 __stack_pointer: "
+    "link it with -Wl,--export=__stack_pointer, or in Rust "
     "-C link-arg=--export=__stack_pointer";
 
 enum wasm_engine : uint8_t {
