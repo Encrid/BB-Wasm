@@ -1,38 +1,40 @@
-== post-12
-game:post@0.1.0: loaded
-shoot
-record[3] game:post@0.1.0/hear: observer 'hear' failed: fault 0 0
-shoot
-shoot
-record[3] game:post@0.1.0/hear: observer 'hear' failed: fault 0 0
-shoot
-alive
-== post-00
-record[3] -/-: module 'game:post@0.1.0' did not load: type 'game:Hit' is a message, and [budget] messages is none 0 0
-game:post@0.1.0: not loaded
-shoot
-shoot
-shoot
-shoot
-alive
-== leave-10
-game:leave@0.1.0: loaded
-act
-record[6] game:leave@0.1.0/gone: events 1 0
-record[6] game:leave@0.1.0/gone: events 1 0
-record[6] game:leave@0.1.0/gone: events 1 0
-act
-record[6] game:leave@0.1.0/gone: events 4 1
-record[6] game:leave@0.1.0/gone: gone has 3 0
-record[6] game:leave@0.1.0/gone: gone held 10 0
-record[6] game:leave@0.1.0/gone: gone pack 3 0
-record[6] game:leave@0.1.0/gone: events 4 1
-record[6] game:leave@0.1.0/gone: gone has 1 0
-record[6] game:leave@0.1.0/gone: gone held 20 1
-record[6] game:leave@0.1.0/gone: gone pack 0 0
-record[6] game:leave@0.1.0/gone: events 4 1
-record[6] game:leave@0.1.0/gone: gone has 1 0
-record[6] game:leave@0.1.0/gone: gone held 30 2
-record[6] game:leave@0.1.0/gone: gone pack 0 0
-act
+== list-17
+game:list@0.1.0: loaded
+make
+look
+record[6] game:list@0.1.0/look: bag 2 16
+record[6] game:list@0.1.0/look: room 2 0
+record[6] game:list@0.1.0/look: name 2 195
+record[6] game:list@0.1.0/look: pair 1 34
+record[6] game:list@0.1.0/look: bag 5 15
+record[6] game:list@0.1.0/look: room 5 0
+record[6] game:list@0.1.0/look: name 0 0
+record[6] game:list@0.1.0/look: pair 0 0
+record[6] game:list@0.1.0/look: tag 1 42
+record[6] game:list@0.1.0/look: hold 1 11
+make
+look
+record[6] game:list@0.1.0/look: bag 2 16
+record[6] game:list@0.1.0/look: room 6 0
+record[6] game:list@0.1.0/look: name 2 195
+record[6] game:list@0.1.0/look: pair 1 34
+record[6] game:list@0.1.0/look: bag 5 15
+record[6] game:list@0.1.0/look: room 5 0
+record[6] game:list@0.1.0/look: name 0 0
+record[6] game:list@0.1.0/look: pair 0 0
+record[6] game:list@0.1.0/look: tag 1 42
+record[6] game:list@0.1.0/look: hold 1 11
+make
+record[3] game:list@0.1.0/make: system 'make' failed: fault 0 0
+look
+record[6] game:list@0.1.0/look: bag 3 21
+record[6] game:list@0.1.0/look: room 6 0
+record[6] game:list@0.1.0/look: name 2 195
+record[6] game:list@0.1.0/look: pair 1 67
+record[6] game:list@0.1.0/look: bag 5 15
+record[6] game:list@0.1.0/look: room 5 0
+record[6] game:list@0.1.0/look: name 0 0
+record[6] game:list@0.1.0/look: pair 0 0
+record[6] game:list@0.1.0/look: tag 1 42
+record[6] game:list@0.1.0/look: hold 1 11
 alive

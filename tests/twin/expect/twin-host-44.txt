@@ -1,64 +1,62 @@
-== edge-60
-game:edge@0.1.0: loaded
-record[6] game:edge@0.1.0/walk: walk 1 0
-act 1 gives 0
-record[6] game:edge@0.1.0/walk: walk 2 2
-act 2 gives 0
-record[6] game:edge@0.1.0/walk: walk 3 2
-act 3 gives 0
-record[6] game:edge@0.1.0/walk: walk 4 2
-act 4 gives 0
-alive
-== edge-70
-game:edge@0.1.0: loaded
-record[5] game:edge@0.1.0/act: a line of a level 1 0
+== edge-21
+record[3] -/-: module 'game:edge@0.1.0' did not load: observe: its statement has 36 bytes, and this Bridge reads 40 0 0
+game:edge@0.1.0: not loaded
 act 1 gives 0
 act 2 gives 0
 act 3 gives 0
 act 4 gives 0
 alive
-== edge-72
+== edge-22
+record[6] game:edge@0.1.0/-: raw 5 1
 game:edge@0.1.0: loaded
-record[3] game:edge@0.1.0/act: a line of a level 1 0
 act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: describe: its statement has 20 bytes, and this Bridge reads 24 0 0
 act 2 gives 0
 act 3 gives 0
 act 4 gives 0
 alive
-== edge-80
+== edge-23
+record[6] game:edge@0.1.0/-: raw 5 1
 game:edge@0.1.0: loaded
 act 1 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 2 2
+record[3] game:edge@0.1.0/act: system 'act' failed: clone: its statement has 12 bytes, and this Bridge reads 16 0 0
+record[6] game:edge@0.1.0/act: described 2 124
 act 2 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 3 4
 act 3 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 4 2
 act 4 gives 0
 alive
-== edge-81
+== edge-24
+record[6] game:edge@0.1.0/-: raw 5 1
 game:edge@0.1.0: loaded
 act 1 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 2 2
+record[3] game:edge@0.1.0/act: system 'act' failed: resize: its statement has 20 bytes, and this Bridge reads 24 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
 act 2 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 3 4
 act 3 gives 0
-record[6] game:edge@0.1.0/look: list 1 7
-record[6] game:edge@0.1.0/look: room 4 2
 act 4 gives 0
 alive
-== edge-90w
+== edge-25
+record[6] game:edge@0.1.0/-: raw 5 1
 game:edge@0.1.0: loaded
 act 1 gives 0
-record[6] game:edge@0.1.0/name: named 2 7
+record[3] game:edge@0.1.0/act: system 'act' failed: holders: its statement has 20 bytes, and this Bridge reads 24 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+record[6] game:edge@0.1.0/act: resized 2 0
 act 2 gives 0
-reload: 0
-record[6] game:edge@0.1.0/name: named 11 7
 act 3 gives 0
-record[6] game:edge@0.1.0/name: named 12 7
+act 4 gives 0
+alive
+== edge-29
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+record[6] game:edge@0.1.0/act: resized 2 0
+record[6] game:edge@0.1.0/act: holders 2 0
+act 2 gives 0
+act 3 gives 0
 act 4 gives 0
 alive
