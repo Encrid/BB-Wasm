@@ -6,6 +6,7 @@ import hashlib
 import os
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -62,11 +63,24 @@ def local(root=HERE):
         die('%s: zig_global_cache is a text, the path of a folder' % name)
     if not given.strip():
         die('%s: zig_global_cache is empty: write the path of a folder, or remove the key' % name)
-    folder = root / given
+    folder = Path(given)
+    if not folder.is_absolute():
+        die('%s: zig_global_cache is %s, a relative path: write the absolute path of a folder' % (name, given))
+    folder, home = folder.resolve(), Path.home().resolve()
+    if folder == home or home in folder.parents:
+        die('%s: zig_global_cache names %s, which is in the home folder %s: write a folder outside it'
+            % (name, folder.as_posix(), home.as_posix()))
     if folder.exists() and not folder.is_dir():
-        die('%s: zig_global_cache names %s, which is a file and not a folder' % (name, folder.resolve().as_posix()))
-    folder.mkdir(parents=True, exist_ok=True)
+        die('%s: zig_global_cache names %s, which is a file and not a folder' % (name, folder.as_posix()))
     return folder
+
+
+def cache_made(folder):
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+    except OSError as error:
+        die('.toolchain/config/%s: zig_global_cache names %s, and the folder cannot be made: %s'
+            % (LOCAL, folder.as_posix(), error.strerror or error))
 
 
 def caches(root=HERE, cache=None):
@@ -367,6 +381,8 @@ def document(path):
 
 
 def repository(root):
+    if not shutil.which('git'):
+        return False
     top = subprocess.run(['git', '-C', str(root), 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
     return not top.returncode and Path(top.stdout.strip()).resolve() == Path(root).resolve()
 

@@ -27,7 +27,7 @@ Then each tool but `clean.py` calls `inside()`. Thus a tool that runs alone also
 
 | Function | Result |
 | --- | --- |
-| `local(root)` | Gives the folder of `zig_global_cache` in `LOCAL` of `root`, from `root`, and makes it if it is not there. Gives none with no file or no key. It stops with a message of `.toolchain/docs/project.py.md`, *The settings of one machine*. |
+| `local(root)` | Gives the folder of `zig_global_cache` in `LOCAL` of `root`, a whole path out of the home folder. It does not make it. Gives none with no file or no key. It stops with a message of `.toolchain/docs/project.py.md`, *The settings of one machine*. |
 | `caches(root, cache)` | Gives the folder of each variable of `CACHES`: `global` and `local` in `cache` of `root`. `cache` is `[build] cache` when not given. The folder of `local(root)` replaces the global folder. |
 | `inside(root)` | Sets `CACHES` and `TEMPS` of this run and of its children to the build tree of `root`: `.toolchain/docs/project.py.md`, *The environment of the tools*. It gives the temporary folder, or nothing if `root` has no `.toolchain/toolchain.toml`. |
 | `die(why)` | Stops the tool with the message `<tool>: <why>`, where `<tool>` is the file name of the tool. |
@@ -56,7 +56,8 @@ Then each tool but `clean.py` calls `inside()`. Thus a tool that runs alone also
 | `header(mark)` | Gives a pattern for the lines of `.toolchain/header.txt`, each one after `mark`, as the section *The legal notice* tells. |
 | `project_name(config)` | Gives `[project] name`, as the section *The name of the project* tells. |
 | `document(path)` | Gives the document of a file, as the section *The documents* tells. |
-| `repository(root)` | Tells if the root is the top folder of a git repository. |
+| `repository(root)` | Tells if the root is the top folder of a git repository. With no program `git`, it gives false, as `fetch.py` does. |
+| `cache_made(folder)` | Makes the folder of the global cache. An error of the system stops the run with the path: `.toolchain/docs/project.py.md`, *The settings of one machine*. |
 | `base(root, branch)` | Gives the base of `HEAD` against a branch, as the section *The files of the project* tells. |
 | `ours(root, tests)` | Gives the files of the project, as the section *The files of the project* tells. |
 | `report(faults, count, items)` | Writes the faults of a check, and ends the check, as the section *The report of a check* tells. |
