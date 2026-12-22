@@ -1,0 +1,54 @@
+== sched-112
+game:sched@0.1.0: loaded
+idle
+record[6] game:sched@0.1.0/idler: idler ran 0 0
+work
+record[6] game:sched@0.1.0/marker: queued 32 0
+record[6] game:sched@0.1.0/marker: queued the slot 0 0
+record[6] game:sched@0.1.0/see: see rows 0 0
+alive
+== sched-113
+game:sched@0.1.0: loaded
+idle
+record[6] game:sched@0.1.0/idler: idler ran 0 0
+work
+record[3] game:sched@0.1.0/marker: system 'marker' failed: fault 0 0
+record[6] game:sched@0.1.0/see: see rows 0 0
+alive
+== query-10
+game:query@0.1.0: loaded
+grow
+look
+record[6] game:query@0.1.0/changed: changed 1 2
+record[6] game:query@0.1.0/changed: passed 1 2
+record[6] game:query@0.1.0/either: either 1 3
+record[6] game:query@0.1.0/either: passed 1 2
+record[6] game:query@0.1.0/lead: lead 1 1
+record[6] game:query@0.1.0/lead: passed 1 1
+grow
+look
+record[6] game:query@0.1.0/changed: changed 2 0
+record[6] game:query@0.1.0/changed: passed 2 0
+record[6] game:query@0.1.0/either: either 2 3
+record[6] game:query@0.1.0/either: passed 2 2
+record[6] game:query@0.1.0/lead: lead 2 1
+record[6] game:query@0.1.0/lead: passed 2 1
+grow
+look
+record[6] game:query@0.1.0/changed: changed 3 1
+record[6] game:query@0.1.0/changed: passed 3 1
+record[6] game:query@0.1.0/either: either 3 3
+record[6] game:query@0.1.0/either: passed 3 2
+record[6] game:query@0.1.0/lead: lead 3 1
+record[6] game:query@0.1.0/lead: passed 3 1
+alive
+== query-20
+record[3] -/-: module 'game:query@0.1.0' did not load: term 0 of system 'changed': BRIDGE_CHANGED needs track_changes of the deployment 0 0
+game:query@0.1.0: not loaded
+grow
+look
+grow
+look
+grow
+look
+alive

@@ -1,0 +1,36 @@
+== BRIDGE_MODULE-defines-the-table-that-init-sets
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_FUNC-init-sets-the-table-and-a-system-runs
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_COMPONENT-declared-through-the-table
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_ADD_SYSTEM-a-system-of-the-table-runs
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_SPANS-the-spans-of-a-query
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_SPAN_TABLE-the-table-of-a-span
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive

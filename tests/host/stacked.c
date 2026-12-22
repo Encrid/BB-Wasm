@@ -12,8 +12,6 @@ static const char *const TEST_SLICES_PHASES[] = { "act", "walk" };
 static const char *test_slices_module(char letter)
 {
     switch (letter) {
-    case 's':
-        return ("stacked");
     case 'l':
         return ("stacked-late");
     case 'f':
@@ -21,15 +19,15 @@ static const char *test_slices_module(char letter)
     case 'k':
         return ("stacked-open");
     default:
-        return ("twin-slices");
+        return ("stacked");
     }
 }
 
 /*
 ** Loads a module whose system walk is of BRIDGE_RUN_SPLIT, with the split
 ** of the digit of the argument, on a pool of 4 threads, and runs one frame.
-** A letter after the digit picks the module: s for stacked, l for
-** stacked-late, f for stacked-fall, k for stacked-open, else twin-slices.
+** The letter after the digit picks the module: l for stacked-late, f for
+** stacked-fall, k for stacked-open, else stacked.
 */
 void test_run_slices(host_t *h)
 {
