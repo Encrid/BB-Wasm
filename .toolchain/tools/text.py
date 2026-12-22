@@ -5,12 +5,14 @@ import ast
 import io
 import re
 import tokenize
+import tomllib
 
 import build
 import fetch
 from shared import arguments, config, die, files, header, located, ours, report
 
 DEFINED = {ast.FunctionDef: 'function', ast.AsyncFunctionDef: 'function', ast.ClassDef: 'class'}
+PLACE = re.compile(r' \(at line (\d+), column \d+\)$')
 QUOTED = re.compile(r'"""[\s\S]*?"""|\'\'\'[\s\S]*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'[^\'\n]*\'|#')
 
 
@@ -86,6 +88,25 @@ def called(text, names):
             for name, written in names for m in re.finditer(r'(?<!\w)%s *\(' % re.escape(name), text)]
 
 
+def case_files(root, settings):
+    folder = settings.get('test', {}).get('cases', 'tests/cases')
+    where = (root / folder).resolve()
+    if not where.is_relative_to(root.resolve()):
+        die('[test] cases names %s, which is outside the project' % folder)
+    prefix = where.relative_to(root.resolve()).as_posix() + '/'
+    return sorted(path for path in ours(root, tests=True) if path.endswith('.toml') and path.startswith(prefix))
+
+
+def unparsed(text):
+    try:
+        tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        place = PLACE.search(str(error))
+        line = getattr(error, 'lineno', None) or (int(place.group(1)) if place else 1)
+        return [(line, 'the case file is not TOML: %s' % PLACE.sub('', str(error)))]
+    return []
+
+
 def main():
     args = arguments()
     root = args.root
@@ -97,13 +118,16 @@ def main():
     names = refused(args, settings)
     code = [path for path in paths if path.startswith(('src/', 'include/')) and path.endswith(('.c', '.h'))]
     legal = notice()
+    cases = case_files(root, settings)
     found = sorted([(path, n, what) for path in paths
                     for n, what in faults(path, (root / path).read_bytes(), legal, path in unicode)]
                    + [(path, n, what) for path in worded
                       for n, what in retired((root / path).read_text(encoding='utf-8', errors='replace'), words)]
                    + [(path, n, what) for path in code
-                      for n, what in called((root / path).read_text(encoding='utf-8', errors='replace'), names)])
-    report(['%s:%d: %s' % fault for fault in found], len(set(paths) | set(worded)))
+                      for n, what in called((root / path).read_text(encoding='utf-8', errors='replace'), names)]
+                   + [(path, n, what) for path in cases
+                      for n, what in unparsed((root / path).read_text(encoding='utf-8', errors='replace'))])
+    report(['%s:%d: %s' % fault for fault in found], len(set(paths) | set(worded) | set(cases)))
 
 
 if __name__ == '__main__':
