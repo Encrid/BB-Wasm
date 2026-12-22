@@ -8,6 +8,7 @@ python tests/twin/lock.py <root> --write        writes the lock.
 python tests/twin/lock.py <root> <file>         checks with one byte added to the file: the false variant.
 python tests/twin/lock.py <root> .toolchain/config/sources.toml:bridge@<target>
     checks with one digit of the bridge_sha256 of the target changed: the false variant of the pin.
+    A target that .toolchain/config/targets.toml lacks is refused, with status 2.
 python tests/twin/lock.py <root> --other <repo> <branch>
     compares the lock with the lock of the other backend at its dev, then at the branch of the same name.
 
@@ -97,6 +98,10 @@ def main(argv):
     changed = argv[2] if len(argv) > 2 else ''
     if changed == '--other':
         return other(root, argv[3], argv[4] if len(argv) > 4 else '')
+    moved = changed[len(PIN) + 1:] if changed.startswith(PIN + '@') else ''
+    if changed.startswith(PIN + '@') and moved not in tomllib.loads((root / TARGETS).read_text())['targets']:
+        print('lock.py: %s has no target %r' % (TARGETS, moved))
+        return 2
     now = 'suite %d\n' % SUITE + ''.join('%s  %s\n' % (digest(root, name, changed), name) for name in files(root))
     if changed == '--write':
         (root / LOCK).write_text(now, newline='\n')
