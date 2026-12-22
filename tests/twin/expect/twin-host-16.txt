@@ -1,0 +1,63 @@
+== query-11
+record[3] -/-: module 'game:query@0.1.0' did not load: add_system: its statement has 48 bytes, and this Bridge reads 52 0 0
+game:query@0.1.0: not loaded
+grow
+look
+grow
+look
+grow
+look
+alive
+== sort-4096-times-in-a-call
+game:sort@0.1.0: loaded
+order
+record[3] game:sort@0.1.0/order: system 'order' failed: fault 0 0
+alive
+== column-25
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 25 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+record[3] game:column@0.1.0/-: module 'game:column@0.1.0': its shutdown fault; its teardown continues 0 0
+alive
+== edge-0
+game:edge@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-0a
+record[3] -/-: module 'game:edge@0.1.0' is refused: it wants ABI 2 and this is ABI 1 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-0h
+record[3] -/-: the host is of host ABI 2, and this is 1 0 0
+bridge_create refused
+alive
+== slices-w2
+game:slices@0.1.0: loaded
+act
+walk
+record[6] game:slices@0.1.0/walk: slice rows 0 5
+record[6] game:slices@0.1.0/walk: slice sum 0 15
+record[6] game:slices@0.1.0/walk: slice seed 0 7
+record[6] game:slices@0.1.0/walk: slice rows 5 10
+record[6] game:slices@0.1.0/walk: slice sum 5 40
+record[6] game:slices@0.1.0/walk: slice seed 5 7
+alive
+== statics-12
+game:statics-a@0.1.0: loaded
+game:statics-b@0.1.0: loaded
+tick
+record[6] game:statics-a@0.1.0/tick: ticks 1 1
+record[6] game:statics-b@0.1.0/tick: ticks 1 2
+tick
+record[6] game:statics-a@0.1.0/tick: ticks 2 1
+record[6] game:statics-b@0.1.0/tick: ticks 2 2
+alive

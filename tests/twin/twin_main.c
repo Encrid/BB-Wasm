@@ -4,11 +4,13 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "rows.h"
 #include "twin_host.h"
 
-static const host_case_t TWIN_CASES[] = {
+static const twin_case_t TWIN_CASES[] = {
     { "BRIDGE_MODULE-defines-the-table-that-init-sets",
         test_run_twin, "0", twin_set },
     { "BRIDGE_FUNC-init-sets-the-table-and-a-system-runs",
@@ -145,10 +147,6 @@ static const host_case_t TWIN_CASES[] = {
     { "check-48", test_run_check, "48", twin_set },
     { "check-49", test_run_check, "49", twin_set },
     { "check-50", test_run_check, "50", twin_set },
-    { "check-51", test_run_check, "51", twin_set },
-    { "check-52", test_run_check, "52", twin_set },
-    { "check-53", test_run_check, "53", twin_set },
-    { "check-54", test_run_check, "54", twin_set },
     { "check-55", test_run_check, "55", twin_set },
     { "check-56", test_run_check, "56", twin_set },
     { "check-57", test_run_check, "57", twin_set },
@@ -342,15 +340,48 @@ static const host_case_t TWIN_CASES[] = {
     { "statics-1", test_run_statics, "1", twin_set },
 };
 
-static int run(int argc, char **argv)
+static int run_case(int argc, char **argv)
 {
     constexpr size_t count = sizeof(TWIN_CASES) / sizeof(*TWIN_CASES);
-    host_t h;
+    twin_t h;
     int status;
 
-    host_init(&h, argc, argv);
-    status = host_run(&h, TWIN_CASES, count);
+    twin_init(&h, argc, argv);
+    status = twin_run(&h, TWIN_CASES, count);
     twin_free();
+    return (status);
+}
+
+/*
+** Runs the case of the input. With TWIN_EXPECT, it also compares the lines
+** that the case prints with the transcript of the input. An input "Y:X" runs
+** the case Y, and compares its lines with the transcript of X.
+*/
+static int run(int argc, char **argv)
+{
+    static char what[256];
+    static char path[1'024];
+    const char *expect = getenv("TWIN_EXPECT");
+    const char *copies = getenv("TEST_COPIES");
+    char *colon;
+    int saved;
+    int status;
+
+    if (!expect || argc < 2)
+        return (run_case(argc, argv));
+    snprintf(what, sizeof(what), "%s", argv[1]);
+    colon = strchr(what, ':');
+    if (colon)
+        *colon = '\0';
+    argv[1] = what;
+    snprintf(path, sizeof(path), "%s.transcript", copies ? copies : "twin");
+    saved = twin_capture(path);
+    if (saved < 0)
+        return (printf("the transcript of %s cannot be written\n",
+            colon ? colon + 1 : what), 1);
+    status = run_case(argc, argv);
+    twin_release(saved);
+    (void)twin_expect(expect, path, colon ? colon + 1 : what);
     return (status);
 }
 

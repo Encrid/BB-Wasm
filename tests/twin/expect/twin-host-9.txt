@@ -1,0 +1,131 @@
+== column-4
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 4 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-5
+game:column@0.1.0: loaded
+copy
+record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-6
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 6 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-7
+game:column@0.1.0: loaded
+copy
+record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-8
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 8 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-9
+game:column@0.1.0: loaded
+copy
+record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-10
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 10 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-26
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 26 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+record[6] game:column@0.1.0/-: shutdown wrote 1 0
+alive
+== column-30
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: column got 36 8
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-32
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: column got 35 7
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-34
+game:column@0.1.0: loaded
+copy
+look
+record[6] game:column@0.1.0/look: look 116 3600
+alive
+== column-36
+game:column@0.1.0: loaded
+copy
+look
+record[6] game:column@0.1.0/look: look 116 3608
+alive
+== column-38
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: column got 28 8
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== walk-0
+game:walk@0.1.0: loaded
+shape
+walk
+record[6] game:walk@0.1.0/walk: walk before 0 0
+record[6] game:walk@0.1.0/walk: walk after 1 3
+alive
+== walk-1
+game:walk@0.1.0: loaded
+shape
+walk
+record[6] game:walk@0.1.0/walk: walk before 8 28
+record[6] game:walk@0.1.0/walk: walk after 7 25
+alive
+== walk-2
+game:walk@0.1.0: loaded
+shape
+walk
+record[6] game:walk@0.1.0/walk: walk before 2 7
+record[6] game:walk@0.1.0/walk: walk after 3 13
+alive
+== find-011
+game:hold@0.1.0: loaded
+record[6] game:find@0.1.0/-: by name 0 0
+record[6] game:find@0.1.0/-: by index 0 0
+game:find@0.1.0: loaded
+look
+record[6] game:find@0.1.0/look: late 4294967295 0
+look
+record[6] game:find@0.1.0/look: late 1 0
+alive
+== find-111
+game:hold@0.1.0: loaded
+record[6] game:find@0.1.0/-: by name 4294967295 4294967295
+record[6] game:find@0.1.0/-: by index 0 0
+game:find@0.1.0: loaded
+look
+record[6] game:find@0.1.0/look: late 4294967295 0
+look
+record[6] game:find@0.1.0/look: late 1 0
+alive

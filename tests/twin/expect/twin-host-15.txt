@@ -1,0 +1,188 @@
+== edge-60
+game:edge@0.1.0: loaded
+record[6] game:edge@0.1.0/walk: walk 1 0
+act 1 gives 0
+record[6] game:edge@0.1.0/walk: walk 2 2
+act 2 gives 0
+record[6] game:edge@0.1.0/walk: walk 3 2
+act 3 gives 0
+record[6] game:edge@0.1.0/walk: walk 4 2
+act 4 gives 0
+alive
+== edge-70
+game:edge@0.1.0: loaded
+record[5] game:edge@0.1.0/act: a line of a level 1 0
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-72
+game:edge@0.1.0: loaded
+record[3] game:edge@0.1.0/act: a line of a level 1 0
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-80
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 2 2
+act 2 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 3 4
+act 3 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 4 2
+act 4 gives 0
+alive
+== edge-81
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 2 2
+act 2 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 3 4
+act 3 gives 0
+record[6] game:edge@0.1.0/look: list 1 7
+record[6] game:edge@0.1.0/look: room 4 2
+act 4 gives 0
+alive
+== edge-90w
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/name: named 2 7
+act 2 gives 0
+reload: 0
+record[6] game:edge@0.1.0/name: named 11 7
+act 3 gives 0
+record[6] game:edge@0.1.0/name: named 12 7
+act 4 gives 0
+alive
+== edge-90b
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/name: named 2 7
+act 2 gives 0
+record[3] -/-: module 'game:edge@0.1.0' was not reloaded: type 'game:Named' has another component layout here, and 1 rows would lose 'game:Named.b'. A reload that accepts that states each among its losses 0 0
+reload: 1
+record[6] game:edge@0.1.0/name: named 3 7
+act 3 gives 0
+record[6] game:edge@0.1.0/name: named 4 7
+act 4 gives 0
+alive
+== edge-65
+game:edge@0.1.0: loaded
+record[6] game:edge@0.1.0/first: heard 1 1
+record[6] game:edge@0.1.0/second: heard 1 2
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-66
+record[3] -/-: module 'game:edge@0.1.0' did not load: 'game:edge:first' and 'game:edge:second' both touch 'game:Hold' at the barrier, one of them writing it, and their module states no order of them 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-85
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 2 2
+record[6] game:edge@0.1.0/look: pocket 1 5
+act 2 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 3 2
+record[6] game:edge@0.1.0/look: pocket 1 5
+act 3 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 4 2
+record[6] game:edge@0.1.0/look: pocket 1 5
+act 4 gives 0
+alive
+== clone-13
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 0 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-14
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-15
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 1 1
+alive
+== clone-16
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-17
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/act: room 1 1
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-18
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/act: room 1 0
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-19
+record[6] game:clone@0.1.0/-: added 0 1
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/extra: extra ran 1 0
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+record[6] game:clone@0.1.0/extra: extra ran 2 0
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+record[6] game:clone@0.1.0/extra: extra ran 3 0
+alive
+== clone-111
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: at is the location 3 1
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive

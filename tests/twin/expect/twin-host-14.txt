@@ -1,0 +1,197 @@
+== edge-6u
+game:edge@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+record[3] game:edge@0.1.0/-: module 'game:edge@0.1.0': its shutdown answered 2147483646; its teardown continues 0 0
+unload: 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-7r
+game:edge@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+record[3] -/-: module 'game:edge@0.1.0' was not reloaded: its reload answered 2147483647 0 0
+reload: 1
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-10x
+game:edge@0.1.0: loaded
+game:holder@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+entities 19
+unload: 0
+entities 3
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-11x
+game:edge@0.1.0: loaded
+game:holder@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+entities 19
+unload: 0
+entities 1
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-12x
+game:edge@0.1.0: loaded
+game:holder@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+entities 19
+unload: 0
+entities 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-20
+record[3] -/-: module 'game:edge@0.1.0' did not load: declare: its statement has 44 bytes, and this Bridge reads 48 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-21
+record[3] -/-: module 'game:edge@0.1.0' did not load: observe: its statement has 36 bytes, and this Bridge reads 40 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-22
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: describe: its statement has 20 bytes, and this Bridge reads 24 0 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-23
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: clone: its statement has 12 bytes, and this Bridge reads 16 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-24
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: resize: its statement has 20 bytes, and this Bridge reads 24 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-25
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: holders: its statement has 20 bytes, and this Bridge reads 24 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+record[6] game:edge@0.1.0/act: resized 2 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-29
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+record[6] game:edge@0.1.0/act: resized 2 0
+record[6] game:edge@0.1.0/act: holders 2 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-30
+game:edge@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+record[6] game:edge@0.1.0/act: husk alive and holds 1 1
+record[6] game:edge@0.1.0/act: husk stamp 3 0
+act 3 gives 0
+record[6] game:edge@0.1.0/act: husk after the detach 4 0
+act 4 gives 0
+alive
+== edge-40
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: queued 24 3
+record[6] game:edge@0.1.0/act: queued the value 0 1
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-42
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: queued 40 4
+record[6] game:edge@0.1.0/act: queued the value 16 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-50
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: on_clone of stamp and kinds 1 1
+record[6] game:edge@0.1.0/act: kinds described 820 15
+record[6] game:edge@0.1.0/act: field 0 1
+record[6] game:edge@0.1.0/act: field 1 2
+record[6] game:edge@0.1.0/act: field 2 3
+record[6] game:edge@0.1.0/act: field 3 4
+record[6] game:edge@0.1.0/act: field 4 5
+record[6] game:edge@0.1.0/act: field 5 6
+record[6] game:edge@0.1.0/act: field 6 7
+record[6] game:edge@0.1.0/act: field 7 8
+record[6] game:edge@0.1.0/act: field 8 9
+record[6] game:edge@0.1.0/act: field 9 10
+record[6] game:edge@0.1.0/act: field 10 11
+record[6] game:edge@0.1.0/act: field 11 17
+record[6] game:edge@0.1.0/act: field 12 18
+record[6] game:edge@0.1.0/act: field 13 19
+record[6] game:edge@0.1.0/act: field 14 20
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-52
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: on_clone of stamp and kinds 2 1
+record[6] game:edge@0.1.0/act: kinds described 820 15
+record[6] game:edge@0.1.0/act: field 0 1
+record[6] game:edge@0.1.0/act: field 1 2
+record[6] game:edge@0.1.0/act: field 2 3
+record[6] game:edge@0.1.0/act: field 3 4
+record[6] game:edge@0.1.0/act: field 4 5
+record[6] game:edge@0.1.0/act: field 5 6
+record[6] game:edge@0.1.0/act: field 6 7
+record[6] game:edge@0.1.0/act: field 7 8
+record[6] game:edge@0.1.0/act: field 8 9
+record[6] game:edge@0.1.0/act: field 9 10
+record[6] game:edge@0.1.0/act: field 10 11
+record[6] game:edge@0.1.0/act: field 11 17
+record[6] game:edge@0.1.0/act: field 12 18
+record[6] game:edge@0.1.0/act: field 13 19
+record[6] game:edge@0.1.0/act: field 14 20
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive

@@ -11,7 +11,7 @@ static const char *const TEST_COLUMN_PHASES[] = { "copy", "look" };
 
 static const char *const TEST_COLUMN_READ[] = { "seen:Spot" };
 
-void test_run_column(host_t *h)
+void test_run_column(twin_t *h)
 {
     bridge_artifact_t a;
     bridge_setting_t probe = { .key = "probe", .kind = BRIDGE_INT,
@@ -20,7 +20,7 @@ void test_run_column(host_t *h)
     h->cfg.phases = TEST_COLUMN_PHASES;
     h->cfg.phase_count = 2;
     h->cfg.budget.sparse_sets = 1;
-    if (host_open(h))
+    if (twin_open(h))
         return;
     twin_state(&a, "game:column@0.1.0", "twin-column");
     a.cfg.spawns = 16;
@@ -28,7 +28,7 @@ void test_run_column(host_t *h)
     a.cfg.setting_count = 1;
     a.cfg.read = TEST_COLUMN_READ;
     a.cfg.read_count = 1;
-    host_load(h, &a);
+    twin_load(h, &a);
     test_run_phases(h, TEST_COLUMN_PHASES, 2);
-    host_close(h);
+    twin_close(h);
 }
