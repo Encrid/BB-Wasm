@@ -35,7 +35,7 @@ Bridge, docs/extern/bridge_abi.h.md, *bridge_term_t*
 
 ## 3. References
 
-The research reports of `D:/Work/m42/research` hold these references, row Q5, read on 2026-12-10.
+These references were read on 2026-12-10, at the addresses below.
 
 | Reference | What it does |
 | --- | --- |
