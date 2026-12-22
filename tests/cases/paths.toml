@@ -1,0 +1,14 @@
+code = [".toolchain/tools/paths.py", ".toolchain/tools/shared.py", "tests/build/machine_paths.py"]
+
+[[case]]
+name = "the paths of a machine in the files of a project"
+run = ["{python}", "{root}/tests/build/machine_paths.py", "{root}", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "paths-a-drive-path-in-a-file-is-a-fault", in = "drive", claims = { matches = ["drive: the check gives 1: docs/a\\.md:1: a path of a machine: D:/ / faults: 1"] }, false = "clean" },
+    { name = "paths-a-home-path-in-a-file-is-a-fault", in = "home", claims = { matches = ["home: the check gives 1: docs/a\\.md:1: a path of a machine: /home[/] / faults: 1"] }, false = "clean" },
+    { name = "paths-an-escaped-drive-path-in-a-string-is-a-fault", in = "escaped", claims = { matches = ["escaped: the check gives 1: docs/a\\.md:1: a path of a machine: D:.{2} / faults: 1"] }, false = "clean" },
+    { name = "paths-a-web-address-a-format-and-a-tilde-are-no-path", in = "clean", claims = { matches = ["clean: the check gives 0: no fault in 1 files"] }, false = "drive" },
+    { name = "paths-an-exception-excuses-its-file", in = "excused", claims = { matches = ["excused: the check gives 0: no fault in 1 files"] }, false = "drive" },
+    { name = "paths-an-exception-that-excuses-no-file-is-a-fault", in = "stale", claims = { matches = ["stale: the check gives 1: \\[\\[paths\\.exception\\]\\] docs/gone\\.md excuses no file / faults: 1"] }, false = "excused" },
+]
