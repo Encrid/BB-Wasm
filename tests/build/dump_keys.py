@@ -114,13 +114,14 @@ def main():
     root, case = Path(sys.argv[1]), Path(sys.argv[2])
     sys.path.insert(0, str(root / '.toolchain' / 'tools'))
     for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         kind, *rest = line.split()
         home = case / str(number)
         prepared(home)
         sys.modules.pop('rewrite', None)
         import rewrite
         print(KINDS[kind](rewrite, home, bool(rest)), flush=True)
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':

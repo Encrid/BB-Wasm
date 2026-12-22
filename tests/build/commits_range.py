@@ -38,12 +38,13 @@ def laid(folder, start, own):
 def main():
     root, case = Path(sys.argv[1]), Path(sys.argv[2])
     for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         start, own = line.split()
         work = laid(case / str(number), start, own)
         done = subprocess.run([sys.executable, str(root / '.toolchain' / 'tools' / 'commits.py'), '--root', str(work)],
                               capture_output=True, text=True, env=ENV)
         print('from %s, the check gives %d: %s' % (start, done.returncode, ' / '.join(done.stdout.strip().split('\n'))))
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':

@@ -45,6 +45,10 @@ The workflow `release` then makes the release. `.toolchain/docs/workflows.py.md`
 3. If no group tests the change, run no case.
 4. Read the full change, and remove each part that the change does not need.
 5. Make sure that the documents describe the change, and that a case checks each new behavior.
+6. Make sure that each new behavior has a rule case, unless it is an exact contract: `docs/contributing/tests.md`, *The method*.
+7. Make sure that the false variant of each new rule case is a mutant. It breaks the rule, and fails by its claim.
+8. Run `python project.py test --seeds 1000` for the groups of the change. Write each seed that fails in the `seeds` of its case.
+9. If the change removes an outcome case, name the rule case that fails when its fix is cut out.
 
 A test belongs to the code that it tests. A change does not run the cases of the code that it uses, or of the code that uses it.
 The workflow `ci` runs `check` and `test` again on a machine of each target of the project: `[project] targets` of `.toolchain/project.toml`.

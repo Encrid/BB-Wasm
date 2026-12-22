@@ -148,8 +148,9 @@ def answer(root, zig, home, line):
 def main():
     root, case, zig = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
     for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         print(answer(root, zig, case / str(number), line), flush=True)
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':
