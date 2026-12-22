@@ -11,20 +11,24 @@ END = chr(10)
 DRIVE = 'D' + ':/Work/notes'
 HOME = '/' + 'home/case/notes'
 ESCAPED = 'D' + ':' + SLASH * 2 + 'Work'
+OTHER = 'E' + ':/Other'
+COLON = SLASH + 'u003A'
 TEXT = {'drive': 'Read %s.' % DRIVE + END, 'home': 'Read %s.' % HOME + END,
         'escaped': 'Read "%s".' % ESCAPED + END,
         'clean': 'Read https://example.org/a/b, print %d:' + SLASH + 'n, and keep ~/notes.' + END,
-        'excused': 'Read %s.' % DRIVE + END, 'stale': 'Read nothing.' + END}
-EXCEPTION = '[[paths.exception]]' + END + 'paths = ["%s"]' + END + 'why = "A case."' + END
+        'excused': 'Read %s.' % DRIVE + END, 'other': 'Read %s and %s.' % (DRIVE, OTHER) + END,
+        'stale': 'Read nothing.' + END}
+EXCEPTION = ('[[paths.exception]]' + END + 'paths = ["docs/a.md"]' + END + 'texts = ["%s"]' + END
+             + 'why = "A case."' + END)
 ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
 
 
 def laid(folder, kind):
     (folder / 'docs').mkdir(parents=True)
     (folder / 'docs' / 'a.md').write_text(TEXT[kind], encoding='utf-8', newline=END)
-    if kind in ('excused', 'stale'):
+    if kind in ('excused', 'other', 'stale'):
         (folder / '.toolchain' / 'config').mkdir(parents=True)
-        named = 'docs/a.md' if kind == 'excused' else 'docs/gone.md'
+        named = ('Z' + COLON + '/gone') if kind == 'stale' else DRIVE.replace(':', COLON)
         (folder / '.toolchain' / 'config' / 'checks.toml').write_text(EXCEPTION % named, encoding='utf-8',
                                                                       newline=END)
     done = subprocess.run(['git', 'init', '-q', str(folder)], capture_output=True, text=True, env=ENV)

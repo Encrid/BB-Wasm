@@ -9,6 +9,7 @@ rows = [
     { name = "paths-a-home-path-in-a-file-is-a-fault", in = "home", claims = { matches = ["home: the check gives 1: docs/a\\.md:1: a path of a machine: /home[/] / faults: 1"] }, false = "clean" },
     { name = "paths-an-escaped-drive-path-in-a-string-is-a-fault", in = "escaped", claims = { matches = ["escaped: the check gives 1: docs/a\\.md:1: a path of a machine: D:.{2} / faults: 1"] }, false = "clean" },
     { name = "paths-a-web-address-a-format-and-a-tilde-are-no-path", in = "clean", claims = { matches = ["clean: the check gives 0: no fault in 1 files"] }, false = "drive" },
-    { name = "paths-an-exception-excuses-its-file", in = "excused", claims = { matches = ["excused: the check gives 0: no fault in 1 files"] }, false = "drive" },
-    { name = "paths-an-exception-that-excuses-no-file-is-a-fault", in = "stale", claims = { matches = ["stale: the check gives 1: \\[\\[paths\\.exception\\]\\] docs/gone\\.md excuses no file / faults: 1"] }, false = "excused" },
+    { name = "paths-an-exception-excuses-its-file", in = "excused", claims = { matches = ["excused: the check gives 0: no fault in 2 files"] }, false = "drive" },
+    { name = "paths-an-exception-excuses-only-its-texts", in = "other", claims = { matches = ["other: the check gives 1: docs/a\\.md:1: a path of a machine: E:/ / faults: 1"] }, false = "excused" },
+    { name = "paths-a-text-of-an-exception-that-no-file-holds-is-a-fault", in = "stale", claims = { matches = ["stale: the check gives 1: \\[\\[paths\\.exception\\]\\] docs/a\\.md: the text Z:.gone excuses nothing / faults: 1"] }, false = "excused" },
 ]

@@ -22,8 +22,9 @@ A path in the project, such as `docs/extern`, is not a fault.
 ## Exceptions
 
 A file that must hold such a path, for example a case of a made-up path, has an exception in `[[paths.exception]]`: `.toolchain/docs/project.toml.md`, *[[paths.exception]]*.
-`paths.py` reads no file that an exception names.
-An exception that names no file of the project is a fault.
+An exception excuses only the texts that it names, in the files that it names.
+A path of a machine is excused when it starts one of those texts. Each other path in the same file is still a fault.
+A text that no named file holds is a fault, so an exception cannot outlive its case.
 
 ## Output
 
@@ -32,4 +33,4 @@ The output follows `.toolchain/docs/shared.py.md`, *The report of a check*.
 | Fault | Line |
 | --- | --- |
 | A file holds a path of a machine. | `<file>:<line>: a path of a machine: <start of the path>` |
-| An exception names no file. | `[[paths.exception]] <paths> excuses no file` |
+| A text of an exception is in no file that it names. | `[[paths.exception]] <paths>: the text <text> excuses nothing` |
