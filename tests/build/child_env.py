@@ -117,6 +117,58 @@ def compiled(tree, user, zig, broken):
     return 'compile_one keeps its zig cache in the build tree: %s' % ('yes' if good else 'no')
 
 
+def kept_apart(tree, user, how, broken):
+    folder = tree.parent / 'shared-cache'
+    (tree / '.toolchain' / 'config').mkdir(parents=True, exist_ok=True)
+    (tree / '.toolchain' / 'config' / 'toolchain.local.toml').write_text(
+        '[build]\nzig_global_cache = "%s"\n' % folder.as_posix(), encoding='utf-8', newline='\n')
+    tools = tree / '.toolchain' / 'tools'
+    if broken == 'ignored' and how == 'project':
+        patched(tree / 'project.py', "LOCAL = 'toolchain.local.toml'", "LOCAL = 'ignored.local.toml'")
+    if broken == 'ignored' and how == 'alone':
+        patched(tools / 'shared.py', "LOCAL = 'toolchain.local.toml'", "LOCAL = 'ignored.local.toml'")
+    if broken == 'ignored' and how == 'build':
+        patched(tools / 'build.py', "shared.caches(shared.HERE, config['build']['cache']).items()",
+                "{n: shared.HERE / config['build']['cache'] / l for n, l in CACHES.items()}.items()")
+    if broken == 'ignored' and how == 'config':
+        patched(tools / 'shared.py', "if not path.name.endswith('.local.toml')]", "if True]")
+    if how == 'config':
+        reader = 'import sys; sys.path.insert(0, sys.argv[1]); import shared; print(sorted(shared.config(shared.HERE, True)["build"]))'
+        out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools)], env=users(user, NAMES), capture_output=True,
+                             text=True, errors='replace').stdout
+        good = 'cache' in out and 'zig_global_cache' not in out
+        return 'the configuration of the project leaves out the local file: %s' % ('yes' if good else 'no')
+    names = ('ZIG_GLOBAL_CACHE_DIR', 'ZIG_LOCAL_CACHE_DIR')
+    if how == 'build':
+        reader = ('import sys; sys.path.insert(0, sys.argv[1]); import build; '
+                  '[print(name, path) for name, path in build.caches_of({"build": {"cache": "build/zig-cache"}}, '
+                  'sys.argv[2]).items()]')
+        out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools), str(tree)], env=users(user, NAMES),
+                             cwd=tree, capture_output=True, text=True, errors='replace').stdout
+    else:
+        out = through(tree, how, users(user, NAMES), [sys.executable, '-I', '-c', READER, *names])
+    said = dict(line.split(' ', 1) for line in out.splitlines() if ' ' in line)
+    seen = {name: (tree / said[name]) if name in said else None for name in names}
+    good = bool(seen[names[0]]) and seen[names[0]].resolve() == folder.resolve() \
+        and bool(seen[names[1]]) and under(str(seen[names[1]]), tree / 'build' / 'zig-cache' / 'local')
+    return ('the global zig cache through %s is the folder of the local file, and the local cache stays in the '
+            'tree: %s' % (how, 'yes' if good else 'no'))
+
+
+def tracked(root, tree, broken):
+    tools = tree / '.toolchain' / 'tools'
+    if broken == 'ignored':
+        patched(tools / 'layout.py', "LOCAL = '.local.toml'", "LOCAL = '.nothing'")
+    local = '.toolchain/config/toolchain.local.toml'
+    paths = subprocess.run(['git', 'ls-files'], cwd=root, capture_output=True, text=True).stdout.split()
+    reader = ('import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import layout; '
+              '[print(line) for line in layout.faults(Path(sys.argv[2]), sys.stdin.read().split())]')
+    out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools), str(root)], input=' '.join(paths + [local]),
+                         capture_output=True, text=True, errors='replace').stdout
+    good = local + ': the settings of one machine: git must ignore this file' in out.splitlines()
+    return 'layout refuses a tracked toolchain.local.toml: %s' % ('yes' if good else 'no')
+
+
 def locks(tree, user, broken):
     if broken == 'temp':
         with open(tree / '.toolchain' / 'tools' / 'locks.py', 'a', encoding='utf-8', newline='\n') as handle:
@@ -142,6 +194,10 @@ def answer(root, zig, home, line):
         return zig_cache(tree, user, zig, rest[0], rest[1])
     if kind == 'compile_one':
         return compiled(tree, user, zig, rest[0])
+    if kind == 'apart':
+        return kept_apart(tree, user, rest[0], rest[1])
+    if kind == 'tracked':
+        return tracked(root, tree, rest[0])
     return locks(tree, user, rest[0])
 
 

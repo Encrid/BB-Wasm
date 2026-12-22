@@ -20,6 +20,7 @@ ALLOWED = (r'architecture\.md|\.github/workflows/toolchain\.yml|' + DOCUMENT + r
            r'|docs/(?!contributing/|extern/|intern/|tools/).+')
 SNAKE = re.compile(r'[a-z0-9_]+(?:\.[a-z0-9]+)*')
 DOTTED = ('.github', '.gitattributes', '.gitignore', '.gitkeep', '.toolchain')
+LOCAL = '.local.toml'
 MADE = re.compile(r'.*\.(?:o|obj|a|so|dll|dylib|exe|gch|d|pyc)|.*~|#.*#|a\.out')
 
 
@@ -46,6 +47,8 @@ def faults(root, paths):
             found.append('%s: the layout does not allow this file' % path)
         if MADE.fullmatch(path.rsplit('/', 1)[-1]):
             found.append('%s: a compiled or temporary file' % path)
+        if path.endswith(LOCAL):
+            found.append('%s: the settings of one machine: git must ignore this file' % path)
         found += ["%s: '%s' is not in snake_case" % (path, name) for name in path.split('/')
                   if name not in DOTTED and not SNAKE.fullmatch(name)]
         mirror = document(path)

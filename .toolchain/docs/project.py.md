@@ -45,7 +45,7 @@ If the command is not in the table, `project.py` stops with the message
 
 `project.py` gives each tool the environment of the machine with 5 changes. So no build and no case writes to a folder of the user:
 
-- `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` are `global` and `local` in `[build] cache` of `.toolchain/toolchain.toml`;
+- `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` are `global` and `local` in `[build] cache` of `.toolchain/toolchain.toml`, unless the settings of the machine give the global cache;
 - `TMP`, `TEMP` and `TMPDIR` are `tmp` in `[build] folder`, in the folder of `project.py`.
 
 Each child of a tool gets them too, such as zig and the commands of the cases.
@@ -53,8 +53,26 @@ Each child of a tool gets them too, such as zig and the commands of the cases.
 `shared.py` sets the same 5 variables when a tool imports it: `.toolchain/docs/shared.py.md`. Thus a tool that runs alone keeps out of the folders of the user too.
 
 `clean` and `distclean` keep the environment of the machine, as they remove the folder `build`.
+They do not remove a global cache of zig outside the tree.
 `fetch` puts zig in `../zig/<version>` beside the clone. So the shared toolchain is in a folder that the user chose, not in a folder of the user.
 The case `tests/build/child_env.py` proves it with the grandchildren of zig and of Python. Its false rows keep the folders of the user.
+
+## The settings of one machine
+
+`toolchain.local.toml` in `.toolchain/config` holds the settings of one machine. git ignores it, and `layout.py` refuses it as a tracked file.
+It holds one key: `zig_global_cache` of `[build]`, the folder of the global cache of zig.
+A path that is not whole is from the folder of `project.py`.
+
+```toml
+[build]
+zig_global_cache = "../zig-cache"
+```
+
+With the key, the worktrees and clones of a machine share 1 global cache of zig. So each tree does not build the same files again.
+
+The local cache of zig stays in the tree. With no file, the global cache is in the tree too.
+The configuration of the project does not read a file of `.toolchain/config` whose name ends with `.local.toml`.
+The case `tests/build/child_env.py` proves it through `project.py`, through a tool alone and through `build.py`. Its false rows ignore the file.
 
 ## Options
 
