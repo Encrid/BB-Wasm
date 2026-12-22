@@ -13,6 +13,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_FUNC(name)` | Starts the definition of the export `name`, a function `int name(void)` that Bridge calls. |
 
 `BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG`, their forms `_NO_COPY` and `_AS`, `BRIDGE_ADD_SYSTEM`, `BRIDGE_ADD_SYSTEM_AS`, `BRIDGE_OBSERVER`, `BRIDGE_ATTACH`, `BRIDGE_GET`, `BRIDGE_SET`, `BRIDGE_GET_ID`, `BRIDGE_SET_ID` and `BRIDGE_LOG` are part of the API too.
+`BRIDGE_COLUMN`, `BRIDGE_COLUMN_GET`, `BRIDGE_COLUMN_SET`, `BRIDGE_CELLS_GET` and `BRIDGE_CELLS_SET` are part of it too: `docs/extern/bridge_wasm.h.md`, *A copy of a column*.
 `docs/extern/bridge_wasm.h.md` and `docs/extern/bridge_wasm_log.h.md` give them.
 `BRIDGE_STATE`, `BRIDGE_PUT_SLOTS`, `BRIDGE_TEXT_BYTES` and `BRIDGE_AT` are part of the API too: `docs/extern/bridge_wasm_scratch.h.md` and `docs/extern/bridge_wasm.h.md`.
 
@@ -94,4 +95,5 @@ The two headers have the same macros, with the same parameters. These forms diff
 
 - A module of BB-Wasm imports the two memories, `shared` and `private`. A module of BB-Native reads them through two pointers of its table. A form for this is part of the backend.
 - `BRIDGE_LIST_ITEM` builds a `bridge_wasm_item_t` for the macros of the lists, since a wasm module cannot hold the address of a cell. BB-Native builds an address with `BRIDGE_NATIVE_ITEM`. Each one is a part of the macros of its own header, and no module calls it.
+- BB-Native does not have the copy of a column yet: `docs/extern/bridge_wasm.h.md`, *A copy of a column*. A module that uses it builds only for BB-Wasm.
 - BB-Wasm defines the macros of the declarations, the systems and the cells in `include/bridge_wasm.h`, which this header includes. BB-Native defines them in its `include/bridge_module.h`.

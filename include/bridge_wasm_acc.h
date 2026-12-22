@@ -20,6 +20,15 @@
     #define BRIDGE_HEADER(field) \
         acc_get_own_32(offsetof(bridge_header_t, field))
 
+typedef struct {
+    uint32_t slot;
+    uint32_t table;
+    uint32_t first;
+    uint32_t count;
+    uint32_t field;
+    uint32_t width;
+} bridge_wasm_column_t;
+
 BRIDGE_IMPORT(declare) uint32_t bridge_declare(uint32_t at);
 BRIDGE_IMPORT(add_system) uint32_t bridge_add_system(uint32_t at);
 BRIDGE_IMPORT(observe) uint32_t bridge_observe(uint32_t at);
@@ -75,6 +84,11 @@ BRIDGE_ACC(acc_set_f32) void acc_set_f32(uint32_t slot, uint64_t ab,
     uint32_t field, float v);
 BRIDGE_ACC(acc_set_f64) void acc_set_f64(uint32_t slot, uint64_t ab,
     uint32_t field, double v);
+
+BRIDGE_ACC(acc_column_get) void acc_column_get(
+    const bridge_wasm_column_t *span, void *to);
+BRIDGE_ACC(acc_column_set) void acc_column_set(
+    const bridge_wasm_column_t *span, const void *from);
 
 BRIDGE_ACC(acc_get_location) uint64_t acc_get_location(uint64_t id);
 BRIDGE_ACC(acc_get_entity) uint64_t acc_get_entity(uint32_t table,

@@ -255,6 +255,7 @@ void test_run_reach(host_t *h);
 void test_run_check(host_t *h);
 void test_run_sort(host_t *h);
 void test_run_walk(host_t *h);
+void test_run_column(host_t *h);
 void test_run_lookup(host_t *h);
 void test_run_sched(host_t *h);
 void test_run_query(host_t *h);

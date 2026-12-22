@@ -19,7 +19,7 @@ It takes a slot, a packed location, a field, a width, and a flag that tells a st
 
 1. It traps if the slot is past the declared types, or a store names a read-only type.
 2. `$check_access` traps if the row of access of the system that runs denies the slot.
-3. It traps if the field and the width run past the stride of the type.
+3. It traps if the field and the width run past the stride of the type. The sum is of 64 bits, so a field near 2^32 does not wrap it.
 4. For a table or a toggle, it traps unless the row is below the row count. Then it returns the column base plus the row by the stride.
 5. For a singleton, it returns the kept cell of the slot. The location can hold any id.
 6. For a sparse set or a direct-indexed type, the location is the whole id. It traps for the id 0 and an index past the entity index.
@@ -39,6 +39,9 @@ The header points at the row counts and the blocks of the tables, which Bridge k
 Each accessor below builds on `$resolve` or reads the header the same way:
 
 - `acc_get_*` and `acc_set_*` resolve by width, then read or write the shared memory. A store sets the flag, so a read-only type traps.
+- `acc_column_get` and `acc_column_set` read a `bridge_wasm_column_t` from the own memory. `$column` checks that span once.
+  Its checks are those of `$resolve` for a table or a toggle, for each row of the span, and the bound of the own memory.
+  Each bound adds in 64 bits. If the width is the stride, the accessor makes one `memory.copy`. Else it copies 4 bytes at a time, then the bytes left.
 - `acc_get_location` gives the table and the row of an id, or all ones when the id is dead. `acc_get_entity` gives the id of a row, from the block of its table.
 - `acc_get_rows` gives the row count of a table. It traps when the id is past the tables of the header.
 - `acc_has` tells whether a sparse, direct-indexed, or singleton slot holds a value for an id.

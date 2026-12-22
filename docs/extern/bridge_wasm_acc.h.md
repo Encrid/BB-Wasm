@@ -9,11 +9,17 @@ This header declares the host calls a module imports and the accessors that reac
 The host calls are the load-time and phase entries: declare, add_system, observe, spawn, destroy, attach, detach, alloc, describe, find, queued, holders, clone, resize and send.
 `BRIDGE_HEADER` reads a field of the private header by its offset.
 
+## Types
+
+`bridge_wasm_column_t` states a column span for `acc_column_get` and `acc_column_set`.
+Its fields are `slot`, `table`, `first`, `count`, `field` and `width`, each of 32 bits, in this order.
+
 ## Functions
 
 | Function | Result |
 | --- | --- |
 | `acc_get_*` and `acc_set_*` | Get and set a cell of the shared memory, by width and sign. |
+| `acc_column_get` and `acc_column_set` | Copy a column span out or in, with one check: `docs/extern/bridge_wasm.h.md`, *A copy of a column*. |
 | `acc_get_location` | Gives the location of an id, packed in 64 bits, or all ones for a dead id. |
 | `acc_get_entity` | Gives the id that owns a table and a row. |
 | `acc_get_rows` | Gives the row count of a table, from the table directory. |
