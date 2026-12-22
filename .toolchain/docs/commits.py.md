@@ -10,7 +10,7 @@ python .toolchain/tools/commits.py [--root <folder>] --message <file>
 With `--commits <range>`, `commits.py` checks each commit that `git log <range>` gives, also each merge commit.
 The workflow `ci` gives the range of the pull request.
 
-With `--message <file>`, `commits.py` checks the message in `<file>`, before git makes the commit. The hook `commit-msg` of `fetch` gives this option.
+With `--message <file>`, `commits.py` checks the message in `<file>`, before git makes the commit. The hook `commit-msg` of `fetch` gives this option: `.toolchain/docs/fetch.py.md`, *The hook*.
 `message_of` reads the text that git records, as *The message of the hook* tells. The faults have no name of a commit.
 
 Without `--commits`, `commits.py` checks the commits of the branch, when `shared.repository` gives true and the repository has a commit.
