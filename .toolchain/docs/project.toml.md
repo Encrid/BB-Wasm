@@ -482,8 +482,8 @@ A project writes it in `checks.toml` of `.toolchain/config`.
 
 | Key | Value |
 | --- | --- |
-| `paths` | The paths of the files. A path can contain `*`. |
-| `texts` | The made-up paths that the files may hold, each as it starts in the file. Write the colon as `\u003A`, so that the config holds no such path. |
+| `paths` | A list of the paths of the files. A path can contain `*`, which matches in 1 folder and does not cross a `/`. |
+| `texts` | A list of the made-up paths that the files may hold, each as it starts in the file. Each is a whole path, with its drive or its root, a separator after it, and 1 name or more. Write the colon as `\u003A`, so that the config holds no such path. |
 | `why` | The reason the files hold such a path. |
 
 For example:
