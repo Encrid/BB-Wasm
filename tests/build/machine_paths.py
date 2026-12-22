@@ -28,13 +28,14 @@ def laid(folder, line):
 def main():
     root, case = Path(sys.argv[1]), Path(sys.argv[2])
     for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         folder = case / str(number)
         laid(folder, line.rstrip(END))
         done = subprocess.run([sys.executable, str(root / '.toolchain' / 'tools' / 'paths.py'), '--root', str(folder)],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=ENV)
         print('the check gives %d' % done.returncode)
         print(done.stdout.strip())
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':

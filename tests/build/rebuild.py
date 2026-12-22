@@ -57,11 +57,12 @@ def built(root, case, target, said):
 def main():
     root, build, case, target = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3]), sys.argv[4]
     for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         folder = case / str(number)
         laid(root, build, folder, target)
         built(root, folder, target, 'said one')
         built(root, folder, target, line.strip())
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':
