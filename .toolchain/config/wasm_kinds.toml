@@ -17,11 +17,11 @@ steps = [
 
 [kinds.wasm_module]
 output = "{name}.wasm"
-dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-o", "{work}.dump", "{source}"]
+dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{inputs}", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-o", "{work}.dump", "{source}"]
 probed = ["-Wl,--export=c23b_outcomes", "{tree}/c23b_area.c"]
 each = { run = ["{zig}", "cc", "-c", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
 steps = [
-    { run = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "-Wl,--no-entry", "-Wl,--export=__stack_pointer", "-o", "{work}.raw.wasm", "{objects}", "{probed}", "{archives}"] },
+    { run = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{inputs}", "-Wl,--no-entry", "-Wl,--export=__stack_pointer", "-o", "{work}.raw.wasm", "{objects}", "{probed}", "{archives}"] },
     { run = ["{python}", "{toolchain}/tools/wasm_guard.py", "{work}.raw.wasm"] },
     { run = ["{wasm_opt}", "{work}.raw.wasm", "{wasm_features}", "-O3", "-o", "{work}.own.wasm"] },
     { run = ["{wasm_merge}", "{work}.own.wasm", "main", "{link}", "acc", "{wasm_features}", "-o", "{work}.merged.wasm"] },
@@ -31,11 +31,11 @@ steps = [
 
 [kinds.wasm_module_open]
 output = "{name}.wasm"
-dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-o", "{work}.dump", "{source}"]
+dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{inputs}", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-o", "{work}.dump", "{source}"]
 probed = ["-Wl,--export=c23b_outcomes", "{tree}/c23b_area.c"]
-each = { run = ["{zig}", "cc", "-c", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
+each = { run = ["{zig}", "cc", "-c", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{inputs}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
 steps = [
-    { run = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "-Wl,--no-entry", "-o", "{work}.raw.wasm", "{objects}", "{probed}", "{archives}"] },
+    { run = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{inputs}", "-Wl,--no-entry", "-o", "{work}.raw.wasm", "{objects}", "{probed}", "{archives}"] },
     { run = ["{python}", "{toolchain}/tools/wasm_guard.py", "{work}.raw.wasm"] },
     { run = ["{wasm_opt}", "{work}.raw.wasm", "{wasm_features}", "-O3", "-o", "{work}.own.wasm"] },
     { run = ["{wasm_merge}", "{work}.own.wasm", "main", "{link}", "acc", "{wasm_features}", "-o", "{work}.merged.wasm"] },
@@ -45,8 +45,8 @@ steps = [
 
 [kinds.wasm_library]
 output = "{name}.a"
-dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-o", "{work}.dump", "{source}"]
-each = { run = ["{zig}", "cc", "-c", "{wasm_compile}", "{flags}", "{defines}", "{include}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
+dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{flags}", "{defines}", "{include}", "{inputs}", "-fsyntax-only", "-Xclang", "-ast-dump=json", "-o", "{work}.dump", "{source}"]
+each = { run = ["{zig}", "cc", "-c", "{wasm_compile}", "{flags}", "{defines}", "{include}", "{inputs}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
 steps = [
     { run = ["{zig}", "build-lib", "-static", "-target", "wasm32-freestanding", "{strip}", "-femit-bin={output}", "{objects}"] },
 ]
