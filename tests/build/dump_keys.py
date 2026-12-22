@@ -10,8 +10,8 @@ import threading
 import time
 from pathlib import Path
 
-STUB = '''import os, sys
-with open(os.environ['STUB_COUNT'], 'a', encoding='utf-8') as out:
+STUB = '''import os, sys, uuid
+with open(os.path.join(os.environ['STUB_CALLS'], uuid.uuid4().hex), 'w', encoding='utf-8') as out:
     out.write(sys.argv[-1] + '\\n')
 if os.environ.get('STUB_MODE') != 'empty':
     print('{"id": "0x1", "kind": "TranslationUnitDecl", "inner": []}')
@@ -27,7 +27,8 @@ def prepared(home):
     (home / 'src' / 'a.c').write_text(SOURCE, encoding='utf-8')
     (home / 'src' / 'p.c').write_text(PASTED, encoding='utf-8')
     (home / 'stub.py').write_text(STUB, encoding='utf-8')
-    os.environ.update(STUB_COUNT=str(home / 'count.txt'), MC23T_LOCKS=str(home / 'locks'))
+    (home / 'calls').mkdir()
+    os.environ.update(STUB_CALLS=str(home / 'calls'), MC23T_LOCKS=str(home / 'locks'))
     os.environ.pop('STUB_MODE', None)
 
 
@@ -39,8 +40,8 @@ def command(home, source, define):
 def made(rewrite, home, jobs):
     with contextlib.redirect_stdout(io.StringIO()):
         rewrite.dumps(home, jobs, 2, home / 'build' / 'trees', lambda root, path, tree: tree)
-    count = home / 'count.txt'
-    return len(count.read_text(encoding='utf-8').splitlines()) if count.is_file() else 0
+    # Each call of the stub writes its own file: 2 calls at once that append to 1 file can lose a line on Windows.
+    return len(list((home / 'calls').iterdir()))
 
 
 def variants(rewrite, home, broken):
