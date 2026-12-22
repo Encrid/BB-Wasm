@@ -1,4 +1,4 @@
-code = ["project.py", "tests/build/child_env.py", ".toolchain/tools/build.py", ".toolchain/tools/locks.py", ".toolchain/tools/shared.py", "tools/compile_one.py"]
+code = ["project.py", "tests/build/child_env.py", ".toolchain/tools/build.py", ".toolchain/tools/layout.py", ".toolchain/tools/locks.py", ".toolchain/tools/shared.py", "tools/compile_one.py"]
 
 [[case]]
 name = "the environment of the grandchildren of project.py and of a tool"
@@ -14,4 +14,9 @@ rows = [
     { name = "children-the-local-zig-cache-of-a-grandchild-is-in-the-build-tree", in = "zig local", claims = { line = ["the local cache of a zig grandchild is in the build tree: yes"] }, false = "zig local left" },
     { name = "children-2-worktrees-of-1-clone-share-the-folder-of-the-locks", in = "locks", claims = { line = ["2 worktrees of 1 clone share the folder of the locks: yes"] }, false = "locks temp" },
     { name = "children-compile-one-keeps-its-zig-cache-in-the-build-tree", in = "compile_one", claims = { line = ["compile_one keeps its zig cache in the build tree: yes"] }, false = "compile_one bare" },
+    { name = "children-the-local-file-of-the-machine-sets-the-global-zig-cache-through-project", in = "apart project", claims = { line = ["the global zig cache through project is the folder of the local file, and the local cache stays in the tree: yes"] }, false = "apart project ignored" },
+    { name = "children-the-local-file-of-the-machine-sets-the-global-zig-cache-through-alone", in = "apart alone", claims = { line = ["the global zig cache through alone is the folder of the local file, and the local cache stays in the tree: yes"] }, false = "apart alone ignored" },
+    { name = "children-the-local-file-of-the-machine-sets-the-global-zig-cache-through-build", in = "apart build", claims = { line = ["the global zig cache through build is the folder of the local file, and the local cache stays in the tree: yes"] }, false = "apart build ignored" },
+    { name = "children-the-configuration-of-the-project-leaves-out-the-local-file", in = "apart config", claims = { line = ["the configuration of the project leaves out the local file: yes"] }, false = "apart config ignored" },
+    { name = "children-layout-refuses-a-tracked-local-file", in = "tracked", claims = { line = ["layout refuses a tracked toolchain.local.toml: yes"] }, false = "tracked ignored" },
 ]

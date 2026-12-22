@@ -37,6 +37,39 @@ sys.stderr.reconfigure(encoding='utf-8')
 CACHES = {'ZIG_GLOBAL_CACHE_DIR': 'global', 'ZIG_LOCAL_CACHE_DIR': 'local'}
 TEMPS = ('TMP', 'TEMP', 'TMPDIR')
 OUTSIDE = ('clean.py',)
+LOCAL = 'toolchain.local.toml'
+
+
+def die(why):
+    sys.exit('%s: %s' % (Path(sys.argv[0]).name, why))
+
+
+def local(root=HERE):
+    path = root / '.toolchain' / 'config' / LOCAL
+    if not path.is_file():
+        return {}
+    try:
+        table = tomllib.loads(path.read_text(encoding='utf-8'))
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        die('.toolchain/config/%s: %s' % (LOCAL, error))
+    build = table.get('build', {})
+    if set(table) - {'build'} or not isinstance(build, dict) or set(build) - {'zig_global_cache'}:
+        die('.toolchain/config/%s holds only [build] zig_global_cache' % LOCAL)
+    given = build.get('zig_global_cache', '')
+    if not isinstance(given, str):
+        die('.toolchain/config/%s: zig_global_cache is the path of a folder' % LOCAL)
+    return {'zig_global_cache': given} if given else {}
+
+
+def caches(root=HERE, cache=None):
+    if cache is None:
+        whole = root / '.toolchain' / 'toolchain.toml'
+        cache = tomllib.loads(whole.read_text(encoding='utf-8')).get('build', {}).get('cache', 'build/zig-cache')
+    found = {name: root / cache / leaf for name, leaf in CACHES.items()}
+    given = local(root).get('zig_global_cache')
+    if given:
+        found['ZIG_GLOBAL_CACHE_DIR'] = root / given
+    return found
 
 
 def inside(root=HERE):
@@ -44,19 +77,15 @@ def inside(root=HERE):
     if not whole.is_file():
         return None
     build = tomllib.loads(whole.read_text(encoding='utf-8')).get('build', {})
-    cache, temp = root / build.get('cache', 'build/zig-cache'), root / build.get('folder', 'build') / 'tmp'
+    temp = root / build.get('folder', 'build') / 'tmp'
     temp.mkdir(parents=True, exist_ok=True)
-    os.environ.update({name: str(cache / leaf) for name, leaf in CACHES.items()})
+    os.environ.update({name: str(path) for name, path in caches(root, build.get('cache', 'build/zig-cache')).items()})
     os.environ.update(dict.fromkeys(TEMPS, str(temp)))
     return temp
 
 
 if Path(sys.argv[0]).name not in OUTSIDE:
     inside()
-
-
-def die(why):
-    sys.exit('%s: %s' % (Path(sys.argv[0]).name, why))
 
 
 def known(table, what, where):
@@ -87,7 +116,8 @@ def config(root, every=False):
     own = root / '.toolchain' / 'project.toml'
     files = [('toolchain.toml', HERE / '.toolchain' / 'toolchain.toml')] + ([('project.toml', own)] if own.is_file() else [])
     where = root / '.toolchain' / 'config'
-    files += [('config/' + path.relative_to(where).as_posix(), path) for path in sorted(where.rglob('*.toml'))]
+    files += [('config/' + path.relative_to(where).as_posix(), path) for path in sorted(where.rglob('*.toml'))
+              if not path.name.endswith('.local.toml')]
     for name, path in files:
         merged(whole, tomllib.loads(path.read_text(encoding='utf-8')), name, whence)
     if own.is_file() and not every:
