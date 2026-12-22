@@ -21,7 +21,7 @@ constexpr int ROWS_LINE = 16'384;
 
 typedef int (*rows_run_fn_t)(int count, char **words);
 
-static inline int rows_split(char *line, char **words)
+[[nodiscard]] static inline int rows_split(char *line, char **words)
 {
     char *word = strtok(line, " \t\r\n");
     int count = 0;
@@ -37,6 +37,7 @@ static inline void rows_env(char *text, bool on)
 {
     char *equals = strchr(text, '=');
 
+    assert(text != nullptr);
     if (!on && equals)
         equals[1] = '\0';
     #ifdef _WIN32
@@ -62,7 +63,8 @@ static inline void rows_refuse(char *calls, bool on)
     sweep_plan(on ? calls : "");
 }
 
-static inline int rows_mark(char **words, int count, bool on, char **given)
+[[nodiscard]] static inline int rows_mark(char **words, int count, bool on,
+                                        char **given)
 {
     int at = 0;
 
@@ -81,25 +83,25 @@ static inline int rows_mark(char **words, int count, bool on, char **given)
     return (count - at + 1);
 }
 
-static inline int rows_run(rows_run_fn_t run)
+[[nodiscard]] static inline int rows_run(rows_run_fn_t run)
 {
     static char line[ROWS_LINE];
-    static char name[] = "row";
     char *words[ROWS_WORDS];
-    char *given[ROWS_WORDS] = { name };
+    char *given[ROWS_WORDS] = { (char []){"row"} };
     int count;
     int row = 0;
 
+    assert(run != nullptr);
     while (fgets(line, sizeof(line), stdin)) {
         printf("row %d:\n", ++row);
-        fflush(stdout);
+        (void)fflush(stdout);
         if (!strchr(line, '\n') && !feof(stdin))
             return (printf("a row is too long\n"), 1);
         count = rows_split(line, words);
         printf("status %d\n", run(rows_mark(words, count, true, given), given));
         printf("row %d done\n", row);
         (void)rows_mark(words, count, false, nullptr);
-        fflush(stdout);
+        (void)fflush(stdout);
     }
     return (0);
 }
