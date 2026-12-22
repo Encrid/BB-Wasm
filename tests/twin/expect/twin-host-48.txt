@@ -1,25 +1,61 @@
-== edge-0h
-record[3] -/-: the host is of host ABI 2, and this is 1 0 0
-bridge_create refused
-alive
-== slices-w2
-game:slices@0.1.0: loaded
+== clone-15
+game:clone@0.1.0: loaded
 act
-walk
-record[6] game:slices@0.1.0/walk: slice rows 0 5
-record[6] game:slices@0.1.0/walk: slice sum 0 15
-record[6] game:slices@0.1.0/walk: slice seed 0 7
-record[6] game:slices@0.1.0/walk: slice rows 5 10
-record[6] game:slices@0.1.0/walk: slice sum 5 40
-record[6] game:slices@0.1.0/walk: slice seed 5 7
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 1 1
 alive
-== statics-12
-game:statics-a@0.1.0: loaded
-game:statics-b@0.1.0: loaded
-tick
-record[6] game:statics-a@0.1.0/tick: ticks 1 1
-record[6] game:statics-b@0.1.0/tick: ticks 1 2
-tick
-record[6] game:statics-a@0.1.0/tick: ticks 2 1
-record[6] game:statics-b@0.1.0/tick: ticks 2 2
+== clone-16
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-17
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/act: room 1 1
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-18
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/act: room 1 0
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-19
+record[6] game:clone@0.1.0/-: added 0 1
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/extra: extra ran 1 0
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+record[6] game:clone@0.1.0/extra: extra ran 2 0
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+record[6] game:clone@0.1.0/extra: extra ran 3 0
+alive
+== clone-111
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: at is the location 3 1
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
 alive

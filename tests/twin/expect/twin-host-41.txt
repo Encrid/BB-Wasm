@@ -1,59 +1,83 @@
-== edge-6u
-game:edge@0.1.0: loaded
-act 1 gives 0
-act 2 gives 0
-record[3] game:edge@0.1.0/-: module 'game:edge@0.1.0': its shutdown answered 2147483646; its teardown continues 0 0
-unload: 0
-act 3 gives 0
-act 4 gives 0
+== leave-11
+game:leave@0.1.0: loaded
+act
+record[6] game:leave@0.1.0/gone: events 1 0
+record[6] game:leave@0.1.0/gone: events 1 0
+record[6] game:leave@0.1.0/gone: events 1 0
+act
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[6] game:leave@0.1.0/gone: events 4 1
+record[6] game:leave@0.1.0/gone: gone has 3 0
+record[6] game:leave@0.1.0/gone: gone held 10 0
+record[6] game:leave@0.1.0/gone: gone pack 3 0
+act
 alive
-== edge-7r
-game:edge@0.1.0: loaded
-act 1 gives 0
-act 2 gives 0
-record[3] -/-: module 'game:edge@0.1.0' was not reloaded: its reload answered 2147483647 0 0
-reload: 1
-act 3 gives 0
-act 4 gives 0
+== leave-12
+game:leave@0.1.0: loaded
+act
+record[6] game:leave@0.1.0/gone: events 1 0
+record[6] game:leave@0.1.0/gone: events 1 0
+record[6] game:leave@0.1.0/gone: events 1 0
+act
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[6] game:leave@0.1.0/gone: events 4 1
+record[6] game:leave@0.1.0/gone: gone has 3 0
+record[6] game:leave@0.1.0/gone: gone held 10 0
+record[6] game:leave@0.1.0/gone: gone pack 3 0
+act
 alive
-== edge-10x
-game:edge@0.1.0: loaded
-game:holder@0.1.0: loaded
-act 1 gives 0
-act 2 gives 0
-entities 19
-unload: 0
-entities 3
-act 3 gives 0
-act 4 gives 0
+== leave-13
+game:leave@0.1.0: loaded
+act
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[6] game:leave@0.1.0/gone: events 1 0
+act
+record[6] game:leave@0.1.0/gone: events 4 1
+record[6] game:leave@0.1.0/gone: gone has 3 0
+record[6] game:leave@0.1.0/gone: gone held 10 0
+record[6] game:leave@0.1.0/gone: gone pack 3 0
+record[6] game:leave@0.1.0/gone: events 4 1
+record[6] game:leave@0.1.0/gone: gone has 1 0
+record[6] game:leave@0.1.0/gone: gone held 20 1
+record[6] game:leave@0.1.0/gone: gone pack 0 0
+record[6] game:leave@0.1.0/gone: events 4 1
+record[6] game:leave@0.1.0/gone: gone has 1 0
+record[6] game:leave@0.1.0/gone: gone held 30 2
+record[6] game:leave@0.1.0/gone: gone pack 0 0
+act
 alive
-== edge-11x
-game:edge@0.1.0: loaded
-game:holder@0.1.0: loaded
-act 1 gives 0
-act 2 gives 0
-entities 19
-unload: 0
-entities 1
-act 3 gives 0
-act 4 gives 0
+== post-13
+game:post@0.1.0: loaded
+shoot
+record[3] game:post@0.1.0/shoot: system 'shoot' failed: send names slot 99, which it never declared 0 0
+record[6] game:post@0.1.0/hear: heard 3 706
+shoot
+record[6] game:post@0.1.0/pong: pinged 1 0
+shoot
+record[6] game:post@0.1.0/hear: heard 2 721
+shoot
+record[6] game:post@0.1.0/pong: pinged 1 0
 alive
-== edge-12x
-game:edge@0.1.0: loaded
-game:holder@0.1.0: loaded
-act 1 gives 0
-act 2 gives 0
-entities 19
-unload: 0
-entities 0
-act 3 gives 0
-act 4 gives 0
+== leave-14
+game:leave@0.1.0: loaded
+act
+record[6] game:leave@0.1.0/gone: events 1 0
+record[6] game:leave@0.1.0/gone: events 1 0
+record[6] game:leave@0.1.0/gone: events 1 0
+act
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[6] game:leave@0.1.0/gone: events 4 1
+record[6] game:leave@0.1.0/gone: gone has 3 0
+record[6] game:leave@0.1.0/gone: gone held 10 0
+record[6] game:leave@0.1.0/gone: gone pack 3 0
+act
 alive
-== edge-20
-record[3] -/-: module 'game:edge@0.1.0' did not load: declare: its statement has 44 bytes, and this Bridge reads 48 0 0
-game:edge@0.1.0: not loaded
-act 1 gives 0
-act 2 gives 0
-act 3 gives 0
-act 4 gives 0
+== clone-10
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
 alive

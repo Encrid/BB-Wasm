@@ -569,6 +569,33 @@ claims = { status = 1, has = ["name_pointer.c:10:13: error: array size is negati
 false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/name_literal.c", "{root}/include", "{bridge}/include"] }
 
 [[case]]
+name = "a cut of the backend with no test build stops the compile"
+run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src"]
+claims = { status = 0 }
+rows = [
+    { name = "WASM_CUT_NO_RESTORE-with-no-test-build-stops-the-compile", in = "-DWASM_CUT_NO_RESTORE=1", claims = { has = ["error: WASM_CUT_* is for the test builds of BB-Wasm only"], line = ["status 1"] }, false = "-DWASM_CUT_NO_RESTORE=1 -DWASM_TEST_BUILD=1" },
+    { name = "WASM_CUT_NO_LOWER-with-no-test-build-stops-the-compile", in = "-DWASM_CUT_NO_LOWER=1", claims = { has = ["error: WASM_CUT_* is for the test builds of BB-Wasm only"], line = ["status 1"] }, false = "-DWASM_CUT_NO_LOWER=1 -DWASM_TEST_BUILD=1" },
+    { name = "WASM_CUT_STACK_OLD-with-no-test-build-stops-the-compile", in = "-DWASM_CUT_STACK_OLD=1", claims = { has = ["error: WASM_CUT_* is for the test builds of BB-Wasm only"], line = ["status 1"] }, false = "-DWASM_CUT_STACK_OLD=1 -DWASM_TEST_BUILD=1" },
+    { name = "WASM_CUT_SAVE_ONCE-with-no-test-build-stops-the-compile", in = "-DWASM_CUT_SAVE_ONCE=1", claims = { has = ["error: WASM_CUT_* is for the test builds of BB-Wasm only"], line = ["status 1"] }, false = "-DWASM_CUT_SAVE_ONCE=1 -DWASM_TEST_BUILD=1" },
+    { name = "WASM_CUT_HEADER_SIZE-with-no-test-build-stops-the-compile", in = "-DWASM_CUT_HEADER_SIZE=1", claims = { has = ["error: WASM_CUT_* is for the test builds of BB-Wasm only"], line = ["status 1"] }, false = "-DWASM_CUT_HEADER_SIZE=1 -DWASM_TEST_BUILD=1" },
+    { name = "compile_one-a-row-word-with-no-D-is-refused-and-not-compiled", in = "WASM_TEST_BUILD=1", claims = { line = ["compile_one: WASM_TEST_BUILD=1 is not a define, and a row holds only -D<name> words"], lacks = ["status"] }, false = "-DWASM_TEST_BUILD=1" },
+]
+
+[[case]]
+name = "compile_one refuses a second --rows"
+process = "command"
+run = ["{python}", "{root}/tools/compile_one.py", "--rows", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src"]
+claims = { status = 1, has = ["compile_one: --rows is there 2 times, and it comes once"] }
+false = { run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src"] }
+
+[[case]]
+name = "compile_one refuses --rows after the source"
+process = "command"
+run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/inside_cut.c", "{root}/src", "--rows"]
+claims = { status = 1, has = ["compile_one: --rows comes first, before the source"] }
+false = { run = ["{python}", "{root}/tools/compile_one.py", "--rows", "{root}/tests/refused/inside_cut.c", "{root}/src"] }
+
+[[case]]
 name = "a text of a log line that is a pointer stops the build, with the error of an array of a negative size"
 process = "status"
 run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/log_pointer.c", "{root}/include", "{bridge}/include"]

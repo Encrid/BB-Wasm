@@ -1,38 +1,63 @@
-== query-11
-record[3] -/-: module 'game:query@0.1.0' did not load: add_system: its statement has 48 bytes, and this Bridge reads 52 0 0
-game:query@0.1.0: not loaded
-grow
-look
-grow
-look
-grow
-look
-alive
-== sort-4096-times-in-a-call
-game:sort@0.1.0: loaded
-order
-record[3] game:sort@0.1.0/order: system 'order' failed: fault 0 0
-alive
-== column-25
-game:column@0.1.0: loaded
-copy
-record[6] game:column@0.1.0/copy: check passed 25 0
-look
-record[6] game:column@0.1.0/look: look 36 3600
-record[3] game:column@0.1.0/-: module 'game:column@0.1.0': its shutdown fault; its teardown continues 0 0
-alive
-== edge-0
+== edge-90b
 game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/name: named 2 7
+act 2 gives 0
+record[3] -/-: module 'game:edge@0.1.0' was not reloaded: type 'game:Named' has another component layout here, and 1 rows would lose 'game:Named.b'. A reload that accepts that states each among its losses 0 0
+reload: 1
+record[6] game:edge@0.1.0/name: named 3 7
+act 3 gives 0
+record[6] game:edge@0.1.0/name: named 4 7
+act 4 gives 0
+alive
+== edge-65
+game:edge@0.1.0: loaded
+record[6] game:edge@0.1.0/first: heard 1 1
+record[6] game:edge@0.1.0/second: heard 1 2
 act 1 gives 0
 act 2 gives 0
 act 3 gives 0
 act 4 gives 0
 alive
-== edge-0a
-record[3] -/-: module 'game:edge@0.1.0' is refused: it wants ABI 2 and this is ABI 1 0 0
+== edge-66
+record[3] -/-: module 'game:edge@0.1.0' did not load: 'game:edge:first' and 'game:edge:second' both touch 'game:Hold' at the barrier, one of them writing it, and their module states no order of them 0 0
 game:edge@0.1.0: not loaded
 act 1 gives 0
 act 2 gives 0
 act 3 gives 0
 act 4 gives 0
+alive
+== edge-85
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 2 2
+record[6] game:edge@0.1.0/look: pocket 1 5
+act 2 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 3 2
+record[6] game:edge@0.1.0/look: pocket 1 5
+act 3 gives 0
+record[6] game:edge@0.1.0/look: list 2 7
+record[6] game:edge@0.1.0/look: room 4 2
+record[6] game:edge@0.1.0/look: pocket 1 5
+act 4 gives 0
+alive
+== clone-13
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 0 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-14
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
 alive

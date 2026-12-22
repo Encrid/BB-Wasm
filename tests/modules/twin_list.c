@@ -75,6 +75,20 @@ static uint32_t list_record(void)
     return (bridge_native_get_own(BRIDGE_NATIVE_SELF, h->lists, slot[BAG]));
 }
 
+/*
+** Writes 8 into the list cell of the second entity through the pointer to
+** the shared memory, past each check: only a native module holds one.
+*/
+static void raw_scribble(void)
+{
+    uint32_t record = list_record();
+    uint32_t cell = bridge_native_get_shared(BRIDGE_NATIVE_SELF, record, 1)
+        + 8u * (uint32_t)id[1] * bridge_native_get_shared(BRIDGE_NATIVE_SELF,
+        record, 0);
+
+    ((uint32_t *)(BRIDGE_NATIVE_SELF->shared_base + cell))[0] = 8;
+}
+
 #else
 
 static uint32_t heap_low(void)
@@ -85,6 +99,11 @@ static uint32_t heap_low(void)
 static uint32_t list_record(void)
 {
     return (acc_get_own_32(BRIDGE_HEADER(lists) + 4 * slot[BAG]));
+}
+
+/* A wasm module holds no pointer to the shared memory, so it cannot scribble. */
+static void raw_scribble(void)
+{
 }
 
 #endif
@@ -115,6 +134,8 @@ static void probe_in_place(uint32_t table, uint32_t row)
         scribble_cell();
     if (probe == 7)
         write_cell();
+    if (probe == 30)
+        raw_scribble();
 }
 
 static void write_in_place(void)

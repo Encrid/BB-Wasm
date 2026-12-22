@@ -397,15 +397,24 @@ rows = [
     { name = "BRIDGE_ADD_SYSTEM_AS-a-shared-system-reads-the-changes-only-after-the-phase", in = "sched-111", claims = { has = ["the transcript of sched-111 matches"] }, false = "sched-121:sched-111" },
     { name = "BRIDGE_ADD_SYSTEM_AS-an-idle-of-3-refuses-the-system", in = "sched-311", claims = { has = ["the transcript of sched-311 matches"] }, false = "sched-111:sched-311" },
     { name = "BRIDGE_ADD_SYSTEM_AS-a-run-of-4-loads-and-the-system-runs", in = "sched-141", claims = { has = ["the transcript of sched-141 matches"] }, false = "sched-151:sched-141" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-a-run-of-4-pins-the-module-to-the-thread-that-loaded-it", in = "sched-141t", claims = { has = ["the transcript of sched-141t matches"] }, false = "sched-111t:sched-141t" },
     { name = "BRIDGE_ADD_SYSTEM_AS-a-run-of-5-refuses-the-system", in = "sched-151", claims = { has = ["the transcript of sched-151 matches"] }, false = "sched-141:sched-151" },
     { name = "BRIDGE_QUEUED-an-attach-before-the-barrier-is-copied-with-its-value", in = "sched-111", claims = { has = ["the transcript of sched-111 matches"] }, false = "sched-110:sched-111" },
-    { name = "BRIDGE_QUEUED-nothing-queued-gives-0", in = "sched-110", claims = { has = ["the transcript of sched-110 matches"] }, false = "sched-111:sched-110" },
 ]
 
 [[case]]
 name = "twin-host-30"
 run = ["{out}/twin-host{exe}"]
 env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-30.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_QUEUED-nothing-queued-gives-0", in = "sched-110", claims = { has = ["the transcript of sched-110 matches"] }, false = "sched-111:sched-110" },
+]
+
+[[case]]
+name = "twin-host-31"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-31.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_QUEUED-a-room-too-small-gets-the-size-and-no-copy", in = "sched-112", claims = { has = ["the transcript of sched-112 matches"] }, false = "sched-111:sched-112" },
@@ -417,18 +426,18 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-31"
+name = "twin-host-32"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-31.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-32.txt" }
 claims = { status = 0 }
 rows = [
     { name = "bridge_term_t.field-a-target-term-follows-the-reference-of-its-field", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-14:ref-10" },
 ]
 
 [[case]]
-name = "twin-host-32"
+name = "twin-host-33"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-32.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-33.txt" }
 claims = { status = 0 }
 rows = [
     { name = "bridge_ref_keep_t-a-keep-still-names-a-destroyed-target", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-15:ref-10" },
@@ -440,9 +449,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-33"
+name = "twin-host-34"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-33.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-34.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_HOLDERS-counts-the-entities-that-name-a-target", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-122:ref-10" },
@@ -454,9 +463,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-34"
+name = "twin-host-35"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-34.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-35.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_CLONE-sources-past-the-scratch-arena-fail-the-system", in = "ref-12", claims = { has = ["the transcript of ref-12 matches"] }, false = "ref-10:ref-12" },
@@ -468,9 +477,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-35"
+name = "twin-host-36"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-35.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-36.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_LIST_SET-writes-an-item-and-the-count-in-place", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-123:list-10" },
@@ -482,9 +491,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-36"
+name = "twin-host-37"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-36.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-37.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_LIST_GET-an-item-past-the-room-fails-the-system", in = "list-11", claims = { has = ["the transcript of list-11 matches"] }, false = "list-10:list-11" },
@@ -492,13 +501,21 @@ rows = [
     { name = "BRIDGE_LIST_COUNT-a-type-with-no-list-fails-the-system", in = "list-14", claims = { has = ["the transcript of list-14 matches"] }, false = "list-10:list-14" },
     { name = "BRIDGE_LIST_COUNT-a-field-that-is-no-list-fails-the-system", in = "list-15", claims = { has = ["the transcript of list-15 matches"] }, false = "list-10:list-15" },
     { name = "BRIDGE_COPY_TO_SHARED-into-the-heap-fails-the-system", in = "list-16", claims = { has = ["the transcript of list-16 matches"] }, false = "list-10:list-16" },
+]
+
+[[case]]
+name = "twin-host-38"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-38.txt" }
+claims = { status = 0 }
+rows = [
     { name = "BRIDGE_COPY_TO_SHARED-into-the-cells-of-a-list-fails-the-system", in = "list-17", claims = { has = ["the transcript of list-17 matches"] }, false = "list-10:list-17" },
 ]
 
 [[case]]
-name = "twin-host-37"
+name = "twin-host-39"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-37.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-39.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_LIST_COUNT-a-list-of-a-type-with-no-grant-fails-the-system", in = "list-18", claims = { has = ["the transcript of list-18 matches"] }, false = "list-19:list-18" },
@@ -510,9 +527,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-38"
+name = "twin-host-40"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-38.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-40.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_MESSAGE_GET-past-the-messages-fails-the-observer", in = "post-12", claims = { has = ["the transcript of post-12 matches"] }, false = "post-10:post-12" },
@@ -524,9 +541,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-39"
+name = "twin-host-41"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-39.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-41.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_REMOVED_HAS-a-term-past-the-terms-fails-the-observer", in = "leave-11", claims = { has = ["the transcript of leave-11 matches"] }, false = "leave-10:leave-11" },
@@ -538,9 +555,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-40"
+name = "twin-host-42"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-40.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-42.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_DECLARE_TAG_NO_COPY-a-copy-of-clone-lacks-the-tag-and-the-source-keeps-it", in = "clone-10", claims = { has = ["the transcript of clone-10 matches"] }, false = "clone-12:clone-10" },
@@ -552,9 +569,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-41"
+name = "twin-host-43"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-41.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-43.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_AGAIN-from-shutdown-fails-and-the-teardown-continues", in = "edge-6u", claims = { has = ["the transcript of edge-6u matches"] }, false = "edge-0u:edge-6u" },
@@ -566,9 +583,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-42"
+name = "twin-host-44"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-42.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-44.txt" }
 claims = { status = 0 }
 rows = [
     { name = "bridge_observer_statement_t-of-an-older-layout-refuses-the-module", in = "edge-21", claims = { has = ["the transcript of edge-21 matches"] }, false = "edge-29:edge-21" },
@@ -580,9 +597,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-43"
+name = "twin-host-45"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-43.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-45.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_ON_DESTROY_KEEP-a-destroy-leaves-a-husk-until-a-detach", in = "edge-30", claims = { has = ["the transcript of edge-30 matches"] }, false = "edge-31:edge-30" },
@@ -594,9 +611,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-44"
+name = "twin-host-46"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-44.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-46.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_NOT-a-system-walks-only-the-rows-without-the-type", in = "edge-60", claims = { has = ["the transcript of edge-60 matches"] }, false = "edge-61:edge-60" },
@@ -608,9 +625,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-45"
+name = "twin-host-47"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-45.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-47.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_SCHEMA_STRUCT_DESC-a-renamed-field-with-no-old-name-refuses-the-reload", in = "edge-90b", claims = { has = ["the transcript of edge-90b matches"] }, false = "edge-90w:edge-90b" },
@@ -622,9 +639,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-46"
+name = "twin-host-48"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-46.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-48.txt" }
 claims = { status = 0 }
 rows = [
     { name = "BRIDGE_DECLARE_TAG_AS-a-copy-of-clone-carries-a-tag-of-on_clone-copy", in = "clone-15", claims = { has = ["the transcript of clone-15 matches"] }, false = "clone-16:clone-15" },
@@ -636,9 +653,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-47"
+name = "twin-host-49"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-47.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-49.txt" }
 claims = { status = 0 }
 rows = [
     { name = "bridge_system_statement_t-of-an-older-layout-refuses-the-module", in = "query-11", claims = { has = ["the transcript of query-11 matches"] }, false = "query-10:query-11" },
@@ -650,9 +667,9 @@ rows = [
 ]
 
 [[case]]
-name = "twin-host-48"
+name = "twin-host-50"
 run = ["{out}/twin-host{exe}"]
-env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-48.txt" }
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-50.txt" }
 claims = { status = 0 }
 rows = [
     { name = "config.abi-another-number-refuses-the-world", in = "edge-0h", claims = { has = ["the transcript of edge-0h matches"] }, false = "edge-0:edge-0h" },
