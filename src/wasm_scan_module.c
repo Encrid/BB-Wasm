@@ -11,7 +11,8 @@ static const uint8_t SCAN_HEADER[8] = { 0, 'a', 's', 'm', 1, 0, 0, 0 };
 
 static const scan_section_t SCAN_SECTIONS[12] = {
     [2] = scan_imports, [3] = scan_functions, [5] = scan_memories,
-    [7] = scan_exports, [10] = scan_codes, [11] = scan_datas
+    [6] = scan_globals, [7] = scan_exports, [10] = scan_codes,
+    [11] = scan_datas
 };
 
 static void read_section(scan_module_t *m, scan_t *s, uint8_t id)

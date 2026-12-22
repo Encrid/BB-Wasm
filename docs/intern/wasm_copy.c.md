@@ -19,9 +19,12 @@ Both instances are of one module, so that export has the same name and the same 
 The memories of Bridge are never exports: `docs/intern/wasm_scan_exports.c.md`. Thus the copy reaches only the own memory of the module.
 
 wasmtime reaches a memory or a global of an instance only through its exports. A memory or a mutable global that the module does not export is not copied.
-A module of the SDK exports its memory as `memory`. Its one mutable global is `__stack_pointer`, which it does not export.
-Each call returns with `__stack_pointer` at its start value, so after `init` it has the value that a new instance has.
+A module of the SDK exports its memory as `memory`. Its one mutable global is `__stack_pointer`, which it exports only when it links with `-Wl,--export=__stack_pointer`.
+Each call that returns leaves `__stack_pointer` at its start value, so after `init` it has the value that a new instance has.
 Thus a worker of a module of the SDK starts with the state of the module.
+
+After a trap, `call` puts an exported `__stack_pointer` back: `docs/intern/wasm_call.c.md`.
+
 
 If the growth of a memory fails, the copy gives 1 with its line of `readme.md`, *Messages*. Bridge then fails the load or the reload.
 An instance of `from` that has had no call has no state to copy, and the copy then does nothing.

@@ -34,7 +34,11 @@ typedef struct {
     uint32_t queued;
     uint32_t old;
     uint32_t copy_ran;
+    uint32_t given_good;
     uint64_t copy_limit;
+    const char *copy_module;
+    const char *plain_module;
+    const char *stack_module;
 } adopt_in_t;
 
 typedef struct {

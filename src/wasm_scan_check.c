@@ -25,8 +25,9 @@ static void check_all(scan_job_t *job)
 }
 
 const char *scan_refused(const uint8_t *bytes, size_t len, char *why,
-    size_t size)
+    uint32_t *mutables)
 {
+    const size_t size = SCAN_REFUSED_WHY;
     scan_job_t job;
     bool loaded = scan_load(&job, bytes, len);
 
@@ -40,6 +41,7 @@ const char *scan_refused(const uint8_t *bytes, size_t len, char *why,
     else if (job.m.refused)
         snprintf(why, size, "the module is refused: %s", job.m.why);
     loaded = loaded && !job.m.refused;
+    *mutables = loaded ? job.m.mutables : 0;
     scan_free_job(&job);
     return (loaded ? nullptr : why);
 }

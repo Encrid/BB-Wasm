@@ -2,7 +2,7 @@
 
 This file reads a whole module: its header, then each section that the check needs.
 
-It reads the imports, the functions, the memories, the exports, the code and the data. It skips each other section.
+It reads the imports, the functions, the memories, the globals, the exports, the code and the data. It skips each other section.
 
 ## Functions
 

@@ -8,18 +8,18 @@
 #include "wasm_inside.h"
 #include "wasm_scan.h"
 
-static wasmtime_module_t *compile(wasm_engine_t *engine,
+static wasmtime_module_t *compile(backend_module_t *m, wasm_engine_t *engine,
     const backend_source_t *source, backend_err_t *err)
 {
     const char *what = "this backend compiles a module from its bytes, and "
         "was handed none";
-    char why[SCAN_WHY + 32] = "";
+    char why[SCAN_REFUSED_WHY] = "";
     wasmtime_module_t *module = nullptr;
     wasmtime_error_t *error = nullptr;
     bool given = source->bytes && source->len;
 
     if (given)
-        what = scan_refused(source->bytes, source->len, why, sizeof(why));
+        what = scan_refused(source->bytes, source->len, why, &m->mutables);
     if (given && !what) {
         what = "not a module this backend can compile";
         error = wasmtime_module_new(engine, source->bytes, source->len,
@@ -43,7 +43,7 @@ BACKEND_EXPORT backend_module_t *module_compile(backend_t *b,
         m->kind |= WASM_METERED;
     if (source->demands & BACKEND_TIMEOUT)
         m->kind |= WASM_INTERRUPTIBLE;
-    m->module = compile(wasm_get_engine(b, m->kind), source, err);
+    m->module = compile(m, wasm_get_engine(b, m->kind), source, err);
     if (!m->module) {
         free(m);
         return (nullptr);

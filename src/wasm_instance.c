@@ -63,7 +63,7 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     wasm_trap_t *trap = nullptr;
     uint32_t k = 0;
 
-    if (!wasm_knows_header(m, memories, count, err))
+    if (!wasm_takes_memories(m, memories, count, err))
         return (nullptr);
     i = calloc(1, sizeof(*i));
     if (!i) {
@@ -75,7 +75,7 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
         error = give_memory(i, &memories[k++], &trap);
     if (!error && !trap)
         return (i);
-    wasm_fail(err, "cannot give a module the memory it imports", error, trap);
+    wasm_fail(err, WASM_GIVE, error, trap);
     instance_destroy(i);
     return (nullptr);
 }

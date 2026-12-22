@@ -36,6 +36,19 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 
 The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 
+## The own state of a split system
+
+A system of `BRIDGE_RUN_SPLIT` runs slice 0 on the instance of the module, and each other slice on a worker: `docs/extern/bridge_wasm_slice.h.md`.
+Keep these rules for the own memory of the module:
+
+
+- A write to the own memory after `init` is not copied, so a worker does not read it. Keep such state in the world: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#the-state-of-a-module.
+- An image of the world holds no own memory of a module.
+- The copy takes only the memories and the mutable globals that the module exports. A module of this SDK exports its memory, and its one mutable global is the stack pointer.
+- The build of this SDK exports the stack pointer of each module. Then the backend puts it back after a call that traps.
+- Another module can hold mutable globals but not export its stack pointer. After a trap, its stack stays lower, and that instance runs no more calls.
+- A module can keep state in a memory or a mutable global that it does not export. Its workers then lack that state, and no line tells it.
+
 ## Entities
 
 | Macro | Result |

@@ -14,9 +14,12 @@ It refuses a module whose own code loads from or stores to `bridge.shared` or `b
 A function of the module that reaches them must be an accessor of `acc.wasm`, with its body unchanged.
 So a module made by another tool than this build also stays inside its cells: `docs/intern/wasm_scan_check.c.md`.
 
+
 A module compiles against the SDK of this repository for wasm32: `docs/extern/bridge_wasm.h.md` tells how to write one.
 The SDK includes `bridge_abi.h` and `bridge_schema.h`, thus a module also compiles with the headers of a release of Bridge.
 The build of a module merges `acc.wasm`, the accessors of the SDK, into the module: `docs/intern/bridge_wasm.wat.md`, *The build*.
+
+Link a module with `-Wl,--export=__stack_pointer`, or in Rust `-C link-arg=--export=__stack_pointer`. Else, after a trap, the backend refuses each later call of an instance whose module has a mutable global: `docs/extern/bridge_wasm.h.md`, *The link of a module*.
 A module compiles with SIMD by default. Then a loop over its own memory can work on 4 values in one instruction, about 3 times faster.
 A loop through `BRIDGE_GET` and `BRIDGE_SET` gets no gain, because each access is a call.
 
@@ -121,9 +124,13 @@ The backend writes one of these reasons when it refuses a setting, a module, an 
 - `not a module this backend can compile`
 - `made no instance`
 - `trapped`
+- `did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer`
 - `define_func: after the first call of the module, or too wide`
 - `cannot define a function`
 - `cannot give a module the memory it imports`
+- `cannot give a module the memory it imports: the memory '<field>' is null`
+- `cannot give a module the memory it imports: the memory '<field>' is of '<namespace>', not of 'bridge'`
+- `cannot give a module the memory it imports: the memory '<field>' comes 2 times`
 - `cannot copy the own memory and the globals of the module into a new instance`
 - `the holder module exports no memory`
 - `an adopted block must be a whole number of 64 KiB pages`

@@ -32,7 +32,7 @@ static bool refuse_bare(backend_err_t *err)
     return (false);
 }
 
-bool wasm_knows_header(const backend_module_t *m,
+static bool knows_header(const backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
     backend_err_t *err)
 {
@@ -41,6 +41,8 @@ bool wasm_knows_header(const backend_module_t *m,
 
     while (k < count && strcmp(memories[k].field, BRIDGE_PRIVATE))
         k++;
+    if (k < count && !memories[k].memory)
+        k = count;
     if (k == count && imports_private(m))
         return (refuse_bare(err));
     if (k == count)
@@ -53,4 +55,43 @@ bool wasm_knows_header(const backend_module_t *m,
         "this backend knows only a header of %u or %u", size,
         (uint32_t)sizeof(bridge_header_t), BRIDGE_HEADER_SPLIT);
     return (false);
+}
+
+static bool take_one(const backend_memory_import_t *mi, bool seen[2],
+    backend_err_t *err)
+{
+    int at = !strcmp(mi->field, BRIDGE_SHARED) ? 0
+        : !strcmp(mi->field, BRIDGE_PRIVATE) ? 1 : -1;
+
+    if (at < 0)
+        return (true);
+    if (mi->memory && !strcmp(mi->ns, BRIDGE_NAMESPACE) && !seen[at]) {
+        seen[at] = true;
+        return (true);
+    }
+    if (!mi->memory)
+        snprintf(err->text, sizeof(err->text), "%s: the memory '%s' is null",
+            WASM_GIVE, mi->field);
+    else if (strcmp(mi->ns, BRIDGE_NAMESPACE))
+        snprintf(err->text, sizeof(err->text), "%s: the memory '%s' is of "
+            "'%s', not of '%s'", WASM_GIVE, mi->field, mi->ns,
+            BRIDGE_NAMESPACE);
+    else
+        snprintf(err->text, sizeof(err->text), "%s: the memory '%s' comes 2 "
+            "times", WASM_GIVE, mi->field);
+    return (false);
+}
+
+bool wasm_takes_memories(const backend_module_t *m,
+    const backend_memory_import_t *memories, uint32_t count,
+    backend_err_t *err)
+{
+    bool seen[2] = { false, false };
+    uint32_t k = 0;
+
+    if (!knows_header(m, memories, count, err))
+        return (false);
+    while (k < count && take_one(&memories[k], seen, err))
+        k++;
+    return (k == count);
 }

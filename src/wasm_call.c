@@ -49,6 +49,7 @@ int wasm_instantiate(backend_instance_t *i, backend_err_t *err)
     if (error || trap)
         return (wasm_fail(err, "made no instance", error, trap));
     i->instantiated = 1;
+    wasm_keep_stack(i);
     while (f) {
         wasm_find_func(i, f);
         f = f->next;
@@ -58,16 +59,21 @@ int wasm_instantiate(backend_instance_t *i, backend_err_t *err)
 
 static int run(const backend_func_t *f, int32_t *status, backend_err_t *err)
 {
+    backend_instance_t *i = f->instance;
     wasmtime_val_t result;
     wasm_trap_t *trap = nullptr;
     wasmtime_error_t *error;
 
-    error = wasmtime_func_call(f->instance->ctx, &f->func, nullptr, 0, &result,
-        1, &trap);
-    if (error || trap)
-        return (wasm_fail(err, "trapped", error, trap));
-    *status = result.of.i32;
-    return (0);
+    if (i->lowered)
+        return (wasm_fail(err, WASM_LOWERED, nullptr, nullptr));
+    error = wasmtime_func_call(i->ctx, &f->func, nullptr, 0, &result, 1,
+        &trap);
+    if (!error && !trap) {
+        *status = result.of.i32;
+        return (0);
+    }
+    wasm_mend_stack(i);
+    return (wasm_fail(err, "trapped", error, trap));
 }
 
 BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)

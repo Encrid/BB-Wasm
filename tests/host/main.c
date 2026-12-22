@@ -1415,6 +1415,8 @@ static const host_case_t TEST_CASES[] = {
         test_run_sched, "110", test_set_wasm },
     { "sched-311",
         test_run_sched, "311", test_set_wasm },
+    { "sched-141",
+        test_run_sched, "141", test_set_wasm },
     { "sched-151",
         test_run_sched, "151", test_set_wasm },
     { "sched-112",
@@ -1653,8 +1655,12 @@ static const host_case_t TEST_CASES[] = {
         test_run_slices, "0", test_set_wasm },
     { "slices-s2",
         test_run_slices, "2s", test_set_wasm },
-    { "slices-d2",
-        test_run_slices, "2d", test_set_wasm },
+    { "slices-l2",
+        test_run_slices, "2l", test_set_wasm },
+    { "slices-f2",
+        test_run_slices, "2f", test_set_wasm },
+    { "slices-k2",
+        test_run_slices, "2k", test_set_wasm },
 };
 
 static const bridge_setting_t TEST_SETTINGS[10] = {
