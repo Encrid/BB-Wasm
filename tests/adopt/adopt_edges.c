@@ -260,9 +260,12 @@ static int edge_given(adopt_t *t)
         { "bridge", good ? "shared" : "private", t->memory } };
     backend_memory_import_t bare[2] = { { "bridge", "shared", t->memory },
         { "bridge", "private", good ? t->memory : nullptr } };
+    backend_memory_import_t alone[2] = { { ns, "private", t->memory },
+        { "bridge", "shared", t->memory } };
 
     give_one(t, "a null shared memory", null, 148);
     give_one(t, "a null private memory", bare, 148);
+    give_one(t, "the private memory of another namespace", alone, 148);
     give_one(t, "the private memory of another namespace, then again", other,
         148);
     give_one(t, "the private memory 2 times", twice, 148);

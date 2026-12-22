@@ -513,7 +513,7 @@ rows = [
     { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-two-slices-cover-each-row-one-time", in = "slices-w2", claims = { matches = ["game:slices@0\\.1\\.0/walk: slice rows 0 5\\b.*game:slices@0\\.1\\.0/walk: slice sum 0 15\\b.*game:slices@0\\.1\\.0/walk: slice rows 5 10\\b.*game:slices@0\\.1\\.0/walk: slice sum 5 40\\b.*alive"] }, false = "slices-w1" },
     { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-a-split-of-1-is-all-the-rows", in = "slices-w1", claims = { matches = ["game:slices@0\\.1\\.0/walk: slice rows 0 10\\b.*game:slices@0\\.1\\.0/walk: slice sum 0 55\\b.*alive"] }, false = "slices-w2" },
     { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-a-split-of-0-runs-as-1", in = "slices-w0", claims = { matches = ["game:slices@0\\.1\\.0/walk: slice rows 0 10\\b.*game:slices@0\\.1\\.0/walk: slice sum 0 55\\b.*alive"] }, false = "slices-w2" },
-    { name = "call-refuses-each-call-after-a-trap-of-a-module-that-exports-no-__stack_pointer", in = "slices-k2", claims = { matches = ["game:slices@0\\.1\\.0/fall: system .fall. failed: trapped.*game:slices@0\\.1\\.0/walk: system .walk. failed: did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer.*alive"] }, false = "slices-f2" },
+    { name = "call-refuses-each-call-after-a-trap-of-a-module-that-exports-no-__stack_pointer", in = "slices-k2", claims = { matches = ["game:slices@0\\.1\\.0/fall: system .fall. failed: trapped.*game:slices@0\\.1\\.0/walk: system .walk. failed: did not run: a trap left the stack of the module lower, and it exports no mutable i32 or i64 __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer.*alive"] }, false = "slices-f2" },
     { name = "instance_copy-a-worker-reads-what-init-wrote-into-the-own-memory", in = "slices-s2", claims = { matches = ["game:slices@0\\.1\\.0/walk: seed of slice 0 7\\b.*game:slices@0\\.1\\.0/walk: seed of slice 1 7\\b.*alive"] }, false = "slices-l2" },
     { name = "BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned", in = "BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned", claims = { matches = ["game:reach@0\\.1\\.0/look: reach row 111 5.*game:reach@0\\.1\\.0/look: reach row 100 0.*alive"] }, false = "reach-no-flip" },
     { name = "BRIDGE_DESTROY-an-entity-gone", in = "BRIDGE_DESTROY-an-entity-gone", claims = { matches = ["game:reach@0\\.1\\.0/gone: reach gone 0 1.*alive"] }, false = "reach-no-destroy" },
@@ -751,7 +751,7 @@ name = "call-refuses-each-call-after-a-trap-of-a-module-with-a-mutable-global-an
 process = "command"
 run = ["{out}/wasm-adopt{exe}"]
 stdin = "stack-globals\n"
-claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
+claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no mutable i32 or i64 __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
 false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_lower{library}" } }
 
 [[case]]
@@ -759,7 +759,7 @@ name = "call-refuses-each-call-after-a-trap-of-a-module-whose-__stack_pointer-is
 process = "command"
 run = ["{out}/wasm-adopt{exe}"]
 stdin = "stack-immutable\n"
-claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
+claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no mutable i32 or i64 __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
 false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_stack{library}" } }
 
 [[case]]
@@ -802,7 +802,7 @@ rows = [
     { name = "instance_create-a-module-that-imports-a-private-memory-lent-one-made", in = "lend-private", claims = { line = ["a module that imports a private memory: made"] }, false = "" },
     { name = "instance_create-a-null-memory-refused", in = "", claims = { line = ["given a null shared memory: cannot give a module the memory it imports: the memory 'shared' is null"] }, false = "given-good" },
     { name = "instance_create-a-null-private-memory-refused", in = "", claims = { line = ["given a null private memory: cannot give a module the memory it imports: the memory 'private' is null"] }, false = "given-good" },
-    { name = "instance_create-the-private-memory-of-another-namespace-refused", in = "", claims = { line = ["given the private memory of another namespace, then again: cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "given-good" },
+    { name = "instance_create-the-private-memory-of-another-namespace-refused", in = "", claims = { line = ["given the private memory of another namespace: cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "given-good" },
     { name = "instance_create-another-namespace-is-refused-before-a-second-memory", in = "", claims = { line = ["given the private memory of another namespace, then again: cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "given-good" },
     { name = "instance_create-the-private-memory-2-times-refused", in = "", claims = { line = ["given the private memory 2 times: cannot give a module the memory it imports: the memory 'private' comes 2 times"] }, false = "given-good" },
     { name = "instance_create-a-header-of-another-size-is-refused-before-another-namespace", in = "", claims = { line = ["given a header of another size of another namespace: the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "given-good" },
