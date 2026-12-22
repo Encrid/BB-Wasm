@@ -1,0 +1,18 @@
+code = ["tests/build/hooked.py", ".toolchain/tools/fetch.py", ".toolchain/tools/commits.py"]
+
+[[case]]
+name = "the hook commit-msg of fetch"
+run = ["{python}", "{root}/tests/build/hooked.py", "{root}", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "hooked-fetch-writes-the-hook-into-the-repository", in = "fetch", claims = { line = ["the hook commit-msg checks each commit message", "the hook after fetch: there"] }, false = "none" },
+    { name = "hooked-the-hook-refuses-a-bad-message-in-the-checkout-and-in-a-worktree", in = "fetch", claims = { line = ["the checkout: a bad message: refused, and the hook said: the line is not type(scope): description", "a worktree: a bad message: refused, and the hook said: the line is not type(scope): description"] }, false = "none" },
+    { name = "hooked-the-hook-lets-a-good-message-pass-in-the-checkout-and-in-a-worktree", in = "fetch", claims = { line = ["the checkout: a good message: made, and the hook said: no fault in 1 commit message", "a worktree: a good message: made, and the hook said: no fault in 1 commit message"] }, false = "none" },
+    { name = "hooked-fetch-keeps-a-hook-that-is-not-its-own", in = "foreign", claims = { line = ["the hook commit-msg is not the hook of mc23t: it stays, and git checks no commit message", "the checkout: a bad message: made, and the hook said: nothing"] }, false = "fetch" },
+    { name = "hooked-fetch-writes-no-hook-into-a-hooks-path-outside-the-repository", in = "outside", claims = { line = ["the hook commit-msg is not written: core.hooksPath names a folder outside the repository, and each repository that uses that folder would run it", "the hook after fetch: missing"] }, false = "inside" },
+    { name = "hooked-a-second-fetch-keeps-the-hook-as-it-is", in = "again", claims = { line = ["the hook after a second fetch: unchanged"] }, false = "again-edited" },
+    { name = "hooked-the-hook-stops-a-commit-when-the-python-of-fetch-is-gone", in = "gone", claims = { line = ["the checkout: a good message: refused, and the hook said: the Python of fetch is gone: run project.py fetch again"] }, false = "gone-not" },
+    { name = "hooked-the-hook-refuses-a-comment-line-in-a-message-of-m", in = "note", claims = { line = ["the checkout: a good message: refused, and the hook said: a line that starts with # may be kept by git: remove it"] }, false = "note-not" },
+    { name = "hooked-the-hook-cuts-the-message-of-the-editor-at-the-scissors", in = "scissors", claims = { line = ["the checkout: an edited message: made, and the hook said: no fault in 1 commit message"] }, false = "scissors-two" },
+    { name = "hooked-the-hook-passes-and-says-so-when-commits-py-has-no-message-option", in = "fallback", claims = { line = ["a worktree: a bad message: made, and the hook said: commit message not checked: the commits.py of the worktree has no --message"] }, false = "fallback-not" },
+]
