@@ -92,6 +92,33 @@ def tree(values, run):
     return Path(values['build']) / run / 'tree'
 
 
+def new_tree(values, run):
+    return Path(values['build']) / run / 'tree.new'
+
+
+def settled(values, run):
+    fresh, where = new_tree(values, run), tree(values, run)
+    kept = {path.relative_to(fresh).as_posix() for path in fresh.rglob('*') if path.is_file()}
+    folders = {path.relative_to(fresh).as_posix() for path in fresh.rglob('*') if path.is_dir()}
+    for path in sorted(where.rglob('*'), reverse=True) if where.is_dir() else []:
+        name = path.relative_to(where).as_posix()
+        if path.is_file() and name not in kept:
+            path.unlink()
+        elif path.is_dir() and name not in folders and not any(path.iterdir()):
+            path.rmdir()
+    for name in sorted(folders):
+        (where / name).mkdir(parents=True, exist_ok=True)
+    for name in sorted(kept):
+        old, new = where / name, fresh / name
+        if old.is_dir():
+            shutil.rmtree(old)
+        if old.is_file() and old.read_bytes() == new.read_bytes():
+            continue
+        old.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(new, old)
+    shutil.rmtree(fresh)
+
+
 def located(item, state):
     if 'offset' in item or 'spellingLoc' in item or 'expansionLoc' in item:
         state[0] = item.get('file', state[0])

@@ -24,7 +24,7 @@ The measure does not probe a constant part: `static_assert`, `sizeof`, `_Generic
 2. In each syntax tree, `walked` finds the conditions, the labels and the functions of `src` and `include`.
 3. `rewrite.found` finds the functions of `listed` of `fail.py` that the file uses. `rewrite.united` joins the trees of a file, and `fail.layer` gives the layer.
 4. With `--part`, `mine` keeps only the probes and the gaps of the files of the named parts. With `--group`, it keeps only those of the code of the named groups.
-5. `written` copies `src` and `include` into `<build>/branches/tree`, and writes the probes and the layers into the copies.
+5. `written` copies `src` and `include` into `<build>/branches/tree.new`, and writes the probes and the layers into the copies.
 
 A header gets the probes of each tree that includes it.
 A file that 2 artifacts compile with different flags, for example a different `defines`, gets the probes of both trees.

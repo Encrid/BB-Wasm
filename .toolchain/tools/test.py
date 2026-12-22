@@ -903,6 +903,7 @@ def changed(args, run, write, prepared=None):
     config, values = prepared or build.ready(args, True)
     values = dict(values, out=(Path(values['build']) / run / values['target']).as_posix())
     written = write(build.kept(config, set(args.part)) if args.part else config, values)
+    rewrite.settled(values, run)
     made = build.made(config, values, rewrite.tree(values, run))
     unlinked = [name for name, paths in made if not paths]
     if unlinked:

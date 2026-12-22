@@ -261,7 +261,7 @@ def probed(config, values, named=(), claimed=None):
         outers[name] = fail.layer((root / name).read_bytes(), used, declared, calls, parts, Path(name).as_posix())
     edits = {path: table for path, table in edits.items() if mine(config, path, named, claimed)}
     skips = {path: table for path, table in skips.items() if mine(config, path, named, claimed)}
-    return written(root, rewrite.tree(values, 'branches'), edits, skips, outers)
+    return written(root, rewrite.new_tree(values, 'branches'), edits, skips, outers)
 
 
 def written(root, where, edits, skips, outers):

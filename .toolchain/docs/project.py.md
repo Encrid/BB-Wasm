@@ -170,11 +170,11 @@ The workflow `release.yml` gives `--tag` in place of `--part`: `.toolchain/docs/
 - `join` writes `<build>/<name>.zip` for each part of `--part`, with a folder for each target.
 - Each case runs in its own empty folder, `<build>/<target>/cases/<group>/<number>`.
 - `test` writes the output of the commands of all the cases into `<build>/<target>/said.txt`, but not with `--break`.
-- `test --branches` puts the sources with the probes into `<build>/branches/tree`, and its build, its cases and the
+- `test --branches` puts the sources with the probes into `<build>/branches/tree`, through `<build>/branches/tree.new`, and its build, its cases and the
   file of the hits `hits.bin` into `<build>/branches/<target>`.
-- `test --leaks` puts the sources with the counts into `<build>/leaks/tree`, and its build and its cases into
+- `test --leaks` puts the sources with the counts into `<build>/leaks/tree`, through `<build>/leaks/tree.new`, and its build and its cases into
   `<build>/leaks/<target>`. The lines of a case are in `<build>/leaks/<target>/cases/<group>/<number>.leaks`.
-- For the cases that state `fail`, `test` puts the sources with the layers into `<build>/fail/tree`, and their build and
+- For the cases that state `fail`, `test` puts the sources with the layers into `<build>/fail/tree`, through `<build>/fail/tree.new`, and their build and
   these cases into `<build>/fail/<target>`.
 - The caches of zig are in `build/zig-cache` of the folder of `project.py`. The settings of one machine can move the global cache to a folder that the trees of the machine share. A build never uses the cache of the user.
 
