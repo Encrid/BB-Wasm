@@ -12,6 +12,9 @@ ROOTS = r'(?<![A-Za-z0-9_.~#\]:])/(?:home|Users|root|var/folders|mnt/[a-z])/(?='
 BASH = r'(?<![A-Za-z0-9_.~#\]:/-])/[a-z]/(?:Users|Windows|Program Files|Work|Projects)/'
 SHARE = r'(?<![\\A-Za-z0-9])(?:\\{4}|\\{2})(?:wsl\$|wsl\.localhost|[A-Za-z][A-Za-z0-9-]+(?:\\{2}|\\)(?=' + NAME + '{2}))'
 MACHINE = re.compile('|'.join((DRIVE, ROOTS, BASH, SHARE)))
+KEY = re.compile(r'[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+')
+HEADER = re.compile(r'\[\[?([^\[\]]+)\]\]?\s*(?:#.*)?')
+ASSIGNED = re.compile(r'([A-Za-z0-9_.-]+)\s*=')
 
 
 def whole(text):
@@ -19,19 +22,44 @@ def whole(text):
     return bool(found) and len(text) > found.end() and re.match(NAME, text[found.end()]) is not None
 
 
+def listed_texts(value):
+    return isinstance(value, list) and value and all(isinstance(item, str) for item in value)
+
+
 def exceptions(root):
     listed = config(root).get('paths', {}).get('exception', [])
     for exception in listed:
-        named = [exception.get(key) for key in ('paths', 'texts')]
-        if not all(isinstance(one, list) and one and all(isinstance(item, str) for item in one) for one in named) \
+        kinds = [key for key in ('texts', 'keys') if key in exception]
+        if not listed_texts(exception.get('paths')) or len(kinds) != 1 or not listed_texts(exception[kinds[0]]) \
                 or not exception.get('why'):
-            die('[[paths.exception]]: each exception states a list of paths, a list of texts and why')
-        for text in exception['texts']:
+            die('[[paths.exception]]: each exception states a list of paths, a list of texts or of keys, and why')
+        for text in exception.get('texts', []):
             if not whole(text):
                 die('[[paths.exception]] %s: the text %s is no whole path of a machine: a drive or a root, '
                     'a separator and a name' % (', '.join(exception['paths']), text))
+        for key in exception.get('keys', []):
+            if not KEY.fullmatch(key):
+                die('[[paths.exception]] %s: the key %s is no key of a table: <table>.<key>'
+                    % (', '.join(exception['paths']), key))
         exception['used'] = set()
     return listed
+
+
+def key_lines(text, key):
+    found, current, depth, inside = set(), '', 0, False
+    for number, line in enumerate(text.split('\n'), 1):
+        bare = line.strip()
+        header = HEADER.fullmatch(bare) if depth == 0 else None
+        if header:
+            current, inside = header.group(1).strip(), False
+            continue
+        named = ASSIGNED.match(bare) if depth == 0 else None
+        if named:
+            inside = '.'.join(one for one in (current, named.group(1)) if one) == key
+        if inside:
+            found.add(number)
+        depth += sum(bare.count(one) for one in '[{') - sum(bare.count(one) for one in ']}')
+    return found
 
 
 def matched(path, pattern):
@@ -40,10 +68,13 @@ def matched(path, pattern):
 
 
 def excused(path, text, at, listed):
+    line = text.count('\n', 0, at) + 1
     for exception in listed:
         for pattern in (one for one in exception['paths'] if matched(path, one)):
-            for allowed in (one for one in exception['texts'] if text.startswith(one, at)):
-                exception['used'].add((pattern, allowed))
+            allowed = [one for one in exception.get('texts', []) if text.startswith(one, at)]
+            allowed += [one for one in exception.get('keys', []) if path.endswith('.toml') and line in key_lines(text, one)]
+            if allowed:
+                exception['used'].add((pattern, allowed[0]))
                 return True
     return False
 
@@ -62,9 +93,9 @@ def main():
     paths = ours(root, tests=True)
     found = sorted(fault for path in paths for fault in machine(path, (root / path).read_bytes(), listed))
     faults = ['%s:%d: %s' % fault for fault in found]
-    faults += ['[[paths.exception]] %s: the text %s excuses nothing' % (pattern, allowed)
-               for exception in listed for pattern in exception['paths'] for allowed in exception['texts']
-               if (pattern, allowed) not in exception['used']]
+    faults += ['[[paths.exception]] %s: the %s %s excuses nothing' % (pattern, kind[:-1], allowed)
+               for exception in listed for kind in ('texts', 'keys') for pattern in exception['paths']
+               for allowed in exception.get(kind, []) if (pattern, allowed) not in exception['used']]
     report(faults, len(paths))
 
 
