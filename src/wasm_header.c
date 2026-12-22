@@ -25,10 +25,15 @@ static bool imports_private(const backend_module_t *m)
     return (found);
 }
 
-static bool refuse_bare(backend_err_t *err)
+static bool refuse_bare(const backend_memory_import_t *mi,
+    backend_err_t *err)
 {
-    snprintf(err->text, sizeof(err->text), "the instance has no private "
-        "memory, so it has no header");
+    if (mi)
+        snprintf(err->text, sizeof(err->text), "%s: the memory '%s' is null",
+            WASM_GIVE, mi->field);
+    else
+        snprintf(err->text, sizeof(err->text), "the instance has no private "
+            "memory, so it has no header");
     return (false);
 }
 
@@ -42,9 +47,9 @@ static bool knows_header(const backend_module_t *m,
     while (k < count && strcmp(memories[k].field, BRIDGE_PRIVATE))
         k++;
     if (k < count && !memories[k].memory)
-        k = count;
+        return (refuse_bare(&memories[k], err));
     if (k == count && imports_private(m))
-        return (refuse_bare(err));
+        return (refuse_bare(nullptr, err));
     if (k == count)
         return (true);
     memcpy(&size, (const uint8_t *)memories[k].memory->ptr

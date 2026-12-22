@@ -36,5 +36,6 @@ A module keeps its import list and its export list, an instance keeps its bounds
 | `wasm_set_limits` and `instance_set_work_limit` | Declared here, given by `docs/intern/wasm_limits.c.md`. |
 | `wasm_takes_memories` | Declared here, given by `docs/intern/wasm_header.c.md`. |
 | `wasm_keep_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
+| `wasm_save_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
 | `wasm_mend_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
 | `wasm_find_func` | Declared here, given by `docs/intern/wasm_func.c.md`. |

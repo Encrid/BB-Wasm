@@ -8,4 +8,6 @@
   (global f64 (f64.const 4))
   (global v128 (v128.const i32x4 1 2 3 4))
   (func (export "__stack_pointer") (result i32) (i32.const 5))
-  (func (export "init") (result i32) unreachable))
+  (func (export "init") (result i32) (i32.const 0))
+  (func (export "fall") (result i32) unreachable)
+  (func (export "after") (result i32) (i32.const 5)))

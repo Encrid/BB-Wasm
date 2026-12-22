@@ -65,7 +65,8 @@ int adopt_open(adopt_t *t)
     backend_err_t err = {};
     uint64_t shape[3];
 
-    t->lib = backend_open(BACKEND_PATH, &t->api, &err);
+    t->lib = backend_open(getenv("TEST_BACKEND") ? getenv("TEST_BACKEND")
+        : BACKEND_PATH, &t->api, &err);
     if (t->lib)
         t->be = adopt_start_backend(t, ADOPT_WASM_STACK, &err);
     if (!t->be)
