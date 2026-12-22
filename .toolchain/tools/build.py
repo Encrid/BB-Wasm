@@ -487,6 +487,9 @@ def prepared(args, here=False):
     if here and target != home:
         die('%s does not run here: build it, and test it where it runs' % target)
     os.environ.update(caches_of(config, args.root))
+    given = shared.local(shared.HERE)
+    if given:
+        shared.cache_made(given)
     zig = fetch.zig_found(config['zig']) or die('zig %s is neither fetched nor on the path' % config['zig']['version'])
     values = shared.variables(config, args, target, zig)
     owned(config)

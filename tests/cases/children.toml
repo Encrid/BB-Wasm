@@ -18,7 +18,6 @@ rows = [
     { name = "children-the-local-file-sets-the-global-zig-cache-through-a-tool-alone", in = "apart alone", claims = { line = ["the global zig cache through alone is the folder of the local file, and the local cache stays in the tree: yes"] }, false = "apart alone ignored" },
     { name = "children-the-local-file-sets-the-global-zig-cache-through-prepared-of-build-py", in = "apart build", claims = { line = ["the global zig cache through build is the folder of the local file, and the local cache stays in the tree: yes"] }, false = "apart build cut" },
     { name = "children-the-local-file-sets-the-global-zig-cache-of-compile-one", in = "apart compile_one", claims = { line = ["the global zig cache through compile_one is the folder of the local file, and the local cache stays in the tree: yes"] }, false = "apart compile_one ignored" },
-    { name = "children-the-local-file-reads-a-relative-path-from-the-folder-of-project-py", in = "apart relative", claims = { line = ["the global zig cache through relative is the folder of the local file, and the local cache stays in the tree: yes"] }, false = "apart relative cwd" },
     { name = "children-the-configuration-of-the-project-leaves-out-the-local-file", in = "apart config", claims = { line = ["the configuration of the project leaves out the local file: yes"] }, false = "apart config ignored" },
     { name = "children-a-local-file-that-is-no-toml-is-refused", in = "refused toml", claims = { has = ["Write a path of Windows in '...', or with forward slashes"] }, false = "refused toml fixed" },
     { name = "children-a-local-file-that-holds-an-extra-key-is-refused", in = "refused extra", claims = { has = ["holds only [build] zig_global_cache"] }, false = "refused extra fixed" },
@@ -28,4 +27,8 @@ rows = [
     { name = "children-git-ignores-the-local-file", in = "ignored", claims = { line = ["git ignores the local file: yes"] }, false = "ignored cut" },
     { name = "children-the-walk-of-a-tree-with-no-git-leaves-out-the-local-file", in = "walked", claims = { line = ["the walk of a tree with no git leaves out the local file: yes"] }, false = "walked cut" },
     { name = "children-layout-refuses-a-tracked-local-file", in = "tracked", claims = { line = ["layout refuses a tracked toolchain.local.toml: yes"] }, false = "tracked ignored" },
+    { name = "children-a-local-file-with-a-relative-path-is-refused", in = "refused relative", claims = { has = ["zig_global_cache is ../shared-cache, a relative path: write the absolute path of a folder"] }, false = "refused relative fixed" },
+    { name = "children-a-local-file-with-a-path-in-the-home-folder-is-refused", in = "refused home", claims = { has = ["which is in the home folder"] }, false = "refused home fixed" },
+    { name = "children-a-build-refuses-a-cache-folder-that-cannot-be-made", in = "refused made", claims = { has = ["and the folder cannot be made"] }, false = "refused made fixed" },
+    { name = "children-a-tree-with-no-git-program-is-no-repository", in = "gitless", claims = { line = ["a tree with no git program is no repository, with no error: yes"] }, false = "gitless cut" },
 ]

@@ -10,21 +10,17 @@ from pathlib import Path
 COMMANDS = {'fetch': ['fetch.py'], 'build': ['build.py'], 'pack': ['build.py', '--pack'], 'join': ['build.py', '--join'],
             'test': ['test.py'], 'check': ['check.py'], 'clean': ['clean.py'], 'distclean': ['clean.py', '--all'],
             'cla': ['cla.py']}
-CACHES = {'ZIG_GLOBAL_CACHE_DIR': 'global', 'ZIG_LOCAL_CACHE_DIR': 'local'}
 TEMPS = ('TMP', 'TEMP', 'TMPDIR')
 
 
 def children(root):
     with open(root / '.toolchain' / 'toolchain.toml', 'rb') as handle:
         build = tomllib.load(handle)['build']
-    cache, temp = root / build['cache'], root / build['folder'] / 'tmp'
+    temp = root / build['folder'] / 'tmp'
     temp.mkdir(parents=True, exist_ok=True)
-    found = {name: str(cache / leaf) for name, leaf in CACHES.items()}
     sys.path.insert(0, str(root / '.toolchain' / 'tools'))
     import shared
-    given = shared.local(root)
-    if given:
-        found['ZIG_GLOBAL_CACHE_DIR'] = str(given)
+    found = {name: str(path) for name, path in shared.caches(root).items()}
     return dict(os.environ, **found, **{name: str(temp) for name in TEMPS})
 
 
