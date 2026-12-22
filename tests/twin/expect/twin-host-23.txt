@@ -1,0 +1,42 @@
+== check-69
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+alive
+== check-70
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 70 0
+poke
+record[6] game:check@0.1.0/poke: check passed 70 0
+alive
+== check-71
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+alive
+== check-72
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 72 0
+poke
+record[6] game:check@0.1.0/poke: check passed 72 0
+alive
+== check-74
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 74 0
+poke
+record[6] game:check@0.1.0/poke: check passed 74 0
+record[6] game:check@0.1.0/-: shutdown reached 1 0
+alive
+== check-75
+record[3] -/-: module 'game:check@0.1.0' did not load: its init fault 0 0
+game:check@0.1.0: not loaded
+poke
+poke
+alive

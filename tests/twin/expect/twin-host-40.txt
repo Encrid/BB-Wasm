@@ -1,0 +1,49 @@
+== clone-10
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== edge-1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: system 'act' asks for the end of the run 0 0
+act 2 gives 2
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-2
+game:edge@0.1.0: loaded
+record[6] game:edge@0.1.0/hear: observer 'hear' asks for the end of the run 0 0
+act 1 gives 2
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-3
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: system 'act' asks for its phase again 0 0
+act 2 gives 3
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-4
+game:edge@0.1.0: loaded
+record[3] game:edge@0.1.0/hear: observer 'hear' failed: it answered 2147483646 0 0
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-5
+record[3] -/-: module 'game:edge@0.1.0' did not load: its init answered 2147483647 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive

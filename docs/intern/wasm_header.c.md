@@ -11,6 +11,8 @@ With no private memory, it refuses the instance when the module imports one, and
 `refuse_bare` writes the line for an instance with no private memory, or for a null private memory.
 A null private memory is refused here, with the text of a null memory, before the header.
 
+The test build `bridge_wasm_blind` sets `WASM_CUT_HEADER_SIZE`, so each size passes: `docs/intern/wasm_stack.c.md`, *The cuts*.
+
 ## The memories
 
 `wasm_takes_memories` calls `knows_header` first, and runs before the store gets a memory.

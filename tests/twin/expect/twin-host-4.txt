@@ -1,0 +1,36 @@
+== BRIDGE_TRIGGER_ID-the-id-of-a-trigger
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_LOCATION-the-table-and-the-row-of-a-live-id
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_LOCATION_TABLE-the-table-of-a-location
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_LOCATION_ROW-the-row-of-a-location
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_SPAWN-an-entity-made-in-init
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_ATTACH-a-value-attached-in-init
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive

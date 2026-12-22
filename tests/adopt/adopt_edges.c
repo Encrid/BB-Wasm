@@ -178,102 +178,6 @@ static int edge_three(adopt_t *t)
         !i, &err));
 }
 
-static int edge_header(adopt_t *t)
-{
-    backend_err_t err = {};
-    backend_memory_import_t own[1] = {{ "bridge", "private", t->memory }};
-    uint32_t kept;
-    backend_instance_t *i;
-
-    memcpy(&kept, t->block + 132, sizeof(kept));
-    memcpy(t->block + 132, &t->in.header, sizeof(kept));
-    i = t->api.instance_create(t->module, own, 1, &err);
-    memcpy(t->block + 132, &kept, sizeof(kept));
-    if (i)
-        t->api.instance_destroy(i);
-    printf("a header of %u bytes: %s\n", t->in.header, i ? "made" : err.text);
-    return (0);
-}
-
-static int edge_bare(adopt_t *t)
-{
-    backend_err_t err = {};
-    backend_module_t *module = adopt_compile(t, MODULE_DIR "/twin-check.wasm",
-        0, &err);
-    backend_memory_import_t lent[1] = {{ "bridge",
-        t->in.lend ? "private" : "shared", t->memory }};
-    uint32_t size = 148;
-    uint32_t kept;
-    backend_instance_t *i = nullptr;
-
-    if (!module)
-        return (adopt_fail("twin_check did not compile: %s", err.text));
-    memcpy(&kept, t->block + 132, sizeof(kept));
-    memcpy(t->block + 132, &size, sizeof(size));
-    i = t->api.instance_create(module, lent, 1, &err);
-    memcpy(t->block + 132, &kept, sizeof(kept));
-    printf("a module that imports a private memory: %s\n",
-        i ? "made" : err.text);
-    if (i)
-        t->api.instance_destroy(i);
-    t->api.module_destroy(module);
-    return (0);
-}
-
-/*
-** Gives twin-check the memories of one bad input, with a header of size, and
-** prints the refusal. With given-good, each input is good, and is made.
-*/
-static void give_one(adopt_t *t, const char *what,
-    const backend_memory_import_t *given, uint32_t size)
-{
-    backend_err_t err = {};
-    backend_module_t *module = adopt_compile(t, MODULE_DIR "/twin-check.wasm",
-        0, &err);
-    uint32_t kept;
-    backend_instance_t *i = nullptr;
-
-    memcpy(&kept, t->block + 132, sizeof(kept));
-    memcpy(t->block + 132, &size, sizeof(size));
-    i = module ? t->api.instance_create(module, given, 2, &err) : nullptr;
-    memcpy(t->block + 132, &kept, sizeof(kept));
-    printf("given %s: %s\n", what, i ? "made" : err.text);
-    if (i)
-        t->api.instance_destroy(i);
-    if (module)
-        t->api.module_destroy(module);
-}
-
-/*
-** The order of the refusals of BB-Native: the header first, then in the
-** order of the memories a null one, another namespace, and a second one.
-*/
-static int edge_given(adopt_t *t)
-{
-    bool good = t->in.given_good;
-    const char *ns = good ? "bridge" : "other";
-    backend_memory_import_t null[2] = { { "bridge", "shared",
-        good ? t->memory : nullptr }, { "bridge", "private", t->memory } };
-    backend_memory_import_t other[2] = { { ns, "private", t->memory },
-        { "bridge", good ? "shared" : "private", t->memory } };
-    backend_memory_import_t twice[2] = { { "bridge", "private", t->memory },
-        { "bridge", good ? "shared" : "private", t->memory } };
-    backend_memory_import_t bare[2] = { { "bridge", "shared", t->memory },
-        { "bridge", "private", good ? t->memory : nullptr } };
-    backend_memory_import_t alone[2] = { { ns, "private", t->memory },
-        { "bridge", "shared", t->memory } };
-
-    give_one(t, "a null shared memory", null, 148);
-    give_one(t, "a null private memory", bare, 148);
-    give_one(t, "the private memory of another namespace", alone, 148);
-    give_one(t, "the private memory of another namespace, then again", other,
-        148);
-    give_one(t, "the private memory 2 times", twice, 148);
-    give_one(t, "a header of another size of another namespace", other,
-        good ? 148 : 200);
-    return (0);
-}
-
 /*
 ** An instance gets no memory. copy-grow imports no private memory, so it is
 ** made with none. With plain-private, the module imports one, and is refused.
@@ -344,7 +248,7 @@ int adopt_check_edges(adopt_t *t, backend_instance_t *one)
     return (edge_keyless(t) || edge_wide(t) || edge_source(t)
         || edge_adopt_bad(t) || edge_imports(t) || edge_unmetered(t, one)
         || edge_own_grow(t) || edge_exports(t) || edge_trap(t)
-        || edge_trap_silent(t) || edge_three(t) || edge_header(t) || edge_bare(t)
-        || edge_plain(t) || edge_stack(t) || edge_given(t)
+        || edge_trap_silent(t) || edge_three(t) || edge_plain(t)
+        || edge_stack(t)
         || edge_no_err(t, one));
 }

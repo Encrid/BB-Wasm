@@ -1,0 +1,46 @@
+== find-011
+game:hold@0.1.0: loaded
+record[6] game:find@0.1.0/-: by name 0 0
+record[6] game:find@0.1.0/-: by index 0 0
+game:find@0.1.0: loaded
+look
+record[6] game:find@0.1.0/look: late 4294967295 0
+look
+record[6] game:find@0.1.0/look: late 1 0
+alive
+== find-051
+game:hold@0.1.0: loaded
+record[6] game:find@0.1.0/-: by name 0 0
+record[6] game:find@0.1.0/-: by index 4294967295 0
+game:find@0.1.0: loaded
+look
+record[6] game:find@0.1.0/look: late 4294967295 0
+look
+record[6] game:find@0.1.0/look: late 1 0
+alive
+== sched-211
+game:sched@0.1.0: loaded
+idle
+work
+record[6] game:sched@0.1.0/marker: queued 32 2
+record[6] game:sched@0.1.0/marker: queued the slot 1 7
+record[6] game:sched@0.1.0/see: see rows 0 0
+alive
+== sched-111
+game:sched@0.1.0: loaded
+idle
+record[6] game:sched@0.1.0/idler: idler ran 0 0
+work
+record[6] game:sched@0.1.0/marker: queued 32 2
+record[6] game:sched@0.1.0/marker: queued the slot 1 7
+record[6] game:sched@0.1.0/see: see rows 0 0
+alive
+== sched-121
+game:sched@0.1.0: loaded
+idle
+record[6] game:sched@0.1.0/idler: idler ran 0 0
+work
+record[6] game:sched@0.1.0/marker: queued 32 2
+record[6] game:sched@0.1.0/marker: queued the slot 1 7
+record[6] game:sched@0.1.0/see: see rows 1 0
+alive

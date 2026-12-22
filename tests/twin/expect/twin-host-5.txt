@@ -1,0 +1,80 @@
+== twin-a-step-of-4
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 4
+alive
+== twin-a-label-of-help
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 4 425
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== twin-a-mark-of-8
+record[6] game:twin@0.1.0/hear: twin heard 1 8
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_FUNC-reload-sets-the-table-of-the-new-instance
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+reload: 0
+record[6] game:twin@0.1.0/move: twin moved 1 6
+alive
+== BRIDGE_DECLARE-a-singleton-declared-with-its-kind
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 8 2
+record[6] game:reach@0.1.0/ask: reach field 4 121
+alive
+== BRIDGE_GET-a-singleton-read
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 8 2
+record[6] game:reach@0.1.0/ask: reach field 4 121
+alive

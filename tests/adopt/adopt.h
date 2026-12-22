@@ -28,13 +28,10 @@ typedef struct {
     const char *stray;
     const char *timed;
     uint32_t cleared;
-    uint32_t header;
-    uint32_t lend;
     uint32_t find;
     uint32_t queued;
     uint32_t old;
     uint32_t copy_ran;
-    uint32_t given_good;
     uint64_t copy_limit;
     const char *copy_module;
     const char *plain_module;

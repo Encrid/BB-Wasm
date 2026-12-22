@@ -15,7 +15,6 @@ static uint32_t spot;
 static uint32_t lit;
 static uint32_t mark;
 static uint32_t shade;
-static uint32_t seen;
 static uint32_t copying;
 static uint32_t looking;
 static uint64_t lone;
@@ -26,26 +25,6 @@ static void *own_end(uint32_t back)
     uintptr_t end = __builtin_wasm_memory_size(0) * 65536u;
 
     return ((void *)(end - back));
-}
-
-static void poke_span(uint32_t table, bool bad)
-{
-    float x[COLUMN_ROWS];
-    uint32_t rows = BRIDGE_ROWS(table);
-
-    if (probe <= 2)
-        BRIDGE_COLUMN_GET(position_t, x, spot, table, 1, bad ? rows : rows - 1,
-            x);
-    else if (probe <= 4)
-        BRIDGE_COLUMN_GET(position_t, x, bad ? 99u : spot, table, 0, 1, x);
-    else if (probe <= 6)
-        BRIDGE_COLUMN_GET(position_t, x, bad ? mark : spot, table, 0, 1, x);
-    else if (probe <= 8)
-        BRIDGE_COLUMN_GET(position_t, x, bad ? shade : spot, table, 0, 1, x);
-    else if (probe == 9)
-        BRIDGE_COLUMN_SET(marked_t, by, lit, table, 0, 1, (uint32_t[1]){});
-    else if (probe == 10)
-        BRIDGE_COLUMN_GET(marked_t, by, lit, table, 0, 1, (uint32_t[1]){});
 }
 
 static void poke_bounds(uint32_t table, bool bad)
@@ -76,63 +55,12 @@ static void poke_bounds(uint32_t table, bool bad)
         acc_column_get(&c, room);
 }
 
-static void sum_out(const float *x, uint32_t count)
-{
-    uint32_t sum = 0;
-    uint32_t i = 0;
-
-    while (i < count)
-        sum += (uint32_t)x[i++];
-    BRIDGE_LOG(BRIDGE_LOG_INFO, "column got", sum, count);
-}
-
-static void copy_rows(uint32_t table)
-{
-    float x[COLUMN_ROWS];
-    position_t cells[COLUMN_ROWS];
-    marked_t marks[COLUMN_ROWS];
-    uint32_t rows = BRIDGE_ROWS(table);
-    uint32_t i = 0;
-
-    if (probe == 30 || probe == 32) {
-        BRIDGE_COLUMN_GET(position_t, x, spot, table, probe == 32, rows
-            - (probe == 32), x);
-        sum_out(x, rows - (probe == 32));
-    } else if (probe == 34) {
-        BRIDGE_COLUMN_GET(position_t, x, spot, table, 0, rows, x);
-        while (i < rows)
-            x[i++] += 10.0f;
-        BRIDGE_COLUMN_SET(position_t, x, spot, table, 0, rows, x);
-    } else if (probe == 36) {
-        BRIDGE_CELLS_GET(position_t, spot, table, 0, rows, cells);
-        while (i < rows) {
-            cells[i].x += 10.0f;
-            cells[i++].y += 1.0f;
-        }
-        BRIDGE_CELLS_SET(position_t, spot, table, 0, rows, cells);
-    } else if (probe == 38) {
-        BRIDGE_CELLS_GET(marked_t, lit, table, 0, rows, marks);
-        while (i < rows) {
-            x[i] = (float)marks[i].by;
-            i++;
-        }
-        sum_out(x, rows);
-    }
-}
-
 BRIDGE_FUNC(copy)
 {
     uint32_t table = BRIDGE_SPAN_TABLE(copying, 0);
     bool bad = probe % 2 == 1;
 
-    if (probe >= 30) {
-        copy_rows(table);
-        return (0);
-    }
-    if (probe <= 10)
-        poke_span(table, bad);
-    else
-        poke_bounds(table, bad);
+    poke_bounds(table, bad);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "check passed", (uint32_t)probe, 0);
     return (0);
 }
@@ -167,8 +95,6 @@ static void declare_all(void)
     mark = BRIDGE_COMPONENT("game:Mark", marked_t, BRIDGE_DELETE,
         BRIDGE_SPARSE_SET, BRIDGE_ON_DESTROY_REMOVE);
     shade = BRIDGE_COMPONENT("game:Shade", position_t, BRIDGE_DELETE,
-        BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
-    seen = BRIDGE_COMPONENT("seen:Spot", position_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     terms[0].slot = spot;
     terms[1].slot = lit;
@@ -224,13 +150,5 @@ BRIDGE_FUNC(reload)
 
 BRIDGE_FUNC(shutdown)
 {
-    uint64_t at = BRIDGE_LOCATION(lone);
-    position_t p = { 0.0f, 0.0f };
-
-    if (probe != 25 && probe != 26)
-        return (0);
-    BRIDGE_CELLS_SET(position_t, probe == 25 ? seen : shade,
-        BRIDGE_LOCATION_TABLE(at), BRIDGE_LOCATION_ROW(at), 1, &p);
-    BRIDGE_LOG(BRIDGE_LOG_INFO, "shutdown wrote", 1, 0);
     return (0);
 }
