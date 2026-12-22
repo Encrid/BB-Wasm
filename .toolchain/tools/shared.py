@@ -45,8 +45,20 @@ def die(why):
     sys.exit('%s: %s' % (Path(sys.argv[0]).name, why))
 
 
+def home_folder():
+    try:
+        return Path.home().resolve()
+    except (RuntimeError, KeyError, OSError) as error:
+        die('the home folder of the user is not known (%s): set HOME, or USERPROFILE on Windows' % error)
+
+
+def folded(path):
+    text = path.as_posix()
+    return text.casefold() if sys.platform == 'darwin' or os.name == 'nt' else text
+
+
 def user_caches():
-    home = Path.home()
+    home = home_folder()
     return [Path(os.environ.get('LOCALAPPDATA') or home / 'AppData' / 'Local'),
             Path(os.environ.get('XDG_CACHE_HOME') or home / '.cache'), home / 'Library' / 'Caches']
 
@@ -72,8 +84,9 @@ def local(root=HERE):
     folder = Path(given)
     if not folder.is_absolute():
         die('%s: zig_global_cache is %s, a relative path: write the absolute path of a folder' % (name, given))
-    folder, kept = folder.resolve(), [cache.resolve() for cache in user_caches()]
-    if folder == Path.home().resolve() or any(folder == cache or cache in folder.parents for cache in kept):
+    folder, kept = folder.resolve(), [folded(cache.resolve()) for cache in user_caches()]
+    key = folded(folder)
+    if key == folded(home_folder()) or any(key == cache or key.startswith(cache.rstrip('/') + '/') for cache in kept):
         die('%s: zig_global_cache names %s, which is the home folder or in a cache folder of the user: '
             'write a folder outside them' % (name, folder.as_posix()))
     if folder.exists() and not folder.is_dir():

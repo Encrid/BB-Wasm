@@ -28,6 +28,8 @@ Then each tool but `clean.py` calls `inside()`. Thus a tool that runs alone also
 | Function | Result |
 | --- | --- |
 | `local(root)` | Gives the folder of `zig_global_cache` in `LOCAL` of `root`, a whole path that is not the home folder, and is out of `user_caches()`. It does not make it. Gives none with no file or no key. It stops with a message of `.toolchain/docs/project.py.md`, *The settings of one machine*. |
+| `home_folder()` | Gives the home folder of the user. It stops when Python cannot find it: `.toolchain/docs/project.py.md`, *The settings of one machine*. |
+| `folded(path)` | Gives the path as text, without case on Windows and macOS, for a comparison. |
 | `user_caches()` | Gives the cache folders of the user: `LOCALAPPDATA` or `AppData/Local`, `XDG_CACHE_HOME` or `.cache`, and `Library/Caches`, each in the home folder when no variable names it. |
 | `caches(root, cache)` | Gives the folder of each variable of `CACHES`: `global` and `local` in `cache` of `root`. `cache` is `[build] cache` when not given. The folder of `local(root)` replaces the global folder. |
 | `inside(root)` | Sets `CACHES` and `TEMPS` of this run and of its children to the build tree of `root`: `.toolchain/docs/project.py.md`, *The environment of the tools*. It gives the temporary folder, or nothing if `root` has no `.toolchain/toolchain.toml`. |
