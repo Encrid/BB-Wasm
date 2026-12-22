@@ -9,8 +9,6 @@
 
 static const char *const TEST_COLUMN_PHASES[] = { "copy", "look" };
 
-static const char *const TEST_COLUMN_READ[] = { "seen:Spot" };
-
 void test_run_column(host_t *h)
 {
     bridge_artifact_t a;
@@ -26,8 +24,6 @@ void test_run_column(host_t *h)
     a.cfg.spawns = 16;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
-    a.cfg.read = TEST_COLUMN_READ;
-    a.cfg.read_count = 1;
     host_load(h, &a);
     test_run_phases(h, TEST_COLUMN_PHASES, 2);
     host_close(h);

@@ -54,7 +54,8 @@ static bool knows_header(const backend_module_t *m,
         return (true);
     memcpy(&size, (const uint8_t *)memories[k].memory->ptr
         + offsetof(bridge_header_t, size), sizeof(size));
-    if (size == sizeof(bridge_header_t) || size == BRIDGE_HEADER_SPLIT)
+    if (WASM_ANY_HEADER || size == sizeof(bridge_header_t)
+        || size == BRIDGE_HEADER_SPLIT)
         return (true);
     snprintf(err->text, sizeof(err->text), "the header has %u bytes, and "
         "this backend knows only a header of %u or %u", size,

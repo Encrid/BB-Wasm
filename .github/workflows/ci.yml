@@ -84,8 +84,25 @@ jobs:
       - name: Pack
         if: matrix.gate.name == 'test'
         run: python project.py pack --target ${{ matrix.platform.target }}
+  twin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.13'
+      - name: Twin lock against BB-Native
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: python tests/twin/lock.py . --other Encrid/BB-Native "$BRANCH"
   check:
-    needs: gate
+    needs: [gate, twin]
     if: always()
     strategy:
       matrix:
@@ -114,4 +131,5 @@ jobs:
       - name: Gates
         env:
           RESULT: ${{ needs.gate.result }}
-        run: test "$RESULT" = success
+          TWIN: ${{ needs.twin.result }}
+        run: test "$RESULT" = success && test "$TWIN" = success

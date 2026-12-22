@@ -6,14 +6,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "cases.h"
+#include "twin_host.h"
 
 static const char *const TEST_EDGE_PHASES[] = { "act" };
 
 static void edge_state(bridge_artifact_t *a, const char *path,
     const bridge_setting_t *probe)
 {
-    host_state_wasm(a, "game:edge@0.1.0", path);
+    twin_state(a, "game:edge@0.1.0", path);
     a->cfg.spawns = 16;
     a->cfg.settings = probe;
     a->cfg.setting_count = 1;
@@ -21,7 +21,7 @@ static void edge_state(bridge_artifact_t *a, const char *path,
     a->cfg.hot_reload = BRIDGE_TRUE;
 }
 
-static void edge_run(host_t *h, uint32_t from, uint32_t to)
+static void edge_run(twin_t *h, uint32_t from, uint32_t to)
 {
     while (from < to) {
         from++;
@@ -32,7 +32,7 @@ static void edge_run(host_t *h, uint32_t from, uint32_t to)
 static const bridge_setting_t TEST_EDGE_HOLDER = { .key = "probe",
     .kind = BRIDGE_INT, .v = { .i = 19 } };
 
-static void edge_left(host_t *h)
+static void edge_left(twin_t *h)
 {
     bridge_budget_t used = {};
 
@@ -40,17 +40,17 @@ static void edge_left(host_t *h)
     printf("entities %d\n", (int)used.entities);
 }
 
-static void edge_holder(host_t *h)
+static void edge_holder(twin_t *h)
 {
     bridge_artifact_t a;
 
     edge_state(&a, "twin-edge-bee", &TEST_EDGE_HOLDER);
     a.cfg.identity = "game:holder@0.1.0";
     a.cfg.spawns = BRIDGE_NONE;
-    host_load(h, &a);
+    twin_load(h, &a);
 }
 
-static void edge_reload(host_t *h, char how,
+static void edge_reload(twin_t *h, char how,
     const bridge_setting_t *probe)
 {
     bridge_artifact_t a;
@@ -69,7 +69,7 @@ static void edge_reload(host_t *h, char how,
     printf("reload: %d\n", bridge_reload(h->w, &a, 1));
 }
 
-void test_run_edge(host_t *h)
+void test_run_edge(twin_t *h)
 {
     bridge_artifact_t a;
     char *how;
@@ -81,14 +81,18 @@ void test_run_edge(host_t *h)
     h->cfg.budget.references = 64;
     h->cfg.budget.heap = 4096;
     h->cfg.budget.direct_indexed = 1;
-    if (host_open(h))
+    if (*how == 'h')
+        h->cfg.abi = BRIDGE_HOST_ABI + 1;
+    if (twin_open(h))
         return;
     edge_state(&a, "twin-edge", &probe);
-    host_load(h, &a);
+    if (*how == 'a')
+        a.cfg.abi = BRIDGE_ABI + 1;
+    twin_load(h, &a);
     if (*how == 'x')
         edge_holder(h);
     edge_run(h, 0, 2);
     edge_reload(h, *how, &probe);
     edge_run(h, 2, 4);
-    host_close(h);
+    twin_close(h);
 }
