@@ -123,6 +123,21 @@ BB-Native adds them in 64 bits. `$resolve` now does the same, as the copy does.
 Option D, with the choices of *7. Tailor*.
 BB-Native needs the same 5 macros to keep one source for each backend: `docs/extern/bridge_module.h.md`, *Forms that differ from BB-Native*.
 
+An A/B in Bridge-Unreal on 2026-12-21 moved 1,000 actors for 300 steps, in 5 rounds that ran the two arms in turn.
+The update fell from 63.10 us with `BRIDGE_GET` and `BRIDGE_SET` to 45.50 us with the copy, the medians of the rounds.
+
+| Round | A: `BRIDGE_GET` and `BRIDGE_SET`, us | B: the copy, us | A: frame, us | B: frame, us |
+| --- | --- | --- | --- | --- |
+| 1 | 42.00 | 46.50 | 671.15 | 1180.25 |
+| 2 | 57.50 | 38.25 | 1046.05 | 925.90 |
+| 3 | 63.10 | 45.50 | 1108.70 | 1182.65 |
+| 4 | 65.05 | 45.65 | 1129.45 | 1173.65 |
+| 5 | 63.45 | 36.10 | 1076.45 | 911.15 |
+
+The copy was faster in 4 of the 5 rounds, by 19.25 us at the median of the pairs.
+In round 1, A was faster by 4.50 us. The likely cause is the state of the machine, and not the arm.
+The frame of A in that round was about 40% shorter than in the other rounds. Most of the frame is the work of Unreal, the same in both arms.
+
 | Option | The condition that brings it back |
 | --- | --- |
 | A | None: `BRIDGE_GET` and `BRIDGE_SET` stay for one cell, and a walk uses the copy. |
