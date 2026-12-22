@@ -403,11 +403,10 @@ def graded(held, broken):
 
 def judged(config, group, broken, run):
     ends, claims, mine = run
-    if mine[WROTE]:
-        return False, 'wrote into the build output %s' % ', '.join(mine[WROTE]), ends
+    stop = stopped(config, run)
+    if stop:
+        return False, stop, ends
     lacks = [rule['lacks'] for rule in config['test'].get('rule', []) if group not in rule.get('exempt', [])]
-    if any(code is None for code, _ in ends):
-        return False, 'did not end in %d seconds' % config['test']['timeout'], ends
     held = all(holds(claim, lacks, code, said, mine) for claim, (code, said) in zip(claims, ends))
     refused = unclaimed(config, '\n'.join(said for _, said in ends), named_of(claims, mine) + mine[MEANT])
     if refused and not (broken and held):
@@ -415,7 +414,7 @@ def judged(config, group, broken, run):
     return graded(held, broken) + (ends,)
 
 
-def stopped(config, run, rows):
+def stopped(config, run):
     ends, _, mine = run
     if mine[WROTE]:
         return 'wrote into the build output %s' % ', '.join(mine[WROTE])
@@ -428,7 +427,7 @@ def answered(config, group, broken, run, rows, order):
     ends, claims, mine = run
     code, said = ends[0]
     head, blocks, numbers = answers_of(said, code)
-    why = stop = stopped(config, run, rows)
+    why = stop = stopped(config, run)
     if not why and len(numbers) > len(rows):
         why = 'is one of %d rows, and the command gave %d answers' % (len(rows), len(numbers))
     if not why and numbers != list(range(1, len(numbers) + 1)):

@@ -6,6 +6,8 @@
 #ifndef ROWS_H
     #define ROWS_H
 
+    #include <assert.h>
+
     #include "sweep.h"
 
     #ifndef _WIN32
@@ -64,6 +66,7 @@ static inline int rows_mark(char **words, int count, bool on, char **given)
 {
     int at = 0;
 
+    assert(words != nullptr);
     while (at + 1 < count && words[at][0] == '+') {
         if (!strcmp(words[at], "+refuse"))
             rows_refuse(words[at + 1], on);
