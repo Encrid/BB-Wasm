@@ -40,7 +40,8 @@ The commands do these steps:
 1. On Linux, when a need has packages: `sudo apt-get update`, then 1 `sudo apt-get install -y` with the sorted packages of every need.
 2. On macOS, when a need has brews: 1 `brew install` with the sorted brews of every need.
 3. Each need, in the order of `[ci] needs`, gives its archives and its commands. Each archive makes its folder, downloads the file, checks the digest and unpacks.
-   On Windows the unpack uses `tar.exe` of Windows with `cygpath`, because the `tar` of Git Bash reads no `.7z`. On Linux and macOS it uses `tar -xf`.
+   On Windows the unpack uses `tar.exe` of Windows with `cygpath`, because the `tar` of Git Bash reads no `.7z`.
+   It finds `tar.exe` in the folder `System32` of the variable `SYSTEMROOT`, so it names no drive. On Linux and macOS it uses `tar -xf`.
    2 archives with the same `into` share 1 variable and 1 `mkdir`.
 4. The `commands` of the need, with the placeholders filled.
 

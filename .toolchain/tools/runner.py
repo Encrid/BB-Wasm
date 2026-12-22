@@ -27,7 +27,7 @@ def unpack(archive, folder, file, members, system):
     parts += members
     tail = ''.join(' ' + part for part in parts)
     if system == 'windows':
-        return ['/c/Windows/System32/tar.exe -xf "$(cygpath -w "$%s/%s")" -C "$(cygpath -w "$%s")"%s'
+        return ['"$(cygpath -u "$SYSTEMROOT")/System32/tar.exe" -xf "$(cygpath -w "$%s/%s")" -C "$(cygpath -w "$%s")"%s'
                 % (folder, file, folder, tail)]
     return ['tar -xf "$%s/%s" -C "$%s"%s' % (folder, file, folder, tail)]
 
