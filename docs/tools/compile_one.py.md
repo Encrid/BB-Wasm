@@ -21,7 +21,8 @@ With `--rows` as its first argument, it is the program of a table: `docs/contrib
 It reads one row on each line of its standard input: the defines of that row, split by spaces. Each word of a row starts with `-D`.
 
 It reads all the rows, then compiles the source with the arguments and the defines of each row.
-It compiles as many rows at the same time as the machine has processors, `os.cpu_count()`. Thus a long table starts no more compilers than that. A compile that fails is not cached, so one compile after the other would make a table slow.
+It compiles as many rows at the same time as the machine has processors, `os.cpu_count()`. Thus a long table starts no more compilers than that.
+When that count is not known, it compiles 1 row at a time. The bound is for 1 process: `test` starts several copies of a table at once, and each copy has a bound of its own. A compile that fails is not cached, so one compile after the other would make a table slow.
 
 For each row, it prints the lines that the compiler writes and that are not empty, then `status <status of the compiler>`, then an empty line.
 
