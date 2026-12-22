@@ -39,7 +39,7 @@ Bridge keeps no order in storage, and has no groups by value. Only the call that
 | --- | --- |
 | An order that Bridge keeps in storage | A profile shows many systems that sort the same rows in each round. |
 | Groups by value | Bridge splits tables by value, which it does not do now. |
-| No sort, so that each module writes its own, with its own order and its own ties | Never. This helper gives each module one sort with one order, the same on each backend. |
+| No sort, so that each module writes its own, with its own order and its own ties | Never. This helper gives each module one sort, with one rule for ties, the smaller id, and the same result on each backend. |
 
 ## Functions
 

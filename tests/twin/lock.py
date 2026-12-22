@@ -10,11 +10,15 @@ python tests/twin/lock.py <root> --other <repo> <branch>
     compares the lock with the lock of the other backend at its dev, then at the branch of the same name.
 
 The lock holds the twin files and .toolchain/runtime/rows.h, which the twin programs include.
+The twin files also include bridge.h, bridge_abi.h, bridge_schema.h and bridge_backend.h from the release of
+Bridge. The lock holds the Bridge pin, the url of the source "bridge" in .toolchain/config/sources.toml, so a
+pin moved on one side fails the lock.
 It does not hold include/bridge_module.h: each backend has its own, by design, and the twin modules reach
 the API only through it.
 """
 import hashlib
 import sys
+import tomllib
 import urllib.request
 from pathlib import Path
 
@@ -22,16 +26,26 @@ LOCK = 'tests/twin/twin.sha256'
 SUITE = 1
 GLOBS = ['tests/twin/**/*', 'tests/cases/twin.toml', 'tests/modules/twin*.c', 'tests/modules/twin*.h',
          'tests/modules/game.h', 'tests/cut.py', '.toolchain/runtime/rows.h']
+SOURCES = '.toolchain/config/sources.toml'
+PIN = SOURCES + ':bridge'
 
 
 def files(root):
     found = {path for pattern in GLOBS for path in root.glob(pattern)
              if path.is_file() and '__pycache__' not in path.parts}
-    return sorted(path.relative_to(root).as_posix() for path in found if path.relative_to(root).as_posix() != LOCK)
+    names = {path.relative_to(root).as_posix() for path in found} - {LOCK}
+    return sorted(names | {PIN})
+
+
+def pin(root):
+    """Gives the url of the source "bridge": the release of Bridge that the twin files include."""
+    sources = tomllib.loads((root / SOURCES).read_text())['source']
+    return ''.join(source['url'] for source in sources if source['name'] == 'bridge').encode()
 
 
 def digest(root, name, changed):
-    data = (root / name).read_bytes() + (b'\n' if name == changed else b'')
+    data = pin(root) if name == PIN else (root / name).read_bytes()
+    data += b'\n' if name == changed else b''
     return hashlib.sha256(data).hexdigest()
 
 
