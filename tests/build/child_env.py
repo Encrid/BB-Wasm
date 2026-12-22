@@ -247,7 +247,8 @@ def refused(tree, user, what, broken):
     said = 'the local file %s: %s' % (what, (done.stdout + done.stderr).strip() or 'taken')
     if what != 'case' or broken == 'fixed':
         return said
-    good = ('which is the home folder or in a cache folder of the user' in said) == FOLDED
+    kept_out = 'which is the home folder or in a cache folder of the user' in said
+    good = kept_out if FOLDED else said.endswith(': taken')
     return '%s\nthe case of the path counts as this system counts it: %s' % (said, 'yes' if good else 'no')
 
 
