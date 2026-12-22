@@ -14,7 +14,7 @@ Then each tool but `clean.py` calls `inside()`. Thus a tool that runs alone also
 | --- | --- |
 | `CACHES` | The variable of each cache of zig, with its folder in `[build] cache`: `global` and `local`. |
 | `TEMPS` | The variables of the temporary folder: `TMP`, `TEMP` and `TMPDIR`. |
-| `OUTSIDE` | The tools that do not call `inside()` when they import `shared.py`: `clean.py`, as it removes the folder `build`. |
+| `OUTSIDE` | The scripts that do not call `inside()` when they import `shared.py`: `clean.py`, as it removes `build`, and `project.py`, which only reads `local`. |
 | `LOCAL` | The name of the file of the settings of one machine in `.toolchain/config`: `toolchain.local.toml`. |
 | `HERE` | The folder of `project.py`, which holds `.toolchain`, zig and the caches of zig. It is the default root. |
 | `NAME` | The pattern of a variable: a name in braces, with an optional separator after a colon. |
@@ -27,8 +27,8 @@ Then each tool but `clean.py` calls `inside()`. Thus a tool that runs alone also
 
 | Function | Result |
 | --- | --- |
-| `local(root)` | Gives the settings of `LOCAL` of `root`, or none if the file is not there: `.toolchain/docs/project.py.md`, *The settings of one machine*. It stops if the file is not TOML, or if it holds a key other than `[build] zig_global_cache`. |
-| `caches(root, cache)` | Gives the folder of each variable of `CACHES`: `global` and `local` in `cache` of `root`. `cache` is `[build] cache` when not given. `zig_global_cache` of `local(root)` replaces the global folder. |
+| `local(root)` | Gives the folder of `zig_global_cache` in `LOCAL` of `root`, from `root`, and makes it if it is not there. Gives none with no file or no key. It stops with a message of `.toolchain/docs/project.py.md`, *The settings of one machine*. |
+| `caches(root, cache)` | Gives the folder of each variable of `CACHES`: `global` and `local` in `cache` of `root`. `cache` is `[build] cache` when not given. The folder of `local(root)` replaces the global folder. |
 | `inside(root)` | Sets `CACHES` and `TEMPS` of this run and of its children to the build tree of `root`: `.toolchain/docs/project.py.md`, *The environment of the tools*. It gives the temporary folder, or nothing if `root` has no `.toolchain/toolchain.toml`. |
 | `die(why)` | Stops the tool with the message `<tool>: <why>`, where `<tool>` is the file name of the tool. |
 | `known(table, what, where)` | Gives `table`. It stops if `table` has a key that `KEYS[what]` does not have. |
@@ -158,6 +158,8 @@ The check of the layout and the check of the cover use `document`.
 If `repository` tells that the root is the top folder of a git repository, `ours` asks git for its files.
 These are the files that git tracks, and the files that git does not ignore.
 Else, `ours` walks the folders of the root, as `.gitignore` tells: it skips `build` at the root, and each `__pycache__`.
+It also skips each `*.local.toml` in `.toolchain/config`, as git ignores it.
+
 `ours` gives only the files that exist, as paths from the root.
 It leaves out the files of `tests`, and of `.toolchain/tests` in the repository `mc23t`. Thus no check reads the tests of the project or of the toolchain.
 

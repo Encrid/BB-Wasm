@@ -12,7 +12,6 @@ COMMANDS = {'fetch': ['fetch.py'], 'build': ['build.py'], 'pack': ['build.py', '
             'cla': ['cla.py']}
 CACHES = {'ZIG_GLOBAL_CACHE_DIR': 'global', 'ZIG_LOCAL_CACHE_DIR': 'local'}
 TEMPS = ('TMP', 'TEMP', 'TMPDIR')
-LOCAL = 'toolchain.local.toml'
 
 
 def children(root):
@@ -21,13 +20,11 @@ def children(root):
     cache, temp = root / build['cache'], root / build['folder'] / 'tmp'
     temp.mkdir(parents=True, exist_ok=True)
     found = {name: str(cache / leaf) for name, leaf in CACHES.items()}
-    try:
-        with open(root / '.toolchain' / 'config' / LOCAL, 'rb') as handle:
-            given = tomllib.load(handle).get('build', {}).get('zig_global_cache')
-    except (OSError, ValueError, AttributeError):
-        given = None
-    if isinstance(given, str) and given:
-        found['ZIG_GLOBAL_CACHE_DIR'] = str(root / given)
+    sys.path.insert(0, str(root / '.toolchain' / 'tools'))
+    import shared
+    given = shared.local(root)
+    if given:
+        found['ZIG_GLOBAL_CACHE_DIR'] = str(given)
     return dict(os.environ, **found, **{name: str(temp) for name in TEMPS})
 
 
