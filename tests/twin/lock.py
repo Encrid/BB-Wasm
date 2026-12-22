@@ -8,6 +8,10 @@ python tests/twin/lock.py <root> --write        writes the lock.
 python tests/twin/lock.py <root> <file>         checks with one byte added to the file: the false variant.
 python tests/twin/lock.py <root> --other <repo> <branch>
     compares the lock with the lock of the other backend at its dev, then at the branch of the same name.
+
+The lock holds the twin files and .toolchain/runtime/rows.h, which the twin programs include.
+It does not hold include/bridge_module.h: each backend has its own, by design, and the twin modules reach
+the API only through it.
 """
 import hashlib
 import sys
@@ -17,7 +21,7 @@ from pathlib import Path
 LOCK = 'tests/twin/twin.sha256'
 SUITE = 1
 GLOBS = ['tests/twin/**/*', 'tests/cases/twin.toml', 'tests/modules/twin*.c', 'tests/modules/twin*.h',
-         'tests/modules/game.h', 'tests/cut.py']
+         'tests/modules/game.h', 'tests/cut.py', '.toolchain/runtime/rows.h']
 
 
 def files(root):
@@ -46,7 +50,10 @@ def other(root, repo, branch):
     mine = (root / LOCK).read_bytes()
     named = hashlib.sha256(mine).hexdigest()
     for at in dict.fromkeys(['dev', branch]):
-        theirs = fetched(repo, at) if at else None
+        if not at:
+            print('no branch given: the lock is compared with %s at dev only' % repo)
+            continue
+        theirs = fetched(repo, at)
         if theirs is None:
             print('%s at %s has no twin lock' % (repo, at))
             continue
