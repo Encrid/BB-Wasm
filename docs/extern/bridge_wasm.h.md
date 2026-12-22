@@ -90,6 +90,14 @@ A check that fails traps, and the copy writes nothing. The copy traps in these c
 - The packed values do not fit in the own memory of the module.
 
 A span is valid only in the call that copies it.
+A copy in writes each cell of its span, so copy in only the rows that the module writes.
+A `BRIDGE_SET` of a cell between the copy out and the copy in of its span is lost.
+A split system copies in only the rows of its slice.
+
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| Accessors inlined into a module | The check at load cannot tell them from code that reaches a memory of Bridge. | A check at load that proves the bounds of inlined code. |
+| A span handle with a call for each cell | A walk of a span pays a call for each cell. | A module reads few cells of a large span, where the copy costs more than the calls. |
 
 ## The size of the header
 

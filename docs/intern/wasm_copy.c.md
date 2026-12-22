@@ -25,6 +25,12 @@ Thus a worker of a module of the SDK starts with the state of the module.
 
 After a trap, `call` puts an exported `__stack_pointer` back: `docs/intern/wasm_call.c.md`.
 
+The copy does not refuse a module that keeps an unexported mutable global. The backend cannot tell such a global from the stack pointer.
+
+| Not used | The condition that brings it back |
+| --- | --- |
+| Refuse a module with an unexported mutable global | A toolchain names the globals in each module, so the check can leave out `__stack_pointer`. |
+| Change a module so that it exports its state | A supported toolchain keeps the state of a module in a global or a memory that it does not export. |
 
 If the growth of a memory fails, the copy gives 1 with its line of `readme.md`, *Messages*. Bridge then fails the load or the reload.
 An instance of `from` that has had no call has no state to copy, and the copy then does nothing.
