@@ -168,23 +168,32 @@ def dumped(command, root):
     return found
 
 
-def stood_in(artifact, mine):
-    folder = Path(mine['work'] + '.inputs')
-    names = [Path(file).name for file in build.read(artifact, mine)]
-    for name in names:
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / name).write_bytes(b'\0')
-    return ['--embed-dir=' + folder.as_posix()] if names else []
+def inputs_made(config, values):
+    rows = build.artifacts(config)
+    outputs = [Path(build.planned(config, values, artifact)[1]['output']).resolve() for artifact in rows]
+    wanted, chosen = set(), set()
+    for artifact in (artifact for artifact in rows if 'target' not in artifact):
+        wanted.update(input_files(config, values, artifact))
+    for _ in rows:
+        more = {index for index, output in enumerate(outputs) if output in wanted} - chosen
+        chosen |= more
+        for index in more:
+            wanted.update(input_files(config, values, rows[index]))
+    build.graphed(config, values, [rows[index] for index in sorted(chosen)])
+
+
+def input_files(config, values, artifact):
+    return [Path(file).resolve() for file in build.read(artifact, build.planned(config, values, artifact)[1])]
 
 
 def sources(config, values, tests=False):
+    inputs_made(config, values)
     jobs, parts = {}, {}
     for artifact in build.artifacts(config):
         if 'target' in artifact:
             continue
         kind, mine = build.planned(config, values, artifact)
         Path(mine['work']).parent.mkdir(parents=True, exist_ok=True)
-        mine['inputs'] = stood_in(artifact, mine)
         tops = ('src/', 'tests/') if tests and artifact['kind'] in TESTED else ('src/',)
         for source in mine['sources']:
             if source.startswith(tops) and source.endswith('.c'):

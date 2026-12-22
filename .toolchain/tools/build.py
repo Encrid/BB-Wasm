@@ -96,12 +96,17 @@ def planned(config, values, artifact, tree=None):
                 link=expanded(artifact.get('link', []), mine), archives=expanded(artifact.get('archives', []), mine),
                 manifest=expanded(artifact.get('manifest', []), mine),
                 objects=[])
-    mine['inputs'] = ['--embed-dir=' + folder for folder in dict.fromkeys(Path(file).parent.as_posix() for file in read(artifact, mine))]
+    folders = dict.fromkeys(Path(file).parent.as_posix() for file in read(artifact, mine))
+    mine['inputs'] = searched(folders)
     if tree:
         mine['tree'] = Path(tree).as_posix()
     mine['probed'] = expanded(kind.get('probed', []), mine) if tree else []
     mine['flags'] = expanded(kind.get('flags', []) + artifact.get('flags', []), mine)
     return kind, mine
+
+
+def searched(folders):
+    return [flag + folder for folder in folders for flag in ('-I', '--embed-dir=')]
 
 
 def read(artifact, mine):
@@ -213,7 +218,7 @@ def graphed(config, values, chosen, tree=None):
         if missing:
             print('compiled, not linked: %s: %s is not there' % (name, missing[0]))
         objects, inputs = [], makers_of(artifact, mine, makers, index)
-        marks = dict(mine, inputs=['--embed-dir=' + INPUT + maker for maker in inputs], **MARKS)
+        marks = dict(mine, inputs=searched(INPUT + maker for maker in inputs), **MARKS)
         for number, source in enumerate(mine['sources'] if 'each' in kind else []):
             argv = expanded(kind['each']['run'], marks)
             steps.append({'name': 'c%d_%d' % (index, number), 'program': argv[0], 'cwd': root.as_posix(),
@@ -265,7 +270,7 @@ def one(spec, files):
     folders = files[count + linked:count + linked + held['inputs']]
     joined = files[count:count + linked]
     mine.update(objects=files[:count], link=joined[:len(mine['link'])], archives=joined[len(mine['link']):], output=files[-1],
-                inputs=['--embed-dir=' + folder for folder in folders])
+                inputs=searched(folders))
     for step in kind[files[-2]]:
         do(known(step, 'step', held['kind_name']), mine, held['unstamped'])
     if files[-2] == 'steps':
