@@ -1,0 +1,25 @@
+== edge-0h
+record[3] -/-: the host is of host ABI 2, and this is 1 0 0
+bridge_create refused
+alive
+== slices-w2
+game:slices@0.1.0: loaded
+act
+walk
+record[6] game:slices@0.1.0/walk: slice rows 0 5
+record[6] game:slices@0.1.0/walk: slice sum 0 15
+record[6] game:slices@0.1.0/walk: slice seed 0 7
+record[6] game:slices@0.1.0/walk: slice rows 5 10
+record[6] game:slices@0.1.0/walk: slice sum 5 40
+record[6] game:slices@0.1.0/walk: slice seed 5 7
+alive
+== statics-12
+game:statics-a@0.1.0: loaded
+game:statics-b@0.1.0: loaded
+tick
+record[6] game:statics-a@0.1.0/tick: ticks 1 1
+record[6] game:statics-b@0.1.0/tick: ticks 1 2
+tick
+record[6] game:statics-a@0.1.0/tick: ticks 2 1
+record[6] game:statics-b@0.1.0/tick: ticks 2 2
+alive

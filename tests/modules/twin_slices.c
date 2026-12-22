@@ -11,6 +11,8 @@ BRIDGE_MODULE;
 static uint32_t weight;
 static uint32_t walker;
 static uint32_t frame;
+static uint32_t seed;
+static int64_t count;
 
 /*
 ** A system of BRIDGE_RUN_SPLIT: each call walks only the rows of its slice,
@@ -32,6 +34,7 @@ BRIDGE_FUNC(walk)
     }
     BRIDGE_LOG(BRIDGE_LOG_INFO, "slice rows", first, end);
     BRIDGE_LOG(BRIDGE_LOG_INFO, "slice sum", first, sum);
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "slice seed", first, seed);
     return (0);
 }
 
@@ -41,7 +44,7 @@ BRIDGE_FUNC(act)
 
     frame++;
     if (frame == 1)
-        for (uint32_t i = 0; i < 10; i++) {
+        for (uint32_t i = 0; i < (uint32_t)count; i++) {
             v.by = i + 1;
             BRIDGE_ATTACH(BRIDGE_SPAWN(), weight, v);
         }
@@ -51,8 +54,15 @@ BRIDGE_FUNC(act)
 BRIDGE_FUNC(init)
 {
     bridge_term_t heavy[1] = {{ 0, BRIDGE_READ, BRIDGE_AND, 0 }};
+    uint64_t room[16];
+    bridge_given_copy_t c = { room, sizeof(room), 0, 0 };
+    const bridge_given_t *g;
 
+    BRIDGE_COPY_GIVEN(&c);
+    g = BRIDGE_FIND_GIVEN(&c, "rows");
+    count = g && g->kind == BRIDGE_GIVEN_INT ? g->v.i : 10;
     frame = 0;
+    seed = 7;
     weight = BRIDGE_COMPONENT("game:Weight", marked_t, BRIDGE_DELETE,
         BRIDGE_TABLE, BRIDGE_ON_DESTROY_REMOVE);
     heavy[0].slot = weight;

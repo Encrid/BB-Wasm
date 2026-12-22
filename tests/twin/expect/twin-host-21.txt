@@ -1,0 +1,14 @@
+== check-61
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+alive
+== check-62
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 62 0
+poke
+record[6] game:check@0.1.0/poke: check passed 62 0
+alive

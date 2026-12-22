@@ -32,6 +32,11 @@ constexpr bool WASM_SAVE_ONCE = true;
     #else
 constexpr bool WASM_SAVE_ONCE = false;
     #endif
+    #ifdef WASM_CUT_HEADER_SIZE
+constexpr bool WASM_ANY_HEADER = true;
+    #else
+constexpr bool WASM_ANY_HEADER = false;
+    #endif
 
 constexpr uint32_t WASM_PAGE = 65'536;
 

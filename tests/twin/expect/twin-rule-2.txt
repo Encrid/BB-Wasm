@@ -1,0 +1,36 @@
+== gen-8
+game:gen@0.1.0: loaded
+alive
+the rule held for seed 8: 256 calls, 131 faults
+game:slices@0.1.0: loaded
+act
+walk
+alive
+the slice rule held for seed 8: split 4, rows 1, 4 slices
+== gen-13
+game:gen@0.1.0: loaded
+alive
+the rule held for seed 13: 256 calls, 120 faults
+game:slices@0.1.0: loaded
+act
+walk
+alive
+the slice rule held for seed 13: split 2, rows 15, 2 slices
+== gen-21
+game:gen@0.1.0: loaded
+alive
+the rule held for seed 21: 256 calls, 127 faults
+game:slices@0.1.0: loaded
+act
+walk
+alive
+the slice rule held for seed 21: split 4, rows 10, 4 slices
+== gen-34
+game:gen@0.1.0: loaded
+alive
+the rule held for seed 34: 256 calls, 139 faults
+game:slices@0.1.0: loaded
+act
+walk
+alive
+the slice rule held for seed 34: split 0, rows 2, 1 slices
