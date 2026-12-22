@@ -14,7 +14,7 @@ python .toolchain/tools/paths.py [--root <folder>]
 | `listed_texts(value)` | Tells if a value is a list of 1 text or more. |
 | `whole(text)` | Tells if a text is a whole path of a machine: a match of `MACHINE` at its start, and then a name. |
 | `exceptions(root)` | Gives `[[paths.exception]]`, and stops for each fault of *Exceptions*. |
-| `key_lines(text, key)` | Gives the numbers of the lines of a key of a TOML text, such as `engine.path`. They are the line of the key and each line of its value. |
+| `key_lines(text, key)` | Gives the numbers of the lines of a key of a TOML text, such as `engine.path`. They are the line of the key and each line of its value. A bracket in a quoted text or a comment does not count. |
 | `matched(path, pattern)` | Tells if a path matches a pattern of an exception, 1 folder at a time, so that `*` does not cross a `/`. |
 | `excused(path, text, at, listed)` | Tells if an exception excuses the match at `at` of the text of a file, and marks the pattern and the text as used. |
 | `machine(path, data, listed)` | Gives each fault of a file. |
