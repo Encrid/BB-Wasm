@@ -513,8 +513,6 @@ rows = [
     { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-two-slices-cover-each-row-one-time", in = "slices-w2", claims = { matches = ["game:slices@0\\.1\\.0/walk: slice rows 0 5\\b.*game:slices@0\\.1\\.0/walk: slice sum 0 15\\b.*game:slices@0\\.1\\.0/walk: slice rows 5 10\\b.*game:slices@0\\.1\\.0/walk: slice sum 5 40\\b.*alive"] }, false = "slices-w1" },
     { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-a-split-of-1-is-all-the-rows", in = "slices-w1", claims = { matches = ["game:slices@0\\.1\\.0/walk: slice rows 0 10\\b.*game:slices@0\\.1\\.0/walk: slice sum 0 55\\b.*alive"] }, false = "slices-w2" },
     { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-a-split-of-0-runs-as-1", in = "slices-w0", claims = { matches = ["game:slices@0\\.1\\.0/walk: slice rows 0 10\\b.*game:slices@0\\.1\\.0/walk: slice sum 0 55\\b.*alive"] }, false = "slices-w2" },
-    { name = "instance_copy-each-call-returns-the-stack-pointer-to-its-start-so-a-worker-starts-at-the-one-of-the-module", in = "slices-s2", claims = { matches = ["game:slices@0\\.1\\.0/walk: stack of slice 0 ([0-9]+)\\b.*game:slices@0\\.1\\.0/walk: stack of slice 1 \\1\\b.*alive"] }, false = "slices-k2" },
-    { name = "call-puts-the-stack-pointer-back-after-a-trap", in = "slices-f2", claims = { matches = ["game:slices@0\\.1\\.0/fall: system .fall. failed: trapped.*game:slices@0\\.1\\.0/walk: stack of slice 0 ([0-9]+)\\b.*game:slices@0\\.1\\.0/walk: stack of slice 1 \\1\\b.*alive"] }, false = "slices-k2" },
     { name = "call-refuses-each-call-after-a-trap-of-a-module-that-exports-no-__stack_pointer", in = "slices-k2", claims = { matches = ["game:slices@0\\.1\\.0/fall: system .fall. failed: trapped.*game:slices@0\\.1\\.0/walk: system .walk. failed: did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer.*alive"] }, false = "slices-f2" },
     { name = "instance_copy-a-worker-reads-what-init-wrote-into-the-own-memory", in = "slices-s2", claims = { matches = ["game:slices@0\\.1\\.0/walk: seed of slice 0 7\\b.*game:slices@0\\.1\\.0/walk: seed of slice 1 7\\b.*alive"] }, false = "slices-l2" },
     { name = "BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned", in = "BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned", claims = { matches = ["game:reach@0\\.1\\.0/look: reach row 111 5.*game:reach@0\\.1\\.0/look: reach row 100 0.*alive"] }, false = "reach-no-flip" },
@@ -733,6 +731,46 @@ rows = [
 ]
 
 [[case]]
+name = "instance_copy-each-call-returns-the-stack-pointer-to-its-start-so-a-worker-starts-at-the-one-of-the-module"
+process = "command"
+run = ["{out}/wasm-host{exe}"]
+stdin = "slices-s2\n"
+claims = { status = 0, matches = ["game:slices@0\\.1\\.0/walk: stack of slice 0 ([0-9]+)\\b.*game:slices@0\\.1\\.0/walk: stack of slice 1 \\1\\b.*alive"] }
+false = { stdin = "slices-f2\n", env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_restore{library}" } }
+
+[[case]]
+name = "call-puts-the-stack-pointer-back-after-a-trap"
+process = "command"
+run = ["{out}/wasm-host{exe}"]
+stdin = "slices-f2\n"
+claims = { status = 0, matches = ["game:slices@0\\.1\\.0/fall: system .fall. failed: trapped.*game:slices@0\\.1\\.0/walk: stack of slice 0 ([0-9]+)\\b.*game:slices@0\\.1\\.0/walk: stack of slice 1 \\1\\b.*alive"] }
+false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_restore{library}" } }
+
+[[case]]
+name = "call-refuses-each-call-after-a-trap-of-a-module-with-a-mutable-global-and-no-global-__stack_pointer"
+process = "command"
+run = ["{out}/wasm-adopt{exe}"]
+stdin = "stack-globals\n"
+claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
+false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_lower{library}" } }
+
+[[case]]
+name = "call-refuses-each-call-after-a-trap-of-a-module-whose-__stack_pointer-is-an-immutable-global"
+process = "command"
+run = ["{out}/wasm-adopt{exe}"]
+stdin = "stack-immutable\n"
+claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
+false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_stack{library}" } }
+
+[[case]]
+name = "call-puts-back-the-stack-pointer-of-the-start-of-the-call-that-traps-not-of-the-instance"
+process = "command"
+run = ["{out}/wasm-adopt{exe}"]
+stdin = "stack-moved\n"
+claims = { status = 0, line = ["a call after a trap: it gives 960"] }
+false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_save{library}" } }
+
+[[case]]
 name = "wasm-adopt"
 run = ["{out}/wasm-adopt{exe}"]
 claims = { status = 0 }
@@ -763,12 +801,13 @@ rows = [
     { name = "instance_create-a-module-that-imports-a-private-memory-lent-none-refused", in = "", claims = { line = ["a module that imports a private memory: the instance has no private memory, so it has no header"] }, false = "lend-private" },
     { name = "instance_create-a-module-that-imports-a-private-memory-lent-one-made", in = "lend-private", claims = { line = ["a module that imports a private memory: made"] }, false = "" },
     { name = "instance_create-a-null-memory-refused", in = "", claims = { line = ["given a null shared memory: cannot give a module the memory it imports: the memory 'shared' is null"] }, false = "given-good" },
+    { name = "instance_create-a-null-private-memory-refused", in = "", claims = { line = ["given a null private memory: cannot give a module the memory it imports: the memory 'private' is null"] }, false = "given-good" },
     { name = "instance_create-the-private-memory-of-another-namespace-refused", in = "", claims = { line = ["given the private memory of another namespace, then again: cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "given-good" },
+    { name = "instance_create-another-namespace-is-refused-before-a-second-memory", in = "", claims = { line = ["given the private memory of another namespace, then again: cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "given-good" },
     { name = "instance_create-the-private-memory-2-times-refused", in = "", claims = { line = ["given the private memory 2 times: cannot give a module the memory it imports: the memory 'private' comes 2 times"] }, false = "given-good" },
     { name = "instance_create-a-header-of-another-size-is-refused-before-another-namespace", in = "", claims = { line = ["given a header of another size of another namespace: the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "given-good" },
     { name = "instance_create-a-module-that-imports-no-private-memory-made-with-none", in = "", claims = { line = ["a module lent no private memory: made"] }, false = "plain-private" },
-    { name = "call-leaves-an-export-__stack_pointer-that-is-no-global-after-a-trap-of-a-module-with-no-mutable-global", in = "", claims = { line = ["a function __stack_pointer after a trap: it gives 5"] }, false = "stack-globals" },
-    { name = "call-refuses-each-call-after-a-trap-of-a-module-with-a-mutable-global-and-no-global-__stack_pointer", in = "stack-globals", claims = { line = ["a function __stack_pointer after a trap: did not run: a trap left the stack of the module lower, and it exports no global __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }, false = "" },
+    { name = "call-leaves-an-export-__stack_pointer-that-is-no-global-after-a-trap-of-a-module-with-no-mutable-global", in = "", claims = { line = ["a call after a trap: it gives 5"] }, false = "stack-globals" },
     { name = "define_func-find-unset-fails-the-module-that-imports-it", in = "", claims = { line = ["a module that imports find, unset: made no instance: unknown import: `bridge::find` has not been defined"] }, false = "find-set" },
     { name = "define_func-find-set-answers-the-module-that-imports-it", in = "find-set", claims = { line = ["a module that imports find, set: answered 7"] }, false = "" },
     { name = "define_func-queued-unset-fails-the-module-that-imports-it", in = "", claims = { line = ["a module that imports queued, unset: made no instance: unknown import: `bridge::queued` has not been defined"] }, false = "queued-set" },

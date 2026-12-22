@@ -19,7 +19,7 @@ An instance that it cannot make fails the call, with `made no instance` and the 
 
 ## The stack pointer after a trap
 
-After a trap, `run` calls `wasm_mend_stack`, and it refuses each call of a lowered instance: `docs/intern/wasm_stack.c.md`.
+Before each call, `run` calls `wasm_save_stack`, and after a trap `wasm_mend_stack`. It refuses each call of a lowered instance: `docs/intern/wasm_stack.c.md`.
 
 `call` first reads how many bytes of stack the thread has left, with `os_thread_stack_left` of mosl.
 With less than `max_wasm_stack` and `stack_margin` together, it refuses the call before any wasm runs.

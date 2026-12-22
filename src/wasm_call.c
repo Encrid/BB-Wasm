@@ -66,6 +66,7 @@ static int run(const backend_func_t *f, int32_t *status, backend_err_t *err)
 
     if (i->lowered)
         return (wasm_fail(err, WASM_LOWERED, nullptr, nullptr));
+    wasm_save_stack(i);
     error = wasmtime_func_call(i->ctx, &f->func, nullptr, 0, &result, 1,
         &trap);
     if (!error && !trap) {

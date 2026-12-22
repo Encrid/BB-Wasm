@@ -8,8 +8,8 @@ This file checks the header of Bridge before `instance_create` makes an instance
 It reads `size` from it, and writes the line of `docs/extern/bridge_wasm.h.md`, *The size of the header*, for another size.
 With no private memory, it refuses the instance when the module imports one, and lets it be when the module does not.
 `imports_private` looks for an import of the field `private` among the imports of the module.
-`refuse_bare` writes the line for an instance with no private memory.
-A null private memory counts as no private memory.
+`refuse_bare` writes the line for an instance with no private memory, or for a null private memory.
+A null private memory is refused here, with the text of a null memory, before the header.
 
 ## The memories
 
@@ -23,7 +23,7 @@ BB-Native refuses with the same texts in the same order, so the same bad input g
 | Function | Result |
 | --- | --- |
 | `imports_private` | Gives whether the module imports a memory of the field `private`. |
-| `refuse_bare` | Writes the error for an instance with no private memory, and gives false. |
+| `refuse_bare` | Writes the error for an instance with no private memory, or for a null private memory, and gives false. |
 | `knows_header` | Gives whether the instance can make its header known, and writes the error if not. |
 | `take_one` | Gives whether one memory is good, marks its field as seen, and writes the error if not. |
 | `wasm_takes_memories` | Gives whether the header and each memory are good, and writes the error of the first fault. |

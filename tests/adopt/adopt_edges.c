@@ -258,8 +258,11 @@ static int edge_given(adopt_t *t)
         { "bridge", good ? "shared" : "private", t->memory } };
     backend_memory_import_t twice[2] = { { "bridge", "private", t->memory },
         { "bridge", good ? "shared" : "private", t->memory } };
+    backend_memory_import_t bare[2] = { { "bridge", "shared", t->memory },
+        { "bridge", "private", good ? t->memory : nullptr } };
 
     give_one(t, "a null shared memory", null, 148);
+    give_one(t, "a null private memory", bare, 148);
     give_one(t, "the private memory of another namespace, then again", other,
         148);
     give_one(t, "the private memory 2 times", twice, 148);
@@ -290,10 +293,13 @@ static int edge_plain(adopt_t *t)
 }
 
 /*
-** The export __stack_pointer of stack-func is a function, and no global, and
-** the module has no mutable global, so a trap leaves it, and it still runs.
-** stack-globals also has a mutable global that it does not export, so the
-** backend refuses each call after the trap.
+** Runs init, then fall, which traps, then after. The export __stack_pointer
+** of stack-func is a function, and the module has no mutable global, so after
+** still runs. stack-globals also has a mutable global that it does not export,
+** and stack-immutable exports an immutable one as __stack_pointer: the backend
+** refuses each call after the trap. init of stack-moved moves the stack
+** pointer from 1024 to 960 for good, and fall moves it to 900: after gives
+** the stack pointer that the backend puts back.
 */
 static int edge_stack(adopt_t *t)
 {
@@ -312,11 +318,11 @@ static int edge_stack(adopt_t *t)
             err.text));
     }
     (void)adopt_run(t, i, "init", &status);
-    if (adopt_run(t, i, "__stack_pointer", &status))
-        printf("a function __stack_pointer after a trap: %s\n", t->err.text);
+    (void)adopt_run(t, i, "fall", &status);
+    if (adopt_run(t, i, "after", &status))
+        printf("a call after a trap: %s\n", t->err.text);
     else
-        printf("a function __stack_pointer after a trap: it gives %d\n",
-            status);
+        printf("a call after a trap: it gives %d\n", status);
     t->api.instance_destroy(i);
     t->api.module_destroy(module);
     return (0);

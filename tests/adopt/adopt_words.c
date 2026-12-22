@@ -56,7 +56,11 @@ static const adopt_word_t ADOPT_WORDS[] = {
     { "plain-private", offsetof(adopt_in_t, plain_module), sizeof(char *), 0,
         MODULE_DIR "/twin-check.wasm" },
     { "stack-globals", offsetof(adopt_in_t, stack_module), sizeof(char *), 0,
-        MODULE_DIR "/stack-globals.wasm" }
+        MODULE_DIR "/stack-globals.wasm" },
+    { "stack-immutable", offsetof(adopt_in_t, stack_module), sizeof(char *),
+        0, MODULE_DIR "/stack-immutable.wasm" },
+    { "stack-moved", offsetof(adopt_in_t, stack_module), sizeof(char *), 0,
+        MODULE_DIR "/stack-moved.wasm" }
 };
 
 constexpr size_t ADOPT_WORD_COUNT = sizeof(ADOPT_WORDS) / sizeof(*ADOPT_WORDS);

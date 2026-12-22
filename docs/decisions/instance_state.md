@@ -65,12 +65,18 @@ A module of the SDK needs nothing more than option A. The copy takes its memory,
 A worker can always read its own state again from the world. Thus the limit of the copy is stated, and not checked.
 
 A trap ends a call before it puts `__stack_pointer` back. The build of this SDK exports that global, so `call` sets it back after a trap.
+`call` reads the global before each call, and not one time at the first call. So a stack that `init` or a switch of stacks moves stays moved.
+
+Only a mutable global of `i32`, or of `i64` for a memory of 64 bits, counts as the stack pointer. If the global does not take the value, the instance runs no more calls.
 A module of another toolchain can keep its stack pointer unexported. Then each trap that Bridge forgives keeps more of the stack, with no bound.
 
 The backend cannot read a global that is not exported, and cannot tell it from other state.
 So after one trap, that instance runs no more calls, if its module has a mutable global.
 The instance loses the frames of one trap at most. Bridge counts each refused call against `max_system_failures`.
 A module with no mutable global keeps no stack pointer in a global, so its calls go on after a trap.
+
+The limit: a module can keep a stack in its linear memory with no mutable global, for example at a fixed address. The backend cannot find such a stack, so a trap can leave it lower.
+clang, `zig cc` and Rust keep the stack pointer in a mutable global, so no module of these toolchains has this limit.
 
 | Choice after a trap | Why not |
 | --- | --- |
@@ -88,9 +94,16 @@ An instance with no private memory gets no accessor that reads the header, since
 BB-Wasm keeps option A and option D.
 `docs/extern/bridge_module.h.md`, *The own state of a split system*, states the limit of the copy for the module author.
 The case `instance_copy-leaves-a-mutable-global-that-is-not-exported` shows it.
-The case `call-puts-the-stack-pointer-back-after-a-trap` shows the stack pointer after a trap.
-The cases `call-refuses-each-call-after-a-trap-of-a-module-that-exports-no-__stack_pointer` and `call-refuses-each-call-after-a-trap-of-a-module-with-a-mutable-global-and-no-global-__stack_pointer` show the refusal.
 The case `instance_create-a-module-that-imports-no-private-memory-made-with-none` shows option D.
+
+These cases show the stack pointer after a trap. The false of each runs a build of the backend with one cut of `src/wasm_stack.c`: `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+- `call-puts-the-stack-pointer-back-after-a-trap`
+- `call-puts-back-the-stack-pointer-of-the-start-of-the-call-that-traps-not-of-the-instance`
+- `call-refuses-each-call-after-a-trap-of-a-module-with-a-mutable-global-and-no-global-__stack_pointer`
+- `call-refuses-each-call-after-a-trap-of-a-module-whose-__stack_pointer-is-an-immutable-global`
+
+The case `call-refuses-each-call-after-a-trap-of-a-module-that-exports-no-__stack_pointer` shows the refusal for a module of the SDK that is linked with no export.
 
 | Option | The condition that brings it back |
 | --- | --- |

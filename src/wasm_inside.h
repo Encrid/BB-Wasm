@@ -12,6 +12,27 @@
     #include "bridge_backend.h"
     #include "os.h"
 
+    #ifdef WASM_CUT_NO_RESTORE
+constexpr bool WASM_NO_RESTORE = true;
+    #else
+constexpr bool WASM_NO_RESTORE = false;
+    #endif
+    #ifdef WASM_CUT_NO_LOWER
+constexpr bool WASM_NO_LOWER = true;
+    #else
+constexpr bool WASM_NO_LOWER = false;
+    #endif
+    #ifdef WASM_CUT_STACK_OLD
+constexpr bool WASM_STACK_OLD = true;
+    #else
+constexpr bool WASM_STACK_OLD = false;
+    #endif
+    #ifdef WASM_CUT_SAVE_ONCE
+constexpr bool WASM_SAVE_ONCE = true;
+    #else
+constexpr bool WASM_SAVE_ONCE = false;
+    #endif
+
 constexpr uint32_t WASM_PAGE = 65'536;
 
 constexpr uint64_t WASM_FAR = (uint64_t)1 << 62;
@@ -140,6 +161,7 @@ int wasm_fail(backend_err_t *err, const char *what, wasmtime_error_t *error,
 
 int wasm_instantiate(backend_instance_t *i, backend_err_t *err);
 void wasm_keep_stack(backend_instance_t *i);
+void wasm_save_stack(backend_instance_t *i);
 void wasm_mend_stack(backend_instance_t *i);
 
 int wasm_read_settings(wasm_settings_t *s, const backend_setting_t *settings,
