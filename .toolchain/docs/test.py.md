@@ -72,6 +72,10 @@
 | `lanes_of(jobs, uses)` | Gives the lanes of the cases. The cases of the groups with the same uses are 1 lane. Each case of a group with no use is 1 lane. |
 | `one(config, values, outputs, group, index, case, broken, copies, counted, failing)` | Runs one case or table with the file of `seeds_file`. It gives the name, the verdict and the outputs of each case or row, after `seeded`. |
 | `told(named, ends, broken)` | Writes the verdict of each case or row, and the output of a run that failed. |
+| `probed_tree(args)` | Builds the tree of `--branches` with `changed`. |
+| `counted_tree(args)` | Builds the tree of `--leaks` with `changed`. |
+| `failing_of(args, config, values, groups, both)` | Builds the layer of `fail.py` if a case of the groups states `fail`, `sweep` or `hold`, and gives its outputs. With `both`, it reads each case and its false variant. |
+| `trees_built(args, config, values)` | For `--build`: builds the tree of `fail` if a case of the groups of the run, or its false variant, needs it. With `--branches` and `--leaks`, it builds their trees too. It gives the text `, and the trees <names>`, or nothing. |
 | `workers_of(args, config)` | Gives `--workers`, or `[test] workers`, or the count of the processors. It stops if the count is not 1 or more: `[test] workers and --workers are a count of 1 or more`. |
 | `narrowed(case, text)` | Gives a case whose name contains `text`, or a table with only its rows whose name contains it, or nothing. |
 | `chosen(groups, text)` | Gives only the cases and the rows whose name contains `text`. It stops if no case has it: `no case has <text> in its name`. |
@@ -95,8 +99,9 @@ Else `main` does these steps:
 1. It builds with `build`, which stops if the target does not run on this machine, and writes `the build took <seconds> s`. With `--toolchain`, it only calls `prepared` of `build.py`, and builds nothing.
    With `--toolchain`, the configuration has each target of `.toolchain/toolchain.toml`, so a test of the toolchain runs on each target.
 2. It stops if an artifact is not linked: `the cases need what is linked: <names>`.
-   With `--build`, it then writes `built <count> artifacts`, and ends. Thus a project can prove that each artifact builds, the test ones too, with no case.
-   `--build` stops with `--toolchain`, `--branches`, `--leaks` or `--break`: `--build builds each artifact and runs no case: it takes no --toolchain, --branches, --leaks or --break`.
+   With `--build`, it then builds the trees of `trees_built`, writes `built <count> artifacts`, and ends.
+   The line ends with `, and the trees <names>`, for example `, and the trees fail, branches`, when it built a tree. Thus a project can prove that each artifact builds, the test ones too, with no case.
+   `--build` stops with `--toolchain` or `--break`: `--build builds each artifact and runs no case: it takes no --toolchain or --break`.
 3. It reads the groups of `[test] cases` (the default is `tests/cases`). With `--toolchain`, it reads `.toolchain/tests/cases` of the repository `mc23t`.
 4. If there is no case, it writes `no case: <folder> holds no case`, and ends.
 5. With `--part`, it keeps only the groups of the named parts. With `--group`, it keeps only the named groups. With `-k`, it keeps only the cases whose name contains the text.
