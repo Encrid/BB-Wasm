@@ -113,7 +113,7 @@ A change of one of these files goes into both repositories.
 | Not used | Why | The condition that brings it back |
 | --- | --- | --- |
 | One header in Bridge | Bridge would know how each backend calls a module. | A third backend comes, and the two headers drift in spite of the twin modules. |
-| A context in each macro | Each function of a module would hand the context on. | A module calls Bridge from a thread of its own, where no export set the table. |
+| A context in each macro | Each function of a module would hand the context on. | A module of BB-Native calls Bridge from a thread of its own, where no export set the API table of BB-Native. |
 
 ## Forms that differ from BB-Native
 
