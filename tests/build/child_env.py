@@ -197,8 +197,10 @@ def kept_apart(root, tree, user, zig, how, broken):
 
 def bad(tree, user, what):
     given = {'toml': 'C:' + chr(92) + 'zig', 'relative': '../shared-cache', 'file': (tree.parent / 'a.c').as_posix(),
-             'empty': '', 'home': (user / '.cache' / 'zig').as_posix(),
-             'appdata': (user / 'AppData' / 'Local' / 'zig').as_posix(), 'profile': user.as_posix(), 'made': (tree.parent / 'a.c' / 'cache').as_posix()}
+             'empty': '', 'xdg': (user / '.cache' / 'zig').as_posix(), 'xdgset': (user / 'xdg' / 'zig').as_posix(),
+             'appdata': (user / 'AppData' / 'Local' / 'zig').as_posix(), 'profile': user.as_posix(),
+             'localset': (user / 'local' / 'zig').as_posix(), 'root': (user / '.cache').as_posix(),
+             'library': (user / 'Library' / 'Caches' / 'zig').as_posix(), 'nohome': (tree.parent / 'shared-cache').as_posix(), 'made': (tree.parent / 'a.c' / 'cache').as_posix()}
     if what == 'extra':
         return '[build]\nzig_global_cache = "%s"\nother = 1\n' % (tree.parent / 'shared-cache').as_posix()
     if what == 'number':
@@ -206,8 +208,16 @@ def bad(tree, user, what):
     return '[build]\nzig_global_cache = "%s"\n' % given[what]
 
 
+USER = ('xdg', 'xdgset', 'appdata', 'localset', 'profile', 'root', 'library')
+SET = {'xdgset': ('XDG_CACHE_HOME', 'xdg'), 'localset': ('LOCALAPPDATA', 'local')}
+NO_HOME = ('import pathlib\n'
+           'def nowhere(cls):\n'
+           '    raise RuntimeError("Could not determine home directory.")\n'
+           'pathlib.Path.home = classmethod(nowhere)\n')
+
+
 def fixed(tree, user, what):
-    folder = user / 'caches' / 'zig' if what in ('home', 'appdata', 'profile') else tree.parent / 'shared-cache'
+    folder = user / 'caches' / 'zig' if what in USER else tree.parent / 'shared-cache'
     return '[build]\nzig_global_cache = "%s"\n' % folder.as_posix()
 
 
@@ -220,9 +230,13 @@ def refused(tree, user, what, broken):
                   'set=[], part=None, toolchain=False))')
         command = [sys.executable, '-I', '-c', reader, str(tools), str(tree)]
     else:
-        tools.joinpath('cla.py').write_text('import shared\n' + PROBE, encoding='utf-8', newline='\n')
+        lost = NO_HOME if what == 'nohome' and broken != 'fixed' else ''
+        tools.joinpath('cla.py').write_text(lost + 'import shared\n' + PROBE, encoding='utf-8', newline='\n')
         command = [sys.executable, str(tools / 'cla.py'), sys.executable, '-c', 'pass']
-    done = subprocess.run(command, env=users(user, NAMES), capture_output=True, text=True, errors='replace')
+    env = users(user, NAMES)
+    if what in SET:
+        env[SET[what][0]] = str(user / SET[what][1])
+    done = subprocess.run(command, env=env, capture_output=True, text=True, errors='replace')
     return 'the local file %s: %s' % (what, (done.stdout + done.stderr).strip() or 'taken')
 
 
