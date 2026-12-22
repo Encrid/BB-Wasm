@@ -15,6 +15,7 @@ MACHINE = re.compile('|'.join((DRIVE, ROOTS, BASH, SHARE)))
 KEY = re.compile(r'[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+')
 HEADER = re.compile(r'\[\[?([^\[\]]+)\]\]?\s*(?:#.*)?')
 ASSIGNED = re.compile(r'([A-Za-z0-9_.-]+)\s*=')
+QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"' + r"|'[^']*'")
 
 
 def whole(text):
@@ -58,7 +59,8 @@ def key_lines(text, key):
             inside = '.'.join(one for one in (current, named.group(1)) if one) == key
         if inside:
             found.add(number)
-        depth += sum(bare.count(one) for one in '[{') - sum(bare.count(one) for one in ']}')
+        code = QUOTED.sub('', bare).split('#', 1)[0]
+        depth += sum(code.count(one) for one in '[{') - sum(code.count(one) for one in ']}')
     return found
 
 
