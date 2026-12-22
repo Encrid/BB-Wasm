@@ -766,3 +766,10 @@ process = "status"
 run = ["{python}", "{root}/tests/twin/lock.py", "{root}"]
 claims = { status = 0, has = ["the twin files match the lock"] }
 false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge@x86_64-windows-gnu"] }
+
+[[case]]
+name = "the twin lock refuses a false variant of the pin for a target that targets.toml lacks"
+process = "status"
+run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge@nosuch"]
+claims = { status = 2, has = ["lock.py: .toolchain/config/targets.toml has no target 'nosuch'"] }
+false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge@x86_64-windows-gnu"] }
