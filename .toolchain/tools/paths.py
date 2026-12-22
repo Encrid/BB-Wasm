@@ -12,35 +12,39 @@ MACHINE = re.compile(r'(?<![A-Za-z0-9_%])[A-Za-z]:(?:/|\\{1,2})(?=[A-Za-z0-9._~-
 def exceptions(root):
     listed = config(root).get('paths', {}).get('exception', [])
     for exception in listed:
-        if not exception.get('paths') or not exception.get('why'):
-            die('[[paths.exception]]: each exception states its paths and why')
-        exception['excused'] = 0
+        if not exception.get('paths') or not exception.get('texts') or not exception.get('why'):
+            die('[[paths.exception]]: each exception states its paths, its texts and why')
+        exception['used'] = set()
     return listed
 
 
-def excused(path, listed):
-    found = [exception for exception in listed if any(fnmatch.fnmatch(path, name) for name in exception['paths'])]
-    for exception in found:
-        exception['excused'] += 1
-    return bool(found)
+def excused(path, text, at, listed):
+    for exception in listed:
+        if not any(fnmatch.fnmatch(path, name) for name in exception['paths']):
+            continue
+        for allowed in exception['texts']:
+            if text.startswith(allowed, at):
+                exception['used'].add(allowed)
+                return True
+    return False
 
 
-def machine(path, data):
+def machine(path, data, listed):
     if b'\0' in data:
         return []
     text = data.decode('utf-8', 'replace')
     return [(path, text.count('\n', 0, m.start()) + 1, 'a path of a machine: %s' % m.group().strip())
-            for m in MACHINE.finditer(text)]
+            for m in MACHINE.finditer(text) if not excused(path, text, m.start(), listed)]
 
 
 def main():
     root = arguments().root
     listed = exceptions(root)
-    paths = [path for path in ours(root, tests=True) if not excused(path, listed)]
-    found = sorted(fault for path in paths for fault in machine(path, (root / path).read_bytes()))
+    paths = ours(root, tests=True)
+    found = sorted(fault for path in paths for fault in machine(path, (root / path).read_bytes(), listed))
     faults = ['%s:%d: %s' % fault for fault in found]
-    faults += ['[[paths.exception]] %s excuses no file' % ', '.join(exception['paths'])
-               for exception in listed if not exception['excused']]
+    faults += ['[[paths.exception]] %s: the text %s excuses nothing' % (', '.join(exception['paths']), allowed)
+               for exception in listed for allowed in exception['texts'] if allowed not in exception['used']]
     report(faults, len(paths))
 
 

@@ -483,6 +483,7 @@ A project writes it in `checks.toml` of `.toolchain/config`.
 | Key | Value |
 | --- | --- |
 | `paths` | The paths of the files. A path can contain `*`. |
+| `texts` | The made-up paths that the files may hold, each as it starts in the file. Write the colon as `\u003A`, so that the config holds no such path. |
 | `why` | The reason the files hold such a path. |
 
 For example:
@@ -490,6 +491,7 @@ For example:
 ```toml
 [[paths.exception]]
 paths = ["tests/cases/library.toml"]
+texts = ["Q\u003A/no-such-library"]
 why = "A case claims a made-up path of a library, which no machine holds."
 ```
 
