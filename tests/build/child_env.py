@@ -16,6 +16,14 @@ GLOBAL = re.compile(r'\.global_cache_dir = "((?:[^"\\]|\\.)*)"')
 OLD_FOLDER = ("\n\ndef folder():\n    return Path(os.environ.get('MC23T_LOCKS') or "
               "Path(tempfile.gettempdir()) / 'mc23t-locks')\n")
 GIT = ['git', '-c', 'user.name=case', '-c', 'user.email=case@example.invalid', '-c', 'commit.gpgsign=false']
+SPY = ('import os, runpy, subprocess, sys\n'
+       'real = subprocess.run\n'
+       'def spy(*given, **named):\n'
+       '    [print(name, os.environ.get(name, "")) for name in ("ZIG_GLOBAL_CACHE_DIR", "ZIG_LOCAL_CACHE_DIR")]\n'
+       '    return real(*given, **named)\n'
+       'subprocess.run = spy\n'
+       'sys.argv = sys.argv[1:]\n'
+       'runpy.run_path(sys.argv[0], run_name="__main__")\n')
 
 
 def patched(path, old, new):
@@ -117,19 +125,40 @@ def compiled(tree, user, zig, broken):
     return 'compile_one keeps its zig cache in the build tree: %s' % ('yes' if good else 'no')
 
 
-def kept_apart(tree, user, how, broken):
-    folder = tree.parent / 'shared-cache'
+def written(tree, text):
     (tree / '.toolchain' / 'config').mkdir(parents=True, exist_ok=True)
-    (tree / '.toolchain' / 'config' / 'toolchain.local.toml').write_text(
-        '[build]\nzig_global_cache = "%s"\n' % folder.as_posix(), encoding='utf-8', newline='\n')
+    (tree / '.toolchain' / 'config' / 'toolchain.local.toml').write_text(text, encoding='utf-8', newline='\n')
+
+
+def caches_seen(tree, out, cwd):
+    said = dict(line.split(' ', 1) for line in out.splitlines() if ' ' in line)
+    return [(cwd / said[name]) if name in said else None for name in ('ZIG_GLOBAL_CACHE_DIR', 'ZIG_LOCAL_CACHE_DIR')]
+
+
+def prepared_env(tree, user, root):
+    reader = ('import argparse, os, sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import build\n'
+              'names = ("ZIG_GLOBAL_CACHE_DIR", "ZIG_LOCAL_CACHE_DIR")\n'
+              'os.environ.update(dict.fromkeys(names, ""))\n'
+              'args = argparse.Namespace(root=Path(sys.argv[2]), target=None, debug=False, out=None, set=[], part=None,\n'
+              '                          toolchain=False)\n'
+              'try:\n    build.prepared(args)\nexcept SystemExit:\n    pass\n'
+              '[print(name, os.environ.get(name, "")) for name in names]')
+    return subprocess.run([sys.executable, '-I', '-c', reader, str(tree / '.toolchain' / 'tools'), str(root)],
+                          env=users(user, NAMES), cwd=root, capture_output=True, text=True, errors='replace').stdout
+
+
+def kept_apart(root, tree, user, zig, how, broken):
+    folder = tree.parent / 'shared-cache'
+    written(tree, '[build]\nzig_global_cache = "%s"\n' % ('../shared-cache' if how == 'relative' else folder.as_posix()))
     tools = tree / '.toolchain' / 'tools'
     if broken == 'ignored' and how == 'project':
-        patched(tree / 'project.py', "LOCAL = 'toolchain.local.toml'", "LOCAL = 'ignored.local.toml'")
-    if broken == 'ignored' and how == 'alone':
-        patched(tools / 'shared.py', "LOCAL = 'toolchain.local.toml'", "LOCAL = 'ignored.local.toml'")
-    if broken == 'ignored' and how == 'build':
-        patched(tools / 'build.py', "shared.caches(shared.HERE, config['build']['cache']).items()",
-                "{n: shared.HERE / config['build']['cache'] / l for n, l in CACHES.items()}.items()")
+        patched(tree / 'project.py', '    given = shared.local(root)\n', '    given = None\n')
+    if broken == 'ignored' and how in ('alone', 'compile_one'):
+        patched(tools / 'shared.py', '    given = local(root)\n', '    given = None\n')
+    if broken == 'cut' and how == 'build':
+        patched(tools / 'build.py', '    os.environ.update(caches_of(config, args.root))\n', '')
+    if broken == 'cwd' and how == 'relative':
+        patched(tools / 'shared.py', '    folder = root / given\n', '    folder = Path(given)\n')
     if broken == 'ignored' and how == 'config':
         patched(tools / 'shared.py', "if not path.name.endswith('.local.toml')]", "if True]")
     if how == 'config':
@@ -138,21 +167,68 @@ def kept_apart(tree, user, how, broken):
                              text=True, errors='replace').stdout
         good = 'cache' in out and 'zig_global_cache' not in out
         return 'the configuration of the project leaves out the local file: %s' % ('yes' if good else 'no')
-    names = ('ZIG_GLOBAL_CACHE_DIR', 'ZIG_LOCAL_CACHE_DIR')
+    cwd = tree.parent / 'elsewhere' / 'deep'
+    cwd.mkdir(parents=True, exist_ok=True)
     if how == 'build':
-        reader = ('import sys; sys.path.insert(0, sys.argv[1]); import build; '
-                  '[print(name, path) for name, path in build.caches_of({"build": {"cache": "build/zig-cache"}}, '
-                  'sys.argv[2]).items()]')
-        out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools), str(tree)], env=users(user, NAMES),
-                             cwd=tree, capture_output=True, text=True, errors='replace').stdout
+        out, cwd = prepared_env(tree, user, root), root
+    elif how == 'compile_one':
+        env = users(user, NAMES)
+        env['PATH'] = str(Path(zig).parent) + os.pathsep + env.get('PATH', '')
+        out = subprocess.run([sys.executable, '-I', '-c', SPY, str(tree / 'tools' / 'compile_one.py'), str(tree.parent / 'a.c')],
+                             env=env, cwd=cwd, capture_output=True, text=True, errors='replace').stdout
     else:
-        out = through(tree, how, users(user, NAMES), [sys.executable, '-I', '-c', READER, *names])
-    said = dict(line.split(' ', 1) for line in out.splitlines() if ' ' in line)
-    seen = {name: (tree / said[name]) if name in said else None for name in names}
-    good = bool(seen[names[0]]) and seen[names[0]].resolve() == folder.resolve() \
-        and bool(seen[names[1]]) and under(str(seen[names[1]]), tree / 'build' / 'zig-cache' / 'local')
+        reader = 'import os; [print(name, os.environ.get(name, "")) for name in ("ZIG_GLOBAL_CACHE_DIR", "ZIG_LOCAL_CACHE_DIR")]'
+        tools.joinpath('cla.py').write_text(('' if how == 'project' else 'import shared\n') + PROBE, encoding='utf-8',
+                                            newline='\n')
+        command = [sys.executable, str(tree / 'project.py'), 'cla'] if how == 'project' else [sys.executable, str(tools / 'cla.py')]
+        out = subprocess.run(command + [sys.executable, '-I', '-c', reader], env=users(user, NAMES), cwd=cwd,
+                             capture_output=True, text=True, errors='replace').stdout
+    seen = caches_seen(tree, out, cwd)
+    good = bool(seen[0]) and seen[0].resolve() == folder.resolve() \
+        and bool(seen[1]) and under(str(seen[1]), tree / 'build' / 'zig-cache' / 'local')
     return ('the global zig cache through %s is the folder of the local file, and the local cache stays in the '
             'tree: %s' % (how, 'yes' if good else 'no'))
+
+
+BAD = {'toml': '[build]\nzig_global_cache = "C:' + chr(92) + 'Users' + chr(92) + 'zig"\n',
+       'extra': '[build]\nzig_global_cache = "../shared-cache"\nother = 1\n',
+       'number': '[build]\nzig_global_cache = 5\n',
+       'file': '[build]\nzig_global_cache = "../a.c"\n',
+       'empty': '[build]\nzig_global_cache = ""\n'}
+
+
+def refused(tree, user, what, broken):
+    written(tree, '[build]\nzig_global_cache = "../shared-cache"\n' if broken == 'fixed' else BAD[what])
+    tools = tree / '.toolchain' / 'tools'
+    tools.joinpath('cla.py').write_text('import shared\n' + PROBE, encoding='utf-8', newline='\n')
+    done = subprocess.run([sys.executable, str(tools / 'cla.py'), sys.executable, '-c', 'pass'], env=users(user, NAMES),
+                          capture_output=True, text=True, errors='replace')
+    return 'the local file %s: %s' % (what, (done.stdout + done.stderr).strip() or 'taken')
+
+
+def ignored(root, tree, broken):
+    text = (root / '.gitignore').read_text(encoding='utf-8')
+    if broken == 'cut':
+        text = text.replace('/.toolchain/config/*.local.toml\n', '')
+    (tree / '.gitignore').write_text(text, encoding='utf-8', newline='\n')
+    written(tree, '[build]\nzig_global_cache = "../shared-cache"\n')
+    subprocess.run(GIT + ['init', '-q'], cwd=tree, check=True, capture_output=True)
+    done = subprocess.run(GIT + ['check-ignore', '-q', '.toolchain/config/toolchain.local.toml'], cwd=tree)
+    return 'git ignores the local file: %s' % ('yes' if done.returncode == 0 else 'no')
+
+
+def walked(tree, broken):
+    tools = tree / '.toolchain' / 'tools'
+    if broken == 'cut':
+        patched(tools / 'shared.py', "if not (name.endswith('.local.toml') and Path(folder) == root / '.toolchain' / 'config')]",
+                'if True]')
+    written(tree, '[build]\nzig_global_cache = "../shared-cache"\n')
+    reader = ('import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import shared; '
+              'print("\\n".join(shared.ours(Path(sys.argv[2]))))')
+    out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools), str(tree)], capture_output=True, text=True,
+                         errors='replace').stdout.split()
+    good = 'project.py' in out and '.toolchain/config/toolchain.local.toml' not in out
+    return 'the walk of a tree with no git leaves out the local file: %s' % ('yes' if good else 'no')
 
 
 def tracked(root, tree, broken):
@@ -195,7 +271,13 @@ def answer(root, zig, home, line):
     if kind == 'compile_one':
         return compiled(tree, user, zig, rest[0])
     if kind == 'apart':
-        return kept_apart(tree, user, rest[0], rest[1])
+        return kept_apart(root, tree, user, zig, rest[0], rest[1])
+    if kind == 'refused':
+        return refused(tree, user, rest[0], rest[1])
+    if kind == 'ignored':
+        return ignored(root, tree, rest[0])
+    if kind == 'walked':
+        return walked(tree, rest[0])
     if kind == 'tracked':
         return tracked(root, tree, rest[0])
     return locks(tree, user, rest[0])

@@ -36,7 +36,7 @@ sys.stderr.reconfigure(encoding='utf-8')
 
 CACHES = {'ZIG_GLOBAL_CACHE_DIR': 'global', 'ZIG_LOCAL_CACHE_DIR': 'local'}
 TEMPS = ('TMP', 'TEMP', 'TMPDIR')
-OUTSIDE = ('clean.py',)
+OUTSIDE = ('clean.py', 'project.py')
 LOCAL = 'toolchain.local.toml'
 
 
@@ -45,20 +45,28 @@ def die(why):
 
 
 def local(root=HERE):
-    path = root / '.toolchain' / 'config' / LOCAL
+    path, name = root / '.toolchain' / 'config' / LOCAL, '.toolchain/config/' + LOCAL
     if not path.is_file():
-        return {}
+        return None
     try:
         table = tomllib.loads(path.read_text(encoding='utf-8'))
     except (OSError, UnicodeDecodeError, ValueError) as error:
-        die('.toolchain/config/%s: %s' % (LOCAL, error))
+        die("%s is no TOML: %s. Write a path of Windows in '...', or with forward slashes" % (name, error))
     build = table.get('build', {})
     if set(table) - {'build'} or not isinstance(build, dict) or set(build) - {'zig_global_cache'}:
-        die('.toolchain/config/%s holds only [build] zig_global_cache' % LOCAL)
-    given = build.get('zig_global_cache', '')
+        die('%s holds only [build] zig_global_cache' % name)
+    if 'zig_global_cache' not in build:
+        return None
+    given = build['zig_global_cache']
     if not isinstance(given, str):
-        die('.toolchain/config/%s: zig_global_cache is the path of a folder' % LOCAL)
-    return {'zig_global_cache': given} if given else {}
+        die('%s: zig_global_cache is a text, the path of a folder' % name)
+    if not given.strip():
+        die('%s: zig_global_cache is empty: write the path of a folder, or remove the key' % name)
+    folder = root / given
+    if folder.exists() and not folder.is_dir():
+        die('%s: zig_global_cache names %s, which is a file and not a folder' % (name, folder.resolve().as_posix()))
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
 
 
 def caches(root=HERE, cache=None):
@@ -66,9 +74,9 @@ def caches(root=HERE, cache=None):
         whole = root / '.toolchain' / 'toolchain.toml'
         cache = tomllib.loads(whole.read_text(encoding='utf-8')).get('build', {}).get('cache', 'build/zig-cache')
     found = {name: root / cache / leaf for name, leaf in CACHES.items()}
-    given = local(root).get('zig_global_cache')
+    given = local(root)
     if given:
-        found['ZIG_GLOBAL_CACHE_DIR'] = root / given
+        found['ZIG_GLOBAL_CACHE_DIR'] = given
     return found
 
 
@@ -380,7 +388,8 @@ def ours(root, tests=False):
         for folder, subfolders, names in os.walk(root):
             subfolders[:] = [name for name in subfolders
                              if name != '__pycache__' and not (name == 'build' and Path(folder) == root)]
-            found += [(Path(folder) / name).relative_to(root).as_posix() for name in names]
+            found += [(Path(folder) / name).relative_to(root).as_posix() for name in names
+                      if not (name.endswith('.local.toml') and Path(folder) == root / '.toolchain' / 'config')]
     left_out = ('.toolchain/tests/',) if tests else ('tests/', '.toolchain/tests/')
     return [path for path in found if path and not path.startswith(left_out) and (root / path).is_file()]
 

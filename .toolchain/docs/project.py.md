@@ -59,9 +59,15 @@ The case `tests/build/child_env.py` proves it with the grandchildren of zig and 
 
 ## The settings of one machine
 
-`toolchain.local.toml` in `.toolchain/config` holds the settings of one machine. git ignores it, and `layout.py` refuses it as a tracked file.
+`toolchain.local.toml` in `.toolchain/config` holds the settings of one machine.
+The line `/.toolchain/config/*.local.toml` of `.gitignore` makes git ignore it. It covers the folder `.toolchain/config` only, not its subfolders.
+`layout.py` refuses a tracked file whose name ends with `.local.toml`, in each folder.
+With no git, the walk of `ours` in `shared.py` leaves it out too.
+
 It holds one key: `zig_global_cache` of `[build]`, the folder of the global cache of zig.
-A path that is not whole is from the folder of `project.py`.
+A path that is not whole is from the folder of `project.py`, not from the folder where the command runs.
+If the folder is not there, `local` of `shared.py` makes it.
+`project.py` and the tools read the file with that same function. So they take and refuse the same values.
 
 ```toml
 [build]
@@ -72,7 +78,16 @@ With the key, the worktrees and clones of a machine share 1 global cache of zig.
 
 The local cache of zig stays in the tree. With no file, the global cache is in the tree too.
 The configuration of the project does not read a file of `.toolchain/config` whose name ends with `.local.toml`.
-The case `tests/build/child_env.py` proves it through `project.py`, through a tool alone and through `build.py`. Its false rows ignore the file.
+
+A tool stops with one of these messages, after the path of the file from the root:
+
+- `is no TOML: <error>. Write a path of Windows in '...', or with forward slashes`: a backslash in `"..."` starts an escape of TOML;
+- `holds only [build] zig_global_cache`;
+- `: zig_global_cache is a text, the path of a folder`;
+- `: zig_global_cache is empty: write the path of a folder, or remove the key`;
+- `: zig_global_cache names <path>, which is a file and not a folder`.
+
+The case `tests/build/child_env.py` proves it through `project.py`, through a tool alone, through `prepared` of `build.py`, and through `compile_one.py` where the project has it. Its rows also prove each refusal, a path from the folder of `project.py`, the line of `.gitignore` and the walk with no git. Each false row cuts what it proves.
 
 ## Options
 
