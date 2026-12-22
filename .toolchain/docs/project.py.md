@@ -71,7 +71,7 @@ The home folder itself is refused. Each cache folder of the user is refused, wit
 Thus the setting cannot bring back the cache of the user.
 The cache folders are `LOCALAPPDATA` (else `AppData/Local` of the home folder), `XDG_CACHE_HOME` (else `.cache` of the home folder) and `Library/Caches` of the home folder.
 A project and its cache can be in the home folder, out of these folders.
-On Windows and macOS, the file system ignores case, so the paths are compared without case.
+On Windows and macOS, `shared.py` compares the paths without case, as the usual file system of these systems ignores case.
 
 A folder outside the project is the purpose of the key, so it is allowed.
 `build.py` makes the folder when a build needs it. `check` and `layout` do not make it.
@@ -99,9 +99,10 @@ A tool stops with one of these messages, after the path of the file from the roo
 - `: zig_global_cache is empty: write the path of a folder, or remove the key`;
 - `: zig_global_cache is <path>, a relative path: write the absolute path of a folder`;
 - `: zig_global_cache names <path>, which is the home folder or in a cache folder of the user: write a folder outside them`;
-- `the home folder of the user is not known (<error>): set HOME, or USERPROFILE on Windows`;
 - `: zig_global_cache names <path>, which is a file and not a folder`;
 - `: zig_global_cache names <path>, and the folder cannot be made: <error>`, from `build.py`.
+
+When Python cannot find the home folder, a tool stops with no path of a file: `the home folder of the user is not known (<error>): set HOME, or USERPROFILE on Windows`.
 
 The case `tests/build/child_env.py` proves it through `project.py`, through a tool alone, through `prepared` of `build.py`, and through `compile_one.py` where the project has it. Its rows also prove each refusal, the line of `.gitignore` and the walk with no git. Each false row cuts what it proves.
 

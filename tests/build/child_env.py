@@ -200,7 +200,8 @@ def bad(tree, user, what):
              'empty': '', 'xdg': (user / '.cache' / 'zig').as_posix(), 'xdgset': (user / 'xdg' / 'zig').as_posix(),
              'appdata': (user / 'AppData' / 'Local' / 'zig').as_posix(), 'profile': user.as_posix(),
              'localset': (user / 'local' / 'zig').as_posix(), 'root': (user / '.cache').as_posix(),
-             'library': (user / 'Library' / 'Caches' / 'zig').as_posix(), 'nohome': (tree.parent / 'shared-cache').as_posix(), 'made': (tree.parent / 'a.c' / 'cache').as_posix()}
+             'library': (user / 'Library' / 'Caches' / 'zig').as_posix(), 'appfall': (user / 'AppData' / 'Local' / 'zig').as_posix(),
+             'case': (user / '.CACHE' / 'zig').as_posix(), 'nohome': (tree.parent / 'shared-cache').as_posix(), 'made': (tree.parent / 'a.c' / 'cache').as_posix()}
     if what == 'extra':
         return '[build]\nzig_global_cache = "%s"\nother = 1\n' % (tree.parent / 'shared-cache').as_posix()
     if what == 'number':
@@ -208,7 +209,9 @@ def bad(tree, user, what):
     return '[build]\nzig_global_cache = "%s"\n' % given[what]
 
 
-USER = ('xdg', 'xdgset', 'appdata', 'localset', 'profile', 'root', 'library')
+USER = ('xdg', 'xdgset', 'appdata', 'localset', 'profile', 'root', 'library', 'appfall', 'case')
+FOLDED = os.name == 'nt' or sys.platform == 'darwin'
+FOLD = "    return text.casefold() if sys.platform == 'darwin' or os.name == 'nt' else text\n"
 SET = {'xdgset': ('XDG_CACHE_HOME', 'xdg'), 'localset': ('LOCALAPPDATA', 'local')}
 NO_HOME = ('import pathlib\n'
            'def nowhere(cls):\n'
@@ -233,11 +236,19 @@ def refused(tree, user, what, broken):
         lost = NO_HOME if what == 'nohome' and broken != 'fixed' else ''
         tools.joinpath('cla.py').write_text(lost + 'import shared\n' + PROBE, encoding='utf-8', newline='\n')
         command = [sys.executable, str(tools / 'cla.py'), sys.executable, '-c', 'pass']
+    if broken == 'flipped':
+        patched(tools / 'shared.py', FOLD, FOLD.replace('text.casefold() if', 'text if').replace('else text', 'else text.casefold()'))
     env = users(user, NAMES)
     if what in SET:
         env[SET[what][0]] = str(user / SET[what][1])
+    if what == 'appfall':
+        env.pop('LOCALAPPDATA', None)
     done = subprocess.run(command, env=env, capture_output=True, text=True, errors='replace')
-    return 'the local file %s: %s' % (what, (done.stdout + done.stderr).strip() or 'taken')
+    said = 'the local file %s: %s' % (what, (done.stdout + done.stderr).strip() or 'taken')
+    if what != 'case' or broken == 'fixed':
+        return said
+    good = ('which is the home folder or in a cache folder of the user' in said) == FOLDED
+    return '%s\nthe case of the path counts as this system counts it: %s' % (said, 'yes' if good else 'no')
 
 
 def gitless(tree, user, broken):
