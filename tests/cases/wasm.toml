@@ -27,7 +27,7 @@ name = "BRIDGE_ACC-the-accessors-merged-in"
 process = "command"
 run = ["{wasm_dis}", "{out}/wasm/mover.wasm", "{wasm_features}"]
 claims = { matches = ["\\(module"], lacks = ["acc_"] }
-false = { run = ["{wasm_dis}", "{out}/obj/mover.raw.wasm", "{wasm_features}"] }
+false = { run = ["{wasm_dis}", "{out}/obj/wasm/mover.wasm.raw.wasm", "{wasm_features}"] }
 
 [[case]]
 name = "simd-a-loop-over-its-own-memory-vectorized"
@@ -41,7 +41,7 @@ name = "isolate.imports-shared-memory-refused-at-build"
 process = "command"
 run = ["{python}", "{toolchain}/tools/wasm_guard.py", "{out}/wasm/importsshared.wasm"]
 claims = { status = 1, has = ["is refused: it imports the memory 'bridge.shared'"] }
-false = { run = ["{python}", "{toolchain}/tools/wasm_guard.py", "{out}/obj/mover.raw.wasm"] }
+false = { run = ["{python}", "{toolchain}/tools/wasm_guard.py", "{out}/obj/wasm/mover.wasm.raw.wasm"] }
 
 [[case]]
 name = "isolate.imports-a-tag-refused-at-build"
