@@ -99,7 +99,7 @@ jobs:
           python-version: '3.13'
       - name: Twin lock against BB-Native
         env:
-          BRANCH: ${{ github.head_ref }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
         run: python tests/twin/lock.py . --other Encrid/BB-Native "$BRANCH"
   check:
     needs: [gate, twin]

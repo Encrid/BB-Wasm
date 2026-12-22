@@ -32,6 +32,9 @@ static bool led(const char *text, int at)
 ** the backend follows a lead of Bridge. Gives -1 when the text has none. The
 ** detail ends at the next "; ", or at the end. The rest is the text of Bridge,
 ** and stays as it is.
+** BB-Wasm does not name a failed check yet, so the mask also hides which check
+** failed: the sections list-16 and list-17 are the same. The import
+** bridge.fail of BB-Wasm names the check, and then no failed check is masked.
 */
 int twin_fault_at(const char *text, int len)
 {
