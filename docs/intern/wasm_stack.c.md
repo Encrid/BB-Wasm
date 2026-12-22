@@ -20,6 +20,14 @@ After a trap, `wasm_mend_stack` sets `lowered` when the count is not 0 and no st
 Then `run` of `src/wasm_call.c` refuses each later call of the instance with the message `WASM_LOWERED` of `src/wasm_inside.h`.
 Thus each such instance loses at most the frames of one trap.
 
+A module can keep a stack in its memory with no mutable global, for example at a fixed address. The backend cannot find that stack, so a trap can leave it lower.
+clang, `zig cc` and Rust keep the stack pointer in a mutable global, so their modules do not have this limit.
+
+| Not used after a trap | Why |
+| --- | --- |
+| Make a new instance | It loses the own state of the module, and a reload already does it. |
+| Find the global by the name section | The C API of wasmtime reaches a global only through an export. |
+
 ## The cuts
 
 `src/wasm_inside.h` makes a constant of each of 4 defines, false unless the build sets the define. Each test build of `.toolchain/config/artifacts.toml` sets one, and a case runs it as its false:

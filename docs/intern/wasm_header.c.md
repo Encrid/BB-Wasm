@@ -11,6 +11,9 @@ With no private memory, it refuses the instance when the module imports one, and
 `refuse_bare` writes the line for an instance with no private memory, or for a null private memory.
 A null private memory is refused here, with the text of a null memory, before the header.
 
+BB-Native refuses each instance with no private memory. BB-Wasm runs it when the module imports none, since such a module reaches no cell.
+Refuse it here too only if Bridge reads the header of each instance, or an accessor reads the header with no import of the module.
+
 ## The memories
 
 `wasm_takes_memories` calls `knows_header` first, and runs before the store gets a memory.
