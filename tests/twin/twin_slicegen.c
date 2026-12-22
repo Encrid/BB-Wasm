@@ -58,7 +58,7 @@ static bool slice_rule(uint32_t split, uint32_t rows)
     return (at == rows && slice_count == (split ? split : 1u));
 }
 
-static void slice_load(host_t *h, uint32_t split, uint32_t rows)
+static void slice_load(twin_t *h, uint32_t split, uint32_t rows)
 {
     bridge_artifact_t a;
     bridge_setting_t given = { .key = "rows", .kind = BRIDGE_INT,
@@ -69,10 +69,10 @@ static void slice_load(host_t *h, uint32_t split, uint32_t rows)
     a.cfg.split = (uint8_t)split;
     a.cfg.settings = &given;
     a.cfg.setting_count = 1;
-    host_load(h, &a);
+    twin_load(h, &a);
 }
 
-void test_run_slicegen(host_t *h, uint64_t seed)
+void test_run_slicegen(twin_t *h, uint64_t seed)
 {
     uint64_t s = seed;
     uint32_t split = twin_gen_next(&s) % 7;
@@ -83,11 +83,11 @@ void test_run_slicegen(host_t *h, uint64_t seed)
     h->cfg.phase_count = 2;
     h->cfg.threads = 4;
     h->sink = slice_hear;
-    if (host_open(h))
+    if (twin_open(h))
         return;
     slice_load(h, split, rows);
     test_run_phases(h, TEST_SLICEGEN_PHASES, 2);
-    host_close(h);
+    twin_close(h);
     printf("the slice rule %s for seed %llu: split %u, rows %u, %u slices\n",
         slice_rule(split, rows) ? "held" : "failed",
         (unsigned long long)seed, split, rows, slice_count);

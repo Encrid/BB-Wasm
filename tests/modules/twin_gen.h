@@ -36,6 +36,38 @@ static inline uint32_t twin_gen_next(uint64_t *s)
     return ((uint32_t)((z ^ (z >> 31)) >> 32));
 }
 
+/*
+** The value that frame writes to row k of the span: part 0 is x, 1 is y and 2
+** is by. A float takes the value as a whole number, so it is exact.
+*/
+static inline uint32_t twin_gen_value(uint32_t frame, uint32_t k,
+    uint32_t part)
+{
+    return (frame * 64u + k * 4u + part + 1u);
+}
+
+/* The value that init gives to row i of the span, for the part as above. */
+static inline uint32_t twin_gen_start(uint64_t seed, uint32_t i, uint32_t part)
+{
+    return ((uint32_t)(seed % 1'000u) * 64u + i * 4u + part + 100'000u);
+}
+
+/*
+** Mixes bytes into a sum of FNV-1a. A call that reads nothing keeps the
+** basis.
+*/
+static inline uint32_t twin_gen_mix(uint32_t sum, const void *bytes,
+    uint32_t len)
+{
+    const uint8_t *b = bytes;
+
+    for (uint32_t k = 0; k < len; k++)
+        sum = (sum ^ b[k]) * 16'777'619u;
+    return (sum);
+}
+
+constexpr uint32_t TWIN_GEN_BASIS = 2'166'136'261u;
+
 static inline uint32_t twin_gen_rows(uint32_t table)
 {
     return (table == 0 ? TWIN_GEN_ROWS : 1u);
@@ -49,6 +81,22 @@ static inline uint32_t twin_gen_pick(uint32_t choice, uint32_t rows)
     return (values[choice % 6]);
 }
 
+/*
+** Makes the call copy a span that has cells: a write names slot 0 and a read
+** slot 0 or 1, in table 0, with a field that the slot holds, and 1 or more
+** rows in the table. Half of the calls are made so.
+*/
+static inline twin_call_t twin_gen_span(twin_call_t c, uint64_t *s)
+{
+    c.table = 0;
+    c.slot = c.op % 2 == 1 ? 0 : twin_gen_next(s) % 2;
+    if (c.slot == 1 && (c.field == 1 || c.op >= 4))
+        c.field = 2;
+    c.first = twin_gen_next(s) % TWIN_GEN_ROWS;
+    c.count = 1 + twin_gen_next(s) % (TWIN_GEN_ROWS - c.first);
+    return (c);
+}
+
 static inline twin_call_t twin_gen_call(uint64_t seed, uint32_t i)
 {
     uint64_t s = seed * 0x1'0000'0001u + i;
@@ -60,7 +108,7 @@ static inline twin_call_t twin_gen_call(uint64_t seed, uint32_t i)
         c.slot = 3;
     c.first = twin_gen_pick(twin_gen_next(&s), rows);
     c.count = twin_gen_pick(twin_gen_next(&s), rows);
-    return (c);
+    return (twin_gen_next(&s) % 2 ? twin_gen_span(c, &s) : c);
 }
 
 static inline uint32_t twin_gen_width(const twin_call_t *c)

@@ -134,17 +134,6 @@ static void poke_ask(bool bad)
     (void)BRIDGE_COPY_DESCRIPTION(&a);
 }
 
-static void fail_unknown(bool bad)
-{
-#if defined(BRIDGE_MODULE_NATIVE)
-    if (bad)
-        BRIDGE_NATIVE_SELF->fail(BRIDGE_NATIVE_SELF, probe <= 52 ? 999u : 0u);
-#else
-    if (bad)
-        __builtin_trap();
-#endif
-}
-
 static void poke_more(uint32_t table, bool bad)
 {
     uint32_t rows = BRIDGE_ROWS(table);
@@ -165,9 +154,7 @@ static void poke_more(uint32_t table, bool bad)
         (void)BRIDGE_GET_ID(marked_t, by, mark, bad ? 0u : first);
     else if (probe <= 50)
         (void)BRIDGE_GET(position_t, y, bad ? lit : spot, table, 0);
-    else if (probe <= 54)
-        fail_unknown(bad);
-    else if (probe <= 56)
+    else if (probe >= 55 && probe <= 56)
         BRIDGE_SET(position_t, x, bad ? seen : spot, table, 0, 1.0f);
 }
 

@@ -15,11 +15,11 @@ steps = [
     { run = ["{wasm_as}", "{sources}", "{wasm_features}", "{flags}", "-o", "{output}"] },
 ]
 
-[kinds.wasm_blind]
-output = "{name}.wasm"
+[kinds.wasm_cut]
+output = "acc.wasm"
 steps = [
-    { run = ["{python}", "{root}/tests/twin/blind.py", "{sources}", "{work}.blind", "{flags}"] },
-    { run = ["{wasm_as}", "{work}.blind/bridge_wasm.wat", "{wasm_features}", "-o", "{output}"] },
+    { run = ["{python}", "{root}/tests/cut.py", "{sources}", "{work}.wat", "{flags}"] },
+    { run = ["{wasm_as}", "{work}.wat", "{wasm_features}", "-o", "{output}"] },
 ]
 
 [kinds.wasm_module]
@@ -42,11 +42,4 @@ dump = ["{zig}", "cc", "{wasm_compile}", "-Wno-unused-command-line-argument", "{
 each = { run = ["{zig}", "cc", "-c", "{wasm_compile}", "{flags}", "{defines}", "{include}", "{source}", "-MD", "-MF", "{deps}", "-o", "{object}"] }
 steps = [
     { run = ["{zig}", "build-lib", "-static", "-target", "wasm32-freestanding", "{strip}", "-femit-bin={output}", "{objects}"] },
-]
-
-[kinds.blind_include]
-output = "{name}/bridge_module.h"
-steps = [
-    { run = ["{python}", "{root}/tests/twin/blind.py", "{sources}", "{out}/built/{name}", "{flags}"] },
-    { copy = ["{out}/built/{name}/bridge_module.h", "{output}"] },
 ]
