@@ -100,7 +100,7 @@ The choices start from option D. Each one names the need that it serves.
 | `BRIDGE_SORTED_ID` traps on an index past the count, and on a list outside the scratch arena. | Explicit |
 | The key reads as `BRIDGE_GET` and `BRIDGE_GET_ID` do, so their traps hold. | Explicit |
 
-The cases are `BRIDGE_SORT-each-key-sorted-and-ties-by-id` and the other cases of `BRIDGE_SORT` and `BRIDGE_SORTED_ID` in `tests/cases/wasm.toml`. They give the same bytes as the twin cases of BB-Native.
+The cases are `BRIDGE_SORT-each-key-sorted-and-ties-by-id` and the other cases of `BRIDGE_SORT` and `BRIDGE_SORTED_ID` in `tests/cases/twin.toml`. BB-Native runs the same file, so the two backends give the same lines.
 
 ## 8. Conclusion
 

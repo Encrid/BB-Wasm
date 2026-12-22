@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "cases.h"
+#include "twin_host.h"
 
 static const bridge_setting_t TEST_TWIN[4][3] = {
     { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
@@ -62,7 +62,7 @@ void test_run_twin(host_t *h)
 
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:twin@0.1.0", "twin");
+    twin_state(&a, "game:twin@0.1.0", "twin");
     a.cfg.spawns = 8;
     a.cfg.persistent = 64;
     a.cfg.settings = TEST_TWIN[*h->arg - '0'];
@@ -87,7 +87,7 @@ void test_run_reach(host_t *h)
     h->cfg.budget.direct_indexed = 1;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:reach@0.1.0", "twin-reach");
+    twin_state(&a, "game:reach@0.1.0", "twin-reach");
     a.cfg.spawns = 8;
     a.cfg.settings = TEST_REACH[*h->arg - '0'];
     a.cfg.setting_count = 1;
@@ -114,7 +114,7 @@ void test_run_check(host_t *h)
     h->cfg.budget.direct_indexed = 1;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:check@0.1.0", "twin-check");
+    twin_state(&a, "game:check@0.1.0", "twin-check");
     a.cfg.spawns = 8;
     a.cfg.persistent = 64;
     a.cfg.settings = &probe;
@@ -139,7 +139,7 @@ void test_run_sort(host_t *h)
     h->cfg.budget.sparse_sets = 1;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:sort@0.1.0", "twin-sort");
+    twin_state(&a, "game:sort@0.1.0", "twin-sort");
     a.cfg.spawns = 8;
     a.cfg.settings = &repeat;
     a.cfg.setting_count = 1;
@@ -160,7 +160,7 @@ void test_run_walk(host_t *h)
     h->cfg.phase_count = 2;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:walk@0.1.0", "twin-walk");
+    twin_state(&a, "game:walk@0.1.0", "twin-walk");
     a.cfg.spawns = 8;
     a.cfg.settings = &mode;
     a.cfg.setting_count = 1;
@@ -184,11 +184,11 @@ void test_run_lookup(host_t *h)
     h->cfg.phase_count = 1;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:hold@0.1.0", "twin-hold");
+    twin_state(&a, "game:hold@0.1.0", "twin-hold");
     a.cfg.settings = &far;
     a.cfg.setting_count = 1;
     host_load(h, &a);
-    host_state_wasm(&a, "game:find@0.1.0", "twin-find");
+    twin_state(&a, "game:find@0.1.0", "twin-find");
     a.cfg.settings = asks;
     a.cfg.setting_count = 2;
     host_load(h, &a);
@@ -210,7 +210,7 @@ void test_run_sched(host_t *h)
     h->cfg.phase_count = 2;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:sched@0.1.0", "twin-sched");
+    twin_state(&a, "game:sched@0.1.0", "twin-sched");
     a.cfg.spawns = 8;
     a.cfg.settings = given;
     a.cfg.setting_count = 3;
@@ -236,7 +236,7 @@ void test_run_query(host_t *h)
     h->cfg.track_changes = (enum bridge_flag)(h->arg[0] - '0');
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:query@0.1.0", "twin-query");
+    twin_state(&a, "game:query@0.1.0", "twin-query");
     a.cfg.spawns = 8;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
@@ -261,7 +261,7 @@ void test_run_ref(host_t *h)
     h->cfg.budget.references = h->arg[0] == '1' ? 64 : BRIDGE_NONE;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:ref@0.1.0", "twin-ref");
+    twin_state(&a, "game:ref@0.1.0", "twin-ref");
     a.cfg.spawns = 16;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;
