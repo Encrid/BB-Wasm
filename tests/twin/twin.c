@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #include "twin_host.h"
+#include "twin_thread.h"
 
 static const bridge_setting_t TEST_TWIN[4][3] = {
     { { .key = "step", .kind = BRIDGE_INT, .v = { .i = 3 } },
@@ -174,7 +175,7 @@ static const char *const TEST_FIND_PHASES[] = { "look", "look" };
 void test_run_lookup(twin_t *h)
 {
     bridge_artifact_t a;
-    bridge_setting_t far = { .key = "far", .kind = BRIDGE_INT,
+    bridge_setting_t reach = { .key = "far", .kind = BRIDGE_INT,
         .v = { .i = h->arg[2] - '0' } };
     bridge_setting_t asks[2] = { { .key = "ask", .kind = BRIDGE_INT,
         .v = { .i = h->arg[0] - '0' } }, { .key = "index",
@@ -185,7 +186,7 @@ void test_run_lookup(twin_t *h)
     if (twin_open(h))
         return;
     twin_state(&a, "game:hold@0.1.0", "twin-hold");
-    a.cfg.settings = &far;
+    a.cfg.settings = &reach;
     a.cfg.setting_count = 1;
     twin_load(h, &a);
     twin_state(&a, "game:find@0.1.0", "twin-find");
@@ -198,6 +199,18 @@ void test_run_lookup(twin_t *h)
 
 static const char *const TEST_SCHED_PHASES[] = { "idle", "work" };
 
+static twin_t *test_sched_host;
+
+static void test_sched_away(void)
+{
+    test_run_phases(test_sched_host, TEST_SCHED_PHASES + 1, 1);
+}
+
+/*
+** Loads the module sched with the idle, the run and the mark of the digits of
+** the argument, and runs one frame. A letter t after them runs the phase work
+** once more from another thread.
+*/
 void test_run_sched(twin_t *h)
 {
     bridge_artifact_t a;
@@ -216,6 +229,10 @@ void test_run_sched(twin_t *h)
     a.cfg.setting_count = 3;
     twin_load(h, &a);
     test_run_phases(h, TEST_SCHED_PHASES, 2);
+    if (h->arg[3] == 't') {
+        test_sched_host = h;
+        run_on_another_thread(test_sched_away);
+    }
     twin_close(h);
 }
 

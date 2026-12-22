@@ -1,63 +1,76 @@
-== edge-90b
+== edge-30
 game:edge@0.1.0: loaded
 act 1 gives 0
-record[6] game:edge@0.1.0/name: named 2 7
 act 2 gives 0
-record[3] -/-: module 'game:edge@0.1.0' was not reloaded: type 'game:Named' has another component layout here, and 1 rows would lose 'game:Named.b'. A reload that accepts that states each among its losses 0 0
-reload: 1
-record[6] game:edge@0.1.0/name: named 3 7
+record[6] game:edge@0.1.0/act: husk alive and holds 1 1
+record[6] game:edge@0.1.0/act: husk stamp 3 0
 act 3 gives 0
-record[6] game:edge@0.1.0/name: named 4 7
+record[6] game:edge@0.1.0/act: husk after the detach 4 0
 act 4 gives 0
 alive
-== edge-65
-game:edge@0.1.0: loaded
-record[6] game:edge@0.1.0/first: heard 1 1
-record[6] game:edge@0.1.0/second: heard 1 2
-act 1 gives 0
-act 2 gives 0
-act 3 gives 0
-act 4 gives 0
-alive
-== edge-66
-record[3] -/-: module 'game:edge@0.1.0' did not load: 'game:edge:first' and 'game:edge:second' both touch 'game:Hold' at the barrier, one of them writing it, and their module states no order of them 0 0
-game:edge@0.1.0: not loaded
-act 1 gives 0
-act 2 gives 0
-act 3 gives 0
-act 4 gives 0
-alive
-== edge-85
+== edge-40
 game:edge@0.1.0: loaded
 act 1 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 2 2
-record[6] game:edge@0.1.0/look: pocket 1 5
+record[6] game:edge@0.1.0/act: queued 24 3
+record[6] game:edge@0.1.0/act: queued the value 0 1
 act 2 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 3 2
-record[6] game:edge@0.1.0/look: pocket 1 5
 act 3 gives 0
-record[6] game:edge@0.1.0/look: list 2 7
-record[6] game:edge@0.1.0/look: room 4 2
-record[6] game:edge@0.1.0/look: pocket 1 5
 act 4 gives 0
 alive
-== clone-13
-game:clone@0.1.0: loaded
-act
-act
-record[6] game:clone@0.1.0/act: cloned 2 1
-act
-record[6] game:clone@0.1.0/act: copy and source have stamp 0 1
-record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+== edge-42
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: queued 40 4
+record[6] game:edge@0.1.0/act: queued the value 16 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
 alive
-== clone-14
-game:clone@0.1.0: loaded
-act
-act
-record[6] game:clone@0.1.0/act: cloned 2 1
-act
-record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
-record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+== edge-50
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: on_clone of stamp and kinds 1 1
+record[6] game:edge@0.1.0/act: kinds described 820 15
+record[6] game:edge@0.1.0/act: field 0 1
+record[6] game:edge@0.1.0/act: field 1 2
+record[6] game:edge@0.1.0/act: field 2 3
+record[6] game:edge@0.1.0/act: field 3 4
+record[6] game:edge@0.1.0/act: field 4 5
+record[6] game:edge@0.1.0/act: field 5 6
+record[6] game:edge@0.1.0/act: field 6 7
+record[6] game:edge@0.1.0/act: field 7 8
+record[6] game:edge@0.1.0/act: field 8 9
+record[6] game:edge@0.1.0/act: field 9 10
+record[6] game:edge@0.1.0/act: field 10 11
+record[6] game:edge@0.1.0/act: field 11 17
+record[6] game:edge@0.1.0/act: field 12 18
+record[6] game:edge@0.1.0/act: field 13 19
+record[6] game:edge@0.1.0/act: field 14 20
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-52
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: on_clone of stamp and kinds 2 1
+record[6] game:edge@0.1.0/act: kinds described 820 15
+record[6] game:edge@0.1.0/act: field 0 1
+record[6] game:edge@0.1.0/act: field 1 2
+record[6] game:edge@0.1.0/act: field 2 3
+record[6] game:edge@0.1.0/act: field 3 4
+record[6] game:edge@0.1.0/act: field 4 5
+record[6] game:edge@0.1.0/act: field 5 6
+record[6] game:edge@0.1.0/act: field 6 7
+record[6] game:edge@0.1.0/act: field 7 8
+record[6] game:edge@0.1.0/act: field 8 9
+record[6] game:edge@0.1.0/act: field 9 10
+record[6] game:edge@0.1.0/act: field 10 11
+record[6] game:edge@0.1.0/act: field 11 17
+record[6] game:edge@0.1.0/act: field 12 18
+record[6] game:edge@0.1.0/act: field 13 19
+record[6] game:edge@0.1.0/act: field 14 20
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
 alive

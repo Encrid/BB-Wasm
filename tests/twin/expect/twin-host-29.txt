@@ -22,18 +22,21 @@ record[6] game:sched@0.1.0/marker: queued 32 2
 record[6] game:sched@0.1.0/marker: queued the slot 1 7
 record[6] game:sched@0.1.0/see: see rows 0 0
 alive
+== sched-141t
+game:sched@0.1.0: loaded
+idle
+record[6] game:sched@0.1.0/idler: idler ran 0 0
+work
+record[6] game:sched@0.1.0/marker: queued 32 2
+record[6] game:sched@0.1.0/marker: queued the slot 1 7
+record[6] game:sched@0.1.0/see: see rows 0 0
+work
+record[3] -/-: refused: module 'game:sched@0.1.0' is pinned to the thread that loaded it, and this call comes from another 0 0
+  refused
+alive
 == sched-151
 record[3] -/-: module 'game:sched@0.1.0' did not load: system 'see' states run 5, which is not BRIDGE_RUN_SHARED, BRIDGE_RUN_EXCLUSIVE, BRIDGE_RUN_SPLIT or BRIDGE_RUN_PINNED 0 0
 game:sched@0.1.0: not loaded
 idle
 work
-alive
-== sched-110
-game:sched@0.1.0: loaded
-idle
-record[6] game:sched@0.1.0/idler: idler ran 0 0
-work
-record[6] game:sched@0.1.0/marker: queued 0 0
-record[6] game:sched@0.1.0/marker: queued the slot 0 0
-record[6] game:sched@0.1.0/see: see rows 0 0
 alive
