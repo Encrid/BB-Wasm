@@ -484,7 +484,10 @@ A project writes it in `checks.toml` of `.toolchain/config`.
 | --- | --- |
 | `paths` | A list of the paths of the files. A path can contain `*`, which matches in 1 folder and does not cross a `/`. |
 | `texts` | A list of the made-up paths that the files may hold, each as it starts in the file. Each is a whole path, with its drive or its root, a separator after it, and 1 name or more. Write the colon as `\u003A`, so that the config holds no such path. |
+| `keys` | In place of `texts`: a list of the keys of a TOML file, such as `engine.path`, whose values are settings of each machine. Each path on the lines of such a key is excused. |
 | `why` | The reason the files hold such a path. |
+
+An exception states `texts` or `keys`, not both.
 
 For example:
 

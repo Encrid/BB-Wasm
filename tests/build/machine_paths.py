@@ -14,7 +14,7 @@ ENV = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
 def laid(folder, line):
     name, text, body = (part.strip() for part in line.split(' | ', 2))
     (folder / name).parent.mkdir(parents=True)
-    (folder / name).write_text(text + END, encoding='utf-8', newline=END)
+    (folder / name).write_text(text.replace(' ~~ ', END) + END, encoding='utf-8', newline=END)
     if body:
         (folder / '.toolchain' / 'config').mkdir(parents=True)
         exception = '[[paths.exception]]' + END + END.join(one.strip() for one in body.split(';')) + END
