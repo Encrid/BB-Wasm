@@ -1,6 +1,6 @@
 # include/bridge_wasm_removed.h
 
-This header reads the values that a trigger of `BRIDGE_ON_LEAVE` removed: https://github.com/Encrid/Bridge/blob/feat/data/docs/extern/bridge_abi.h.md#removed-values.
+This header reads the values that a trigger of `BRIDGE_ON_LEAVE` removed: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#removed-values.
 BB-Native gives the same macros, so an observer reads what a detach or a destroy took with the same code on both.
 
 ## The record of a trigger

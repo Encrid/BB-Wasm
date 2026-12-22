@@ -14,7 +14,12 @@ The watchdog adds that 1 tick at the end of the timeout, so the call stops then.
 `instance_copy` makes a worker the same way before its first call: `docs/intern/wasm_copy.c.md`.
 It then finds each function that `instance_get_func` kept before: `docs/intern/wasm_func.c.md`.
 An instance that it cannot make fails the call, with `made no instance` and the reason in `err`.
+
 `run` runs the function with no argument, reads its one `i32` status, and reports a trap through `err`.
+
+## The stack pointer after a trap
+
+After a trap, `run` calls `wasm_mend_stack`, and it refuses each call of a lowered instance: `docs/intern/wasm_stack.c.md`.
 
 `call` first reads how many bytes of stack the thread has left, with `os_thread_stack_left` of mosl.
 With less than `max_wasm_stack` and `stack_margin` together, it refuses the call before any wasm runs.
@@ -35,4 +40,5 @@ Thus a call that is no system, for example `shutdown`, never starts with the fue
 | Function | Result |
 | --- | --- |
 | `wasm_instantiate` | Links the module into the instance, if it is not linked, and finds each kept function. It gives 1 with `err` if it cannot. |
+| `run` | Refuses a call of a lowered instance. Runs the function, and after a trap mends the stack. It gives 0, or 1 with `err`. |
 | `call` | Runs an exported function and reports its `i32` status, or gives 1 with `err`. |

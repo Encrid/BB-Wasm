@@ -19,6 +19,12 @@ constexpr uint64_t WASM_FUEL = UINT64_MAX;
 constexpr int64_t WASM_OWN = 1;
 
 constexpr char WASM_NO_MEMORY[] = "out of memory";
+constexpr char WASM_STACK[] = "__stack_pointer";
+constexpr char WASM_GIVE[] = "cannot give a module the memory it imports";
+constexpr char WASM_LOWERED[] = "did not run: a trap left the stack of the "
+    "module lower, and it exports no global __stack_pointer: link it with "
+    "-Wl,--export=__stack_pointer, or in Rust "
+    "-C link-arg=--export=__stack_pointer";
 
 enum wasm_engine : uint8_t {
     WASM_METERED = 1,
@@ -81,6 +87,7 @@ struct backend_module {
     wasmtime_module_t *module;
     wasm_importtype_vec_t imports;
     wasm_exporttype_vec_t exports;
+    uint32_t mutables;
 };
 
 struct backend_func {
@@ -99,6 +106,10 @@ struct backend_instance {
     wasmtime_linker_t *linker;
     wasmtime_instance_t instance;
     int instantiated;
+    bool stacked;
+    bool lowered;
+    wasmtime_global_t stack;
+    wasmtime_val_t stack_start;
     uint64_t deadline;
     int64_t memory_limit;
     int64_t element_limit;
@@ -128,6 +139,8 @@ int wasm_fail(backend_err_t *err, const char *what, wasmtime_error_t *error,
     wasm_trap_t *trap);
 
 int wasm_instantiate(backend_instance_t *i, backend_err_t *err);
+void wasm_keep_stack(backend_instance_t *i);
+void wasm_mend_stack(backend_instance_t *i);
 
 int wasm_read_settings(wasm_settings_t *s, const backend_setting_t *settings,
     uint32_t count, backend_err_t *err);
@@ -154,7 +167,7 @@ wasm_trap_t *wasm_call_offered(void *env, wasmtime_caller_t *caller,
 
 void wasm_set_limits(backend_instance_t *i);
 
-bool wasm_knows_header(const backend_module_t *m,
+bool wasm_takes_memories(const backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
     backend_err_t *err);
 

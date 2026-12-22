@@ -55,7 +55,7 @@ Each accessor below builds on `$resolve` or reads the header the same way:
 
 ## The cells of a list
 
-Where the items of a list are and their room lie in a cell that only a barrier writes: https://github.com/Encrid/Bridge/blob/feat/data/docs/extern/bridge_abi.h.md#the-cells-of-a-list.
+Where the items of a list are and their room lie in a cell that only a barrier writes: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#the-cells-of-a-list.
 `$place` takes the steps that Bridge gives, and traps at each step that fails:
 
 1. It resolves the head of the list, 8 bytes, through `$resolve`, with the flag of a store or a load.
@@ -83,6 +83,8 @@ These 2 passes remove the exports of the accessors and the elements that nothing
 The check at load needs that body: `docs/intern/wasm_scan_check.c.md`.
 Before the merge, `.toolchain/tools/wasm_guard.py` checks the imports of the compiled module: `.toolchain/docs/wasm_guard.py.md`.
 The steps are the kind `wasm_module` of the preset `wasm_module` of mc23t, in `.toolchain/config/wasm_kinds.toml`: `.toolchain/docs/presets.md`, *wasm_module*.
+The link exports `__stack_pointer`, so the backend puts it back after a trap: `docs/intern/wasm_call.c.md`.
+The kind `wasm_module_open` makes the same module with no such export. Only a test of the refusal after a trap uses it.
 
 The compile takes the variable `wasm_simd`, which is `-msimd128`, and then the `flags` of the module.
 So `-mno-simd128` in the `flags` of one module turns SIMD off.

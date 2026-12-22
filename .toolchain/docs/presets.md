@@ -48,7 +48,7 @@ A source of the module puts the manifest into the section with this line:
 | --- | --- |
 | `wasm_sources.toml` | The sources `binaryen`, the release `version_133` of binaryen, and `bb_wasm`, the release `v0.7.0` of BB-Wasm. |
 | `wasm_targets.toml` | For each target, the archive of binaryen, and the sha256 of each release. |
-| `wasm_kinds.toml` | The variables `wasm_simd`, `wasm_compile` and `wasm_features`, the programs of binaryen in `[tools]`, and the kinds `wasm_text`, `wasm_module` and `wasm_library`. |
+| `wasm_kinds.toml` | The variables `wasm_simd`, `wasm_compile` and `wasm_features`, the programs of binaryen in `[tools]`, and the kinds `wasm_text`, `wasm_module`, `wasm_module_open` and `wasm_library`. |
 
 The headers of BB-Wasm include `bridge_abi.h` of Bridge, so a project of wasm modules also takes the source `bridge` of `native_module`.
 An artifact of the kind `wasm_module` names the accessors in `link`, for example `{bb_wasm}/acc.wasm`, and the headers in `include`: `{bridge}/include` and `{bb_wasm}/include`.
@@ -57,6 +57,7 @@ The kind `wasm_module` makes a module in 6 steps, after its step `each`:
 
 0. The step `each` compiles each source with `wasm_compile`, `{flags}`, `{defines}` and `{include}`, and passes `-MD -MF {deps}`. Thus a change of a header builds the module again.
 1. zig links the objects for `wasm32-freestanding`, with no library of C, into `<name>.raw.wasm`. It links the files of `archives`.
+   It exports `__stack_pointer`, so BB-Wasm puts the stack pointer back after a trap. The kind `wasm_module_open` is the same with no such export.
 2. `.toolchain/tools/wasm_guard.py` checks the imports of that module: `.toolchain/docs/wasm_guard.py.md`.
 3. `wasm-opt` optimizes the code of the module with `-O3`.
 4. `wasm-merge` merges the accessors of `link` into the module, under the name `acc`.

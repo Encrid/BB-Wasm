@@ -93,6 +93,27 @@ folder = "wasm"
 sources = ["tests/modules/copy_grow.wat"]
 
 [[artifact]]
+name = "copy-hidden"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/copy_hidden.wat"]
+
+[[artifact]]
+name = "stack-func"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/stack_func.wat"]
+
+[[artifact]]
+name = "stack-globals"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/stack_globals.wat"]
+
+[[artifact]]
 name = "host"
 kind = "wasm_text"
 test = true
@@ -2149,8 +2170,8 @@ folder = "wasm"
 sources = ["tests/modules/stacked.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["DEEPER=0"]
-variants = [{ name = "stacked-deeper", defines = ["DEEPER=1"] }]
+defines = ["LATE=0", "FALL=0"]
+variants = [{ name = "stacked-late", defines = ["LATE=1", "FALL=0"] }, { name = "stacked-fall", defines = ["LATE=0", "FALL=1"] }, { name = "stacked-open", kind = "wasm_module_open", defines = ["LATE=0", "FALL=1"] }]
 
 [[artifact]]
 name = "slice-rows"

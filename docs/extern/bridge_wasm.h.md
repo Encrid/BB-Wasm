@@ -12,6 +12,17 @@ It pulls in the removed values of a trigger: `docs/extern/bridge_wasm_removed.h.
 It pulls in the copy of the settings of the module: `docs/extern/bridge_wasm_given.h.md`.
 It adds the macros a module registers with, and reads and writes its cells through.
 
+## The link of a module
+
+Link each module with an export of its stack pointer:
+
+- clang and `zig cc`: `-Wl,--export=__stack_pointer`. The kind `wasm_module` of this build adds it.
+- Rust: `-C link-arg=--export=__stack_pointer`, for example in `RUSTFLAGS`.
+
+After a trap, the backend then puts the stack pointer back, and the module runs on.
+Without the export, a module with a mutable global keeps a lower stack after a trap.
+Then the backend refuses each later call of that instance, until a reload makes a new one: `docs/decisions/instance_state.md`.
+
 ## The macros
 
 `BRIDGE_COMPONENT` and `BRIDGE_DECLARE` register a component by its type and descriptor; `BRIDGE_DECLARE_TAG` registers a tag that carries no bytes.

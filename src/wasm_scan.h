@@ -12,6 +12,7 @@
 constexpr uint32_t SCAN_MEMORIES = 16;
 constexpr uint32_t SCAN_FUNCTIONS = 65'536;
 constexpr uint32_t SCAN_WHY = 200;
+constexpr size_t SCAN_REFUSED_WHY = SCAN_WHY + 32;
 constexpr int32_t SCAN_UNKNOWN = -2;
 constexpr int32_t SCAN_BUSY = -3;
 constexpr uint32_t SCAN_NO_WAIT = UINT32_MAX;
@@ -81,6 +82,7 @@ typedef struct {
     uint32_t defined;
     scan_body_t *bodies;
     uint32_t refused;
+    uint32_t mutables;
     bool no_memory;
     char why[SCAN_WHY];
 } scan_module_t;
@@ -148,6 +150,8 @@ bool scan_is_bridge(const scan_module_t *m, uint32_t memory);
 void scan_exports(scan_module_t *m, scan_t *s);
 void scan_datas(scan_module_t *m, scan_t *s);
 
+void scan_globals(scan_module_t *m, scan_t *s);
+
 void scan_functions(scan_module_t *m, scan_t *s);
 void scan_codes(scan_module_t *m, scan_t *s);
 bool scan_read(scan_module_t *m, const uint8_t *bytes, size_t len);
@@ -183,6 +187,6 @@ const uint8_t *scan_acc(size_t *len);
 int32_t scan_matched(const scan_walk_t *w, uint32_t function);
 void scan_match_from(scan_job_t *job, uint32_t root);
 const char *scan_refused(const uint8_t *bytes, size_t len, char *why,
-    size_t size);
+    uint32_t *mutables);
 
 #endif
