@@ -761,8 +761,8 @@ claims = { status = 0, has = ["the twin files match the lock"] }
 false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", "tests/twin/twin_main.c"] }
 
 [[case]]
-name = "the twin lock holds the Bridge pin, so a pin moved on one side fails the lock"
+name = "the twin lock holds the Bridge pin, so a sha256 of the release changed on one side fails the lock"
 process = "status"
 run = ["{python}", "{root}/tests/twin/lock.py", "{root}"]
 claims = { status = 0, has = ["the twin files match the lock"] }
-false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge"] }
+false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge@x86_64-windows-gnu"] }

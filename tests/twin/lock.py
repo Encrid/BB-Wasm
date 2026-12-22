@@ -6,13 +6,16 @@
 python tests/twin/lock.py <root>                checks the files against the lock.
 python tests/twin/lock.py <root> --write        writes the lock.
 python tests/twin/lock.py <root> <file>         checks with one byte added to the file: the false variant.
+python tests/twin/lock.py <root> .toolchain/config/sources.toml:bridge@<target>
+    checks with one digit of the bridge_sha256 of the target changed: the false variant of the pin.
 python tests/twin/lock.py <root> --other <repo> <branch>
     compares the lock with the lock of the other backend at its dev, then at the branch of the same name.
 
 The lock holds the twin files and .toolchain/runtime/rows.h, which the twin programs include.
 The twin files also include bridge.h, bridge_abi.h, bridge_schema.h and bridge_backend.h from the release of
-Bridge. The lock holds the Bridge pin, the url of the source "bridge" in .toolchain/config/sources.toml, so a
-pin moved on one side fails the lock.
+Bridge. The lock holds the Bridge pin: the url of the source "bridge" in .toolchain/config/sources.toml, and
+the bridge_sha256 of each target in .toolchain/config/targets.toml. A tag can move, so the url alone is not
+the pin. A url or a sha256 changed on one side fails the lock.
 It does not hold include/bridge_module.h: each backend has its own, by design, and the twin modules reach
 the API only through it.
 """
@@ -27,6 +30,7 @@ SUITE = 1
 GLOBS = ['tests/twin/**/*', 'tests/cases/twin.toml', 'tests/modules/twin*.c', 'tests/modules/twin*.h',
          'tests/modules/game.h', 'tests/cut.py', '.toolchain/runtime/rows.h']
 SOURCES = '.toolchain/config/sources.toml'
+TARGETS = '.toolchain/config/targets.toml'
 PIN = SOURCES + ':bridge'
 
 
@@ -37,14 +41,23 @@ def files(root):
     return sorted(names | {PIN})
 
 
-def pin(root):
-    """Gives the url of the source "bridge": the release of Bridge that the twin files include."""
+def pin(root, moved=''):
+    """Gives the url of the source "bridge" and the bridge_sha256 of each target: the release that the twin
+    files include. The sha256 of the target moved has its last digit changed."""
     sources = tomllib.loads((root / SOURCES).read_text())['source']
-    return ''.join(source['url'] for source in sources if source['name'] == 'bridge').encode()
+    text = ''.join(source['url'] for source in sources if source['name'] == 'bridge') + '\n'
+    targets = tomllib.loads((root / TARGETS).read_text())['targets']
+    for target in sorted(targets):
+        sha = targets[target]['bridge_sha256']
+        if target == moved:
+            sha = sha[:-1] + ('1' if sha[-1] == '0' else '0')
+        text += '%s %s\n' % (target, sha)
+    return text.encode()
 
 
 def digest(root, name, changed):
-    data = pin(root) if name == PIN else (root / name).read_bytes()
+    moved = changed[len(PIN) + 1:] if changed.startswith(PIN + '@') else ''
+    data = pin(root, moved) if name == PIN else (root / name).read_bytes()
     data += b'\n' if name == changed else b''
     return hashlib.sha256(data).hexdigest()
 
