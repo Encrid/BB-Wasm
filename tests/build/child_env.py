@@ -1,65 +1,154 @@
 # Copyright (C) 2026 Enkrid
 #
 # Under the GNU Affero General Public License, version 3 only: see license.
-import importlib.util
+import ast
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-CHILD = 'import tempfile; handle, path = tempfile.mkstemp(); print(path)'
+NAMES = ('TMP', 'TEMP', 'TMPDIR', 'ZIG_GLOBAL_CACHE_DIR', 'ZIG_LOCAL_CACHE_DIR')
+READER = 'import os, sys; [print(name, os.environ.get(name, "")) for name in sys.argv[1:]]'
+PROBE = 'import subprocess, sys\nsys.exit(subprocess.run(sys.argv[1:]).returncode)\n'
+GLOBAL = re.compile(r'\.global_cache_dir = "((?:[^"\\]|\\.)*)"')
+OLD_FOLDER = ("\n\ndef folder():\n    return Path(os.environ.get('MC23T_LOCKS') or "
+              "Path(tempfile.gettempdir()) / 'mc23t-locks')\n")
+GIT = ['git', '-c', 'user.name=case', '-c', 'user.email=case@example.invalid', '-c', 'commit.gpgsign=false']
 
 
-def loaded(root):
-    spec = importlib.util.spec_from_file_location('project', root / 'project.py')
-    project = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(project)
-    return project
+def patched(path, old, new):
+    text = path.read_text(encoding='utf-8')
+    if old not in text:
+        sys.exit('child_env: %s has no %r' % (path.name, old))
+    path.write_text(text.replace(old, new, 1), encoding='utf-8', newline='\n')
 
 
-def prepared(root, home):
-    user, tree = home / 'user', home / 'tree'
-    (tree / '.toolchain').mkdir(parents=True)
+def left(path, name):
+    lines = path.read_text(encoding='utf-8').splitlines(keepends=True)
+    for number, line in enumerate(lines):
+        key, _, value = line.partition(' = ')
+        if key in ('CACHES', 'TEMPS') and name in value:
+            kept = ast.literal_eval(value)
+            kept = {k: v for k, v in kept.items() if k != name} if isinstance(kept, dict) else tuple(
+                n for n in kept if n != name)
+            lines[number] = '%s = %r\n' % (key, kept)
+            return path.write_text(''.join(lines), encoding='utf-8', newline='\n')
+    sys.exit('child_env: %s does not set %s' % (path.name, name))
+
+
+def made(root, home):
+    tree, user = home / 'tree', home / 'user'
     user.mkdir(parents=True)
+    shutil.copytree(root / '.toolchain' / 'tools', tree / '.toolchain' / 'tools',
+                    ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copy(root / '.toolchain' / 'toolchain.toml', tree / '.toolchain' / 'toolchain.toml')
+    shutil.copy(root / 'project.py', tree / 'project.py')
+    if (root / 'tools' / 'compile_one.py').is_file():
+        (tree / 'tools').mkdir()
+        shutil.copy(root / 'tools' / 'compile_one.py', tree / 'tools' / 'compile_one.py')
     (home / 'a.c').write_text('int a(void) { return 1; }\n', encoding='utf-8')
-    names = {'ZIG_GLOBAL_CACHE_DIR': user / 'zig-global', 'ZIG_LOCAL_CACHE_DIR': user / 'zig-local', 'TMP': user,
-             'TEMP': user, 'TMPDIR': user}
-    return dict(os.environ, **{name: str(path) for name, path in names.items()}), tree
+    return tree, user
 
 
-def under(path, folder):
-    return path.resolve().is_relative_to(folder.resolve())
+def users(user, only):
+    env = {k: v for k, v in os.environ.items() if k not in NAMES + ('MC23T_LOCKS',)}
+    folders = {'TMP': user, 'TEMP': user, 'TMPDIR': user, 'ZIG_GLOBAL_CACHE_DIR': user / 'zig-global',
+               'ZIG_LOCAL_CACHE_DIR': user / 'zig-local'}
+    env.update({name: str(folders[name]) for name in only})
+    return env
 
 
-def answer(project, zig, home, mode, what):
-    env, tree = prepared(Path(sys.argv[1]), home)
-    if mode == 'runner':
-        saved = dict(os.environ)
-        os.environ.clear()
-        os.environ.update(env)
-        env = project.children(tree)
-        os.environ.clear()
-        os.environ.update(saved)
-    if what == 'zig':
-        subprocess.run([zig, 'cc', '-c', str(home / 'a.c'), '-o', str(home / 'a.o')], env=env, capture_output=True)
-        mine = [path for path in (tree / 'build' / 'zig-cache').rglob('*') if path.is_file()]
-        user = [path for path in (home / 'user').rglob('*') if path.is_file()]
-        return 'the cache of a zig child is under the build tree, and none in the folder of the user: %s' % (
-            'yes' if mine and not user else 'no')
-    written = Path(subprocess.run([sys.executable, '-I', '-c', CHILD], env=env, capture_output=True,
-                                  text=True).stdout.strip())
-    return 'a temp file of a child is under build/tmp of the tree: %s' % (
-        'yes' if under(written, tree / 'build' / 'tmp') else 'no')
+def under(text, folder):
+    return bool(text) and Path(text).resolve().is_relative_to(folder.resolve())
+
+
+def files_in(folder):
+    return [path for path in folder.rglob('*') if path.is_file()] if folder.is_dir() else []
+
+
+def through(tree, how, env, grandchild):
+    tools = tree / '.toolchain' / 'tools'
+    (tools / 'cla.py').write_text(('import shared\n' if how == 'alone' else '') + PROBE, encoding='utf-8', newline='\n')
+    command = [sys.executable, str(tools / 'cla.py')] if how == 'alone' else [sys.executable, str(tree / 'project.py'), 'cla']
+    return subprocess.run(command + grandchild, env=env, capture_output=True, text=True, errors='replace').stdout
+
+
+def variables(tree, user, how, name, broken):
+    if broken == 'left':
+        left(tree / 'project.py', name)
+    if broken == 'bare' and how == 'project':
+        patched(tree / 'project.py', ', env=env)', ')')
+    if broken == 'bare' and how == 'alone':
+        patched(tree / '.toolchain' / 'tools' / 'shared.py', '\n    inside()\n', '\n    pass\n')
+    asked = NAMES if name == 'all' else (name,)
+    out = through(tree, how, users(user, asked), [sys.executable, '-I', '-c', READER, *asked])
+    said = dict(line.split(' ', 1) for line in out.splitlines() if ' ' in line)
+    wanted = {'ZIG_GLOBAL_CACHE_DIR': tree / 'build' / 'zig-cache' / 'global',
+              'ZIG_LOCAL_CACHE_DIR': tree / 'build' / 'zig-cache' / 'local'}
+    good = all(under(said.get(n, ''), wanted.get(n, tree / 'build' / 'tmp')) for n in asked)
+    label = 'each variable' if name == 'all' else name
+    return '%s of a grandchild through %s is in the build tree: %s' % (label, how, 'yes' if good else 'no')
+
+
+def zig_cache(tree, user, zig, which, broken):
+    if broken == 'left':
+        left(tree / 'project.py', 'ZIG_%s_CACHE_DIR' % which.upper())
+    if which == 'global':
+        found = GLOBAL.search(through(tree, 'project', users(user, NAMES), [zig, 'env']))
+        good = bool(found) and under(found.group(1).replace('\\\\', '\\'), tree / 'build' / 'zig-cache' / 'global')
+    else:
+        home = tree.parent
+        through(tree, 'project', users(user, NAMES), [zig, 'cc', '-c', str(home / 'a.c'), '-o', str(home / 'a.o')])
+        good = bool(files_in(tree / 'build' / 'zig-cache' / 'local')) and not files_in(user / 'zig-local')
+    return 'the %s cache of a zig grandchild is in the build tree: %s' % (which, 'yes' if good else 'no')
+
+
+def compiled(tree, user, zig, broken):
+    if broken == 'bare':
+        patched(tree / '.toolchain' / 'tools' / 'shared.py', 'def inside(root=HERE):\n',
+                'def inside(root=HERE):\n    return None\n')
+    env = users(user, NAMES)
+    env['PATH'] = str(Path(zig).parent) + os.pathsep + env.get('PATH', '')
+    subprocess.run([sys.executable, str(tree / 'tools' / 'compile_one.py'), str(tree.parent / 'a.c')], env=env,
+                   capture_output=True)
+    good = bool(files_in(tree / 'build' / 'zig-cache' / 'local')) and not files_in(user)
+    return 'compile_one keeps its zig cache in the build tree: %s' % ('yes' if good else 'no')
+
+
+def locks(tree, user, broken):
+    if broken == 'temp':
+        with open(tree / '.toolchain' / 'tools' / 'locks.py', 'a', encoding='utf-8', newline='\n') as handle:
+            handle.write(OLD_FOLDER)
+    hooks, other = tree.parent / 'hooks', tree.parent / 'other'
+    hooks.mkdir()
+    for step in (['init', '-q'], ['add', '-A'], ['-c', 'core.hooksPath=' + str(hooks), 'commit', '-q', '-m', 'case'],
+                 ['worktree', 'add', '-q', str(other)]):
+        subprocess.run(GIT + step, cwd=tree, check=True, capture_output=True)
+    reader = 'import sys; sys.path.insert(0, sys.argv[1]); import shared, locks; print(locks.folder().resolve())'
+    seen = [subprocess.run([sys.executable, '-I', '-c', reader, str(place / '.toolchain' / 'tools')],
+                           env=users(user, NAMES), capture_output=True, text=True).stdout.strip() for place in (tree, other)]
+    good = seen[0] and seen[0] == seen[1] and not under(seen[0], tree / 'build')
+    return '2 worktrees of 1 clone share the folder of the locks: %s' % ('yes' if good else 'no')
+
+
+def answer(root, zig, home, line):
+    tree, user = made(root, home)
+    kind, *rest = line.split() + ['', '']
+    if kind in ('project', 'alone'):
+        return variables(tree, user, kind, rest[0], rest[1])
+    if kind == 'zig':
+        return zig_cache(tree, user, zig, rest[0], rest[1])
+    if kind == 'compile_one':
+        return compiled(tree, user, zig, rest[0])
+    return locks(tree, user, rest[0])
 
 
 def main():
     root, case, zig = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
-    project = loaded(root)
     for number, line in enumerate(sys.stdin):
-        mode, what = line.split()
-        print(answer(project, zig, case / str(number), mode, what))
+        print(answer(root, zig, case / str(number), line), flush=True)
         print('', flush=True)
 
 

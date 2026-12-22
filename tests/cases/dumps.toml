@@ -1,0 +1,14 @@
+code = ["tests/build/dump_keys.py", ".toolchain/tools/rewrite.py", ".toolchain/tools/locks.py"]
+
+[[case]]
+name = "the trees of the rewrite runs"
+run = ["{python}", "{root}/tests/build/dump_keys.py", "{root}", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "dumps-2-variants-with-the-same-flags-make-1-tree", in = "variants", claims = { line = ["2 variants of 1 source make 1 tree: yes"] }, false = "variants named" },
+    { name = "dumps-a-macro-that-a-paste-can-make-keeps-a-tree-for-each-value", in = "pasted", claims = { line = ["a macro that ## can make keeps a tree for each value: yes"] }, false = "pasted blind" },
+    { name = "dumps-a-changed-header-makes-a-new-tree", in = "header", claims = { line = ["a changed header makes a new tree: yes"] }, false = "header unread" },
+    { name = "dumps-a-second-run-with-no-change-dumps-nothing", in = "again", claims = { line = ["a second run with no change dumps nothing: yes"] }, false = "again unkept" },
+    { name = "dumps-a-second-run-waits-for-the-trees-with-a-line", in = "waits", claims = { line = ["a second run waits with a line: yes"] }, false = "waits other" },
+    { name = "dumps-an-empty-tree-stops-with-the-status-of-zig-and-keeps-the-output", in = "empty", claims = { matches = ["the tree of src/a.c is not JSON: zig ended with 0 \\(0x00000000\\) and wrote 0 bytes, kept in .*\\.bad"], line = ["the output is kept: yes"] }, false = "empty json" },
+]

@@ -1,10 +1,17 @@
-code = ["project.py", "tests/build/child_env.py"]
+code = ["project.py", "tests/build/child_env.py", ".toolchain/tools/build.py", ".toolchain/tools/locks.py", ".toolchain/tools/shared.py", "tools/compile_one.py"]
 
 [[case]]
-name = "the environment of the children of project.py"
+name = "the environment of the grandchildren of project.py and of a tool"
 run = ["{python}", "-I", "{root}/tests/build/child_env.py", "{root}", "{case}", "{zig}"]
 claims = { status = 0 }
 rows = [
-    { name = "children-a-zig-child-of-the-runner-keeps-its-cache-in-the-build-tree", in = "runner zig", claims = { line = ["the cache of a zig child is under the build tree, and none in the folder of the user: yes"] }, false = "user zig" },
-    { name = "children-a-temp-file-of-a-child-of-the-runner-is-in-the-build-tree", in = "runner temp", claims = { line = ["a temp file of a child is under build/tmp of the tree: yes"] }, false = "user temp" },
+    { name = "children-project-py-gives-tmp-of-the-build-tree-to-a-grandchild", in = "project TMP", claims = { line = ["TMP of a grandchild through project is in the build tree: yes"] }, false = "project TMP left" },
+    { name = "children-project-py-gives-temp-of-the-build-tree-to-a-grandchild", in = "project TEMP", claims = { line = ["TEMP of a grandchild through project is in the build tree: yes"] }, false = "project TEMP left" },
+    { name = "children-project-py-gives-tmpdir-of-the-build-tree-to-a-grandchild", in = "project TMPDIR", claims = { line = ["TMPDIR of a grandchild through project is in the build tree: yes"] }, false = "project TMPDIR left" },
+    { name = "children-project-py-gives-each-variable-to-a-grandchild-of-its-tool", in = "project all", claims = { line = ["each variable of a grandchild through project is in the build tree: yes"] }, false = "project all bare" },
+    { name = "children-a-tool-run-alone-gives-each-variable-to-its-grandchild", in = "alone all", claims = { line = ["each variable of a grandchild through alone is in the build tree: yes"] }, false = "alone all bare" },
+    { name = "children-the-global-zig-cache-of-a-grandchild-is-in-the-build-tree", in = "zig global", claims = { line = ["the global cache of a zig grandchild is in the build tree: yes"] }, false = "zig global left" },
+    { name = "children-the-local-zig-cache-of-a-grandchild-is-in-the-build-tree", in = "zig local", claims = { line = ["the local cache of a zig grandchild is in the build tree: yes"] }, false = "zig local left" },
+    { name = "children-2-worktrees-of-1-clone-share-the-folder-of-the-locks", in = "locks", claims = { line = ["2 worktrees of 1 clone share the folder of the locks: yes"] }, false = "locks temp" },
+    { name = "children-compile-one-keeps-its-zig-cache-in-the-build-tree", in = "compile_one", claims = { line = ["compile_one keeps its zig cache in the build tree: yes"] }, false = "compile_one bare" },
 ]

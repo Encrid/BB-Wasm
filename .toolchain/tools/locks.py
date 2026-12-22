@@ -15,12 +15,27 @@ if os.name == 'nt':
 else:
     import fcntl
 
+HERE = Path(__file__).resolve().parents[2]
 WAIT = 0.2
 BUSY = (errno.EACCES, errno.EDEADLOCK) if os.name == 'nt' else (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK)
 
 
+def common(root):
+    dot = root / '.git'
+    if dot.is_dir():
+        return dot
+    if not dot.is_file() or not dot.read_text(encoding='utf-8').startswith('gitdir:'):
+        return None
+    own = (root / dot.read_text(encoding='utf-8')[len('gitdir:'):].strip()).resolve()
+    link = own / 'commondir'
+    return (own / link.read_text(encoding='utf-8').strip()).resolve() if link.is_file() else own
+
+
 def folder():
-    return Path(os.environ.get('MC23T_LOCKS') or Path(tempfile.gettempdir()) / 'mc23t-locks')
+    if os.environ.get('MC23T_LOCKS'):
+        return Path(os.environ['MC23T_LOCKS'])
+    git = common(HERE)
+    return (git if git else Path(tempfile.gettempdir())) / 'mc23t-locks'
 
 
 def took(handle):
