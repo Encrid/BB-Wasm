@@ -6,10 +6,15 @@ When a tool imports it, `shared.py` sets the output and the errors of the tool t
 Thus a tool writes each character on each system, also into a file or a pipe.
 A tool that reads the output of a tool reads it as UTF-8.
 
+Then each tool but `clean.py` calls `inside()`. Thus a tool that runs alone also keeps its children out of the folders of the user.
+
 ## Constants
 
 | Name | Value |
 | --- | --- |
+| `CACHES` | The variable of each cache of zig, with its folder in `[build] cache`: `global` and `local`. |
+| `TEMPS` | The variables of the temporary folder: `TMP`, `TEMP` and `TMPDIR`. |
+| `OUTSIDE` | The tools that do not call `inside()` when they import `shared.py`: `clean.py`, as it removes the folder `build`. |
 | `HERE` | The folder of `project.py`, which holds `.toolchain`, zig and the caches of zig. It is the default root. |
 | `NAME` | The pattern of a variable: a name in braces, with an optional separator after a colon. |
 | `KEYS` | The keys of a step, a case, a false variant, a helper, a step of a script, the claims, a source and a part. It also gives the keys of a kind of `[leaks.kinds]`. |
@@ -21,6 +26,7 @@ A tool that reads the output of a tool reads it as UTF-8.
 
 | Function | Result |
 | --- | --- |
+| `inside(root)` | Sets `CACHES` and `TEMPS` of this run and of its children to the build tree of `root`: `.toolchain/docs/project.py.md`, *The environment of the tools*. It gives the temporary folder, or nothing if `root` has no `.toolchain/toolchain.toml`. |
 | `die(why)` | Stops the tool with the message `<tool>: <why>`, where `<tool>` is the file name of the tool. |
 | `known(table, what, where)` | Gives `table`. It stops if `table` has a key that `KEYS[what]` does not have. |
 | `merged(into, more, name, whence, above)` | Adds the keys of `more`, the file `name`, to `into`, as the section *The configuration* tells. `whence` gives the file of each key. |

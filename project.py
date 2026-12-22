@@ -16,8 +16,8 @@ TEMPS = ('TMP', 'TEMP', 'TMPDIR')
 
 def children(root):
     with open(root / '.toolchain' / 'toolchain.toml', 'rb') as handle:
-        cache = root / tomllib.load(handle)['build']['cache']
-    temp = root / 'build' / 'tmp'
+        build = tomllib.load(handle)['build']
+    cache, temp = root / build['cache'], root / build['folder'] / 'tmp'
     temp.mkdir(parents=True, exist_ok=True)
     return dict(os.environ, **{name: str(cache / leaf) for name, leaf in CACHES.items()},
                 **{name: str(temp) for name in TEMPS})

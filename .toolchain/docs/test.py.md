@@ -356,7 +356,9 @@ A group of the whole with no `code` has each use.
 The rule of a tested file is the rule of `tests` of `scope.py`: `.toolchain/docs/scope.py.md`, *The code of a group*.
 
 Before each case, `test` takes the lock of each use of its group, in the order of the names. It gives them back after the case. `locks.py` holds the locks: `.toolchain/docs/locks.py.md`.
-Thus the runs of 2 clones on 1 machine go on at the same time. Only the cases of the groups that share a use take turns.
+Thus the runs of 2 worktrees of 1 clone go on at the same time. Only the cases of the groups that share a use take turns.
+The runs of 2 clones share the locks only through `MC23T_LOCKS`: `.toolchain/docs/locks.py.md`.
+
 While a group waits, `test` writes `<group>: waits for the use <name>, which another run holds`.
 
 `test` stops for each of these faults of `[test] uses`:

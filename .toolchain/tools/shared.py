@@ -34,6 +34,27 @@ sys.stdout.reconfigure(encoding='utf-8')
 sys.stderr.reconfigure(encoding='utf-8')
 
 
+CACHES = {'ZIG_GLOBAL_CACHE_DIR': 'global', 'ZIG_LOCAL_CACHE_DIR': 'local'}
+TEMPS = ('TMP', 'TEMP', 'TMPDIR')
+OUTSIDE = ('clean.py',)
+
+
+def inside(root=HERE):
+    whole = root / '.toolchain' / 'toolchain.toml'
+    if not whole.is_file():
+        return None
+    build = tomllib.loads(whole.read_text(encoding='utf-8')).get('build', {})
+    cache, temp = root / build.get('cache', 'build/zig-cache'), root / build.get('folder', 'build') / 'tmp'
+    temp.mkdir(parents=True, exist_ok=True)
+    os.environ.update({name: str(cache / leaf) for name, leaf in CACHES.items()})
+    os.environ.update(dict.fromkeys(TEMPS, str(temp)))
+    return temp
+
+
+if Path(sys.argv[0]).name not in OUTSIDE:
+    inside()
+
+
 def die(why):
     sys.exit('%s: %s' % (Path(sys.argv[0]).name, why))
 

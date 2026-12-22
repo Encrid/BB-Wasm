@@ -8,7 +8,8 @@ A case claims with it that a source does not compile, as a refusal at compile ti
 `python tools/compile_one.py <source> [<include folder>...]`
 
 It runs `zig cc -target wasm32-freestanding -std=c23 -c` on the source, with `-I` for each include folder.
-The object goes to a folder of its own, which the tool deletes after. So the tool leaves no file.
+The object goes to a folder of its own in the temporary folder of the build tree, which the tool deletes after.
+So the tool leaves no file. zig keeps its caches in the build tree, as `inside()` of `.toolchain/tools/shared.py` sets them.
 It prints what the compiler writes, and exits with the status of the compiler.
 It finds zig as the toolchain does, with `zig_found` of `.toolchain/tools/fetch.py` and the table `[zig]` of `.toolchain/toolchain.toml`.
 

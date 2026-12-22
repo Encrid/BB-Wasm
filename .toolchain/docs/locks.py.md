@@ -2,10 +2,14 @@
 
 `locks.py` holds the locks of the uses of the machine: `.toolchain/docs/test.py.md`, *The uses*.
 
-A lock is the file `<use>.lock` in the folder of the locks. The variable `MC23T_LOCKS` names that folder. With no such variable, it is `mc23t-locks` in the temporary folder of the system.
+A lock is the file `<use>.lock` in the folder of the locks. The variable `MC23T_LOCKS` names that folder.
+With no such variable, it is `mc23t-locks` in the common git folder of the clone.
+Thus each worktree of 1 clone shares the locks, also when each worktree has its own temporary folder.
+Outside git, it is `mc23t-locks` in the temporary folder of the run.
+To share the locks between clones, set `MC23T_LOCKS` to 1 folder for each run.
 
-On Linux and macOS, that folder is the same for each user. `locks.py` makes it writable by each user, and each file of a lock readable and writable by each user. Thus the runs of each user of the machine share the locks.
-On Windows, the temporary folder is of 1 user. Thus only the runs of that user share the locks, unless `MC23T_LOCKS` names a folder of each user.
+`locks.py` makes the folder writable by each user, and each file of a lock readable and writable by each user.
+Thus the runs of each user share the locks of 1 folder, on the systems that permit it.
 
 A lock is a lock of the system: `msvcrt.locking` on Windows, and `fcntl.flock` on the other systems. Thus a run that ends, also by a crash, gives back each lock that it holds.
 Only an answer of the system that another run holds the lock makes a run wait. Each other error of the system stops the run.
@@ -20,6 +24,7 @@ The command takes the locks of the uses in the folder, and writes `held <uses>`.
 
 | Function | Result |
 | --- | --- |
+| `common(root)` | Gives the common git folder of the clone in `root`. A worktree names it in its file `.git`. It gives nothing outside git. |
 | `folder()` | Gives the folder of the locks. |
 | `took(handle)` | Takes the lock of an open file, and gives true. It gives false at once if another run holds it. It raises each other error of the system. |
 | `gave(handle)` | Gives back the lock of an open file, and closes it. |
