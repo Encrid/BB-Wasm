@@ -5,7 +5,7 @@
 */
 #include <stdlib.h>
 
-#include "cases.h"
+#include "twin_host.h"
 
 static const char *const TEST_LIST_PHASES[] = { "make", "look" };
 
@@ -24,7 +24,7 @@ void test_run_list(host_t *h)
     h->cfg.budget.sparse_sets = 4;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:list@0.1.0", "twin-list");
+    twin_state(&a, "game:list@0.1.0", "twin-list");
     a.cfg.spawns = 16;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;

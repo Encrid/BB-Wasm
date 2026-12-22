@@ -5,7 +5,7 @@
 */
 #include <stdlib.h>
 
-#include "cases.h"
+#include "twin_host.h"
 
 static const char *const TEST_KEPT_PHASES[] = { "act", "walk" };
 
@@ -28,7 +28,7 @@ void test_run_kept(host_t *h)
     h->cfg.table_keep = 4;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:kept@0.1.0", "twin-kept");
+    twin_state(&a, "game:kept@0.1.0", "twin-kept");
     a.cfg.spawns = 16;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;

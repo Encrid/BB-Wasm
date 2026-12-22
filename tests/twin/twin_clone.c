@@ -5,7 +5,7 @@
 */
 #include <stdlib.h>
 
-#include "cases.h"
+#include "twin_host.h"
 
 static const char *const TEST_CLONE_PHASES[] = { "act" };
 
@@ -21,7 +21,7 @@ void test_run_clone(host_t *h)
     h->cfg.phase_count = 1;
     if (host_open(h))
         return;
-    host_state_wasm(&a, "game:clone@0.1.0", "twin-clone");
+    twin_state(&a, "game:clone@0.1.0", "twin-clone");
     a.cfg.spawns = 16;
     a.cfg.settings = &probe;
     a.cfg.setting_count = 1;

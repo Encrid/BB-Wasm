@@ -12,8 +12,8 @@ static const char *const TEST_SLICES_PHASES[] = { "act", "walk" };
 /*
 ** Loads a module whose system walk is of BRIDGE_RUN_SPLIT, with the split
 ** of the digit of the argument, on a pool of 4 threads, and runs one frame.
-** A letter after the digit picks the module: s for stacked, d for
-** stacked-deeper, else twin-slices.
+** The letter after the digit picks the module: s for stacked, d for
+** stacked-deeper.
 */
 void test_run_slices(host_t *h)
 {
@@ -25,7 +25,7 @@ void test_run_slices(host_t *h)
     if (host_open(h))
         return;
     host_state_wasm(&a, "game:slices@0.1.0", h->arg[1] == 's' ? "stacked"
-        : h->arg[1] == 'd' ? "stacked-deeper" : "twin-slices");
+        : "stacked-deeper");
     a.cfg.spawns = 16;
     a.cfg.split = (uint8_t)strtol(h->arg, nullptr, 10);
     host_load(h, &a);

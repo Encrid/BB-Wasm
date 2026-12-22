@@ -16,6 +16,25 @@ beside = ["{wasmtime}/{wasmtime_runtime}"]
 inputs = ["{out}/wasm/acc.wasm"]
 
 [[artifact]]
+name = "bridge_wasm_blind"
+kind = "library"
+test = true
+folder = "backends"
+sources = ["src/wasm_[!h]*.c", "src/wasm_h[!e]*.c", "tests/backend/blind_header.c"]
+link = ["{bridge_os}/os.a", "{wasmtime_import}"]
+include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+flags = ["{hidden}", "{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}", "{rpath}"]
+inputs = ["{out}/wasm/acc.wasm"]
+
+[[artifact]]
+name = "acc-blind"
+kind = "wasm_blind"
+test = true
+folder = "wasm"
+sources = ["src/bridge_wasm.wat"]
+flags = ['i32.ge_u .local.get .b. .i32.load .shared', "3"]
+
+[[artifact]]
 name = "wasm-host"
 kind = "program"
 test = true
@@ -33,6 +52,27 @@ test = true
 sources = ["tests/adopt/*.c"]
 include = ["{bridge}/include", "{bridge_os}/include", "tests/adopt", "{toolchain}/runtime"]
 defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "twin-host"
+kind = "program"
+test = true
+sources = ["tests/twin/*.c", "tests/support/host*.c", "tests/support/{system}/host*.c", "tests/support/twin_backend.c"]
+include = ["{bridge}/include", "tests/twin", "tests/support", "tests/modules", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "twin-direct"
+kind = "program"
+test = true
+sources = ["tests/twin/direct/*.c", "tests/support/twin_direct_backend.c"]
+include = ["{bridge}/include", "{bridge_os}/include", "tests/twin/direct", "tests/modules", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_BLIND_PATH="{out}/backends/bridge_wasm_blind{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
 
@@ -1862,6 +1902,69 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 
 [[artifact]]
+name = "twin-column"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_column.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-statics"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_statics.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-gen"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_gen.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-gen-blind"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_gen.c"]
+link = ["{out}/wasm/acc-blind.wasm"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "blind-slice"
+kind = "blind_include"
+test = true
+folder = "built"
+sources = ["include/bridge_wasm_slice.h"]
+flags = ['if .!s.slices .. s.slice >= s.slices.', "2"]
+
+[[artifact]]
+name = "twin-rows"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_rows.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "twin-rows-blind"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/twin_rows.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "{out}/built/blind-slice", "tests/modules"]
+inputs = ["{out}/built/blind-slice/bridge_module.h"]
+
+[[artifact]]
 name = "twin-walk"
 kind = "wasm_module"
 test = true
@@ -1948,7 +2051,7 @@ name = "twin-layout0"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=0"]
@@ -1959,7 +2062,7 @@ name = "twin-layout1"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=1"]
@@ -1970,7 +2073,7 @@ name = "twin-layout2"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=2"]
@@ -1981,7 +2084,7 @@ name = "twin-layout3"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=3"]
@@ -1992,7 +2095,7 @@ name = "twin-layout4"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=4"]
@@ -2003,7 +2106,7 @@ name = "twin-layout5"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=5"]
@@ -2014,7 +2117,7 @@ name = "twin-layout6"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=6"]
@@ -2025,7 +2128,7 @@ name = "twin-layout7"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=7"]
@@ -2036,7 +2139,7 @@ name = "twin-layout8"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=8"]
@@ -2047,7 +2150,7 @@ name = "twin-layout9"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=9"]
@@ -2058,7 +2161,7 @@ name = "twin-layout10"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=10"]
@@ -2069,7 +2172,7 @@ name = "twin-layout11"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=11"]
@@ -2080,7 +2183,7 @@ name = "twin-layout12"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=12"]
@@ -2091,7 +2194,7 @@ name = "twin-layout13"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=13"]
@@ -2102,7 +2205,7 @@ name = "twin-layout14"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=14"]
@@ -2113,7 +2216,7 @@ name = "twin-layout15"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=15"]
@@ -2124,7 +2227,7 @@ name = "twin-layout-other"
 kind = "wasm_module"
 test = true
 folder = "wasm"
-sources = ["tests/modules/twin_layout.c"]
+sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=0", "OTHER"]

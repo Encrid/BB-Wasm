@@ -6,14 +6,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "cases.h"
+#include "twin_host.h"
 
 static const char *const TEST_EDGE_PHASES[] = { "act" };
 
 static void edge_state(bridge_artifact_t *a, const char *path,
     const bridge_setting_t *probe)
 {
-    host_state_wasm(a, "game:edge@0.1.0", path);
+    twin_state(a, "game:edge@0.1.0", path);
     a->cfg.spawns = 16;
     a->cfg.settings = probe;
     a->cfg.setting_count = 1;
@@ -81,9 +81,13 @@ void test_run_edge(host_t *h)
     h->cfg.budget.references = 64;
     h->cfg.budget.heap = 4096;
     h->cfg.budget.direct_indexed = 1;
+    if (*how == 'h')
+        h->cfg.abi = BRIDGE_HOST_ABI + 1;
     if (host_open(h))
         return;
     edge_state(&a, "twin-edge", &probe);
+    if (*how == 'a')
+        a.cfg.abi = BRIDGE_ABI + 1;
     host_load(h, &a);
     if (*how == 'x')
         edge_holder(h);
