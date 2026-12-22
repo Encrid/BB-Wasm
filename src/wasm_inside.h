@@ -42,6 +42,9 @@
     #if defined(WASM_CUT_SETTING_FLAG_FIELD) && !defined(TEST_BUILD)
         #error "WASM_CUT_SETTING_FLAG_FIELD is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_HEADER_SIZE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_HEADER_SIZE is a cut of a test build only"
+    #endif
 
     #include <wasm.h>
     #include <wasmtime.h>
@@ -108,6 +111,11 @@ constexpr bool WASM_NO_UNSET_TEXT = false;
 constexpr bool WASM_NO_FLAG_FIELD = true;
     #else
 constexpr bool WASM_NO_FLAG_FIELD = false;
+    #endif
+    #ifdef WASM_CUT_HEADER_SIZE
+constexpr bool WASM_ANY_HEADER = true;
+    #else
+constexpr bool WASM_ANY_HEADER = false;
     #endif
 
 constexpr uint32_t WASM_PAGE = 65'536;

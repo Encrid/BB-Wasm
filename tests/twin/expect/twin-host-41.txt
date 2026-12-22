@@ -1,0 +1,59 @@
+== edge-6u
+game:edge@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+record[3] game:edge@0.1.0/-: module 'game:edge@0.1.0': its shutdown answered 2147483646; its teardown continues 0 0
+unload: 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-7r
+game:edge@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+record[3] -/-: module 'game:edge@0.1.0' was not reloaded: its reload answered 2147483647 0 0
+reload: 1
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-10x
+game:edge@0.1.0: loaded
+game:holder@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+entities 19
+unload: 0
+entities 3
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-11x
+game:edge@0.1.0: loaded
+game:holder@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+entities 19
+unload: 0
+entities 1
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-12x
+game:edge@0.1.0: loaded
+game:holder@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+entities 19
+unload: 0
+entities 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-20
+record[3] -/-: module 'game:edge@0.1.0' did not load: declare: its statement has 44 bytes, and this Bridge reads 48 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive

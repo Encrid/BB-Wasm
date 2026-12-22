@@ -14,6 +14,8 @@ A null private memory is refused here, with the text of a null memory, before th
 BB-Native refuses each instance with no private memory. BB-Wasm runs it when the module imports none, since such a module reaches no cell.
 Refuse it here too only if Bridge reads the header of each instance, or an accessor reads the header with no import of the module.
 
+The test build `bridge_wasm_blind` sets `WASM_CUT_HEADER_SIZE`, so each size passes: `docs/intern/wasm_stack.c.md`, *The cuts*.
+
 ## The memories
 
 `wasm_takes_memories` calls `knows_header` first, and runs before the store gets a memory.

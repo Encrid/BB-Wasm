@@ -1,0 +1,74 @@
+== list-18
+game:list@0.1.0: loaded
+make
+look
+record[6] game:list@0.1.0/look: bag 2 16
+record[6] game:list@0.1.0/look: room 2 0
+record[6] game:list@0.1.0/look: name 2 195
+record[6] game:list@0.1.0/look: pair 1 34
+record[6] game:list@0.1.0/look: bag 5 15
+record[6] game:list@0.1.0/look: room 5 0
+record[6] game:list@0.1.0/look: name 0 0
+record[6] game:list@0.1.0/look: pair 0 0
+record[6] game:list@0.1.0/look: tag 1 42
+record[6] game:list@0.1.0/look: hold 1 11
+make
+look
+record[3] game:list@0.1.0/peek: system 'peek' failed: fault 0 0
+record[6] game:list@0.1.0/look: bag 2 16
+record[6] game:list@0.1.0/look: room 6 0
+record[6] game:list@0.1.0/look: name 2 195
+record[6] game:list@0.1.0/look: pair 1 34
+record[6] game:list@0.1.0/look: bag 5 15
+record[6] game:list@0.1.0/look: room 5 0
+record[6] game:list@0.1.0/look: name 0 0
+record[6] game:list@0.1.0/look: pair 0 0
+record[6] game:list@0.1.0/look: tag 1 42
+record[6] game:list@0.1.0/look: hold 1 11
+make
+look
+record[3] game:list@0.1.0/peek: system 'peek' failed: fault 0 0
+record[6] game:list@0.1.0/look: bag 3 21
+record[6] game:list@0.1.0/look: room 6 0
+record[6] game:list@0.1.0/look: name 2 195
+record[6] game:list@0.1.0/look: pair 1 67
+record[6] game:list@0.1.0/look: bag 5 15
+record[6] game:list@0.1.0/look: room 5 0
+record[6] game:list@0.1.0/look: name 0 0
+record[6] game:list@0.1.0/look: pair 0 0
+record[6] game:list@0.1.0/look: tag 1 42
+record[6] game:list@0.1.0/look: hold 1 11
+alive
+== list-00
+record[3] -/-: module 'game:list@0.1.0' did not load: type 'game:Bag' holds a list or a string, and [budget] heap is none 0 0
+game:list@0.1.0: not loaded
+make
+look
+make
+look
+make
+look
+alive
+== post-10
+game:post@0.1.0: loaded
+shoot
+record[6] game:post@0.1.0/hear: heard 3 706
+shoot
+record[6] game:post@0.1.0/pong: pinged 1 0
+shoot
+record[6] game:post@0.1.0/hear: heard 2 721
+shoot
+record[6] game:post@0.1.0/pong: pinged 1 0
+alive
+== post-11
+game:post@0.1.0: loaded
+shoot
+record[3] game:post@0.1.0/shoot: system 'shoot' failed: fault 0 0
+record[6] game:post@0.1.0/hear: heard 3 706
+shoot
+record[6] game:post@0.1.0/pong: pinged 1 0
+shoot
+record[6] game:post@0.1.0/hear: heard 2 721
+shoot
+record[6] game:post@0.1.0/pong: pinged 1 0
+alive

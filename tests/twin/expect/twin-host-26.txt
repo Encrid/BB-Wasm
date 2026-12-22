@@ -1,0 +1,41 @@
+== column-10
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 10 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-26
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 26 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+record[6] game:column@0.1.0/-: shutdown wrote 1 0
+alive
+== column-30
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: column got 36 8
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-32
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: column got 35 7
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-34
+game:column@0.1.0: loaded
+copy
+look
+record[6] game:column@0.1.0/look: look 116 3600
+alive
+== column-36
+game:column@0.1.0: loaded
+copy
+look
+record[6] game:column@0.1.0/look: look 116 3608
+alive

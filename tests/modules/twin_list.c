@@ -61,43 +61,47 @@ static void make_first(void)
     BRIDGE_ATTACH(0, slot[HOLD], h);
 }
 
-#if defined(BRIDGE_NATIVE_SELF)
+#if defined(BRIDGE_MODULE_NATIVE)
 
-static void scribble_cell(void)
+static uint32_t heap_low(void)
 {
-    const bridge_header_t *h = bridge_native_get_header(BRIDGE_NATIVE_SELF);
-    uint32_t record = bridge_native_get_own(BRIDGE_NATIVE_SELF, h->lists,
-        slot[BAG]);
-    uint32_t cell = bridge_native_get_shared(BRIDGE_NATIVE_SELF, record, 1)
-        + 8u * (uint32_t)id[1] * bridge_native_get_shared(BRIDGE_NATIVE_SELF,
-        record, 0);
-
-    ((uint32_t *)(BRIDGE_NATIVE_SELF->shared_base + cell))[0] = 8;
+    return (bridge_native_get_header(BRIDGE_NATIVE_SELF)->heap_lo);
 }
 
-static void write_cell(void)
+static uint32_t list_record(void)
 {
-    scribble_cell();
+    const bridge_header_t *h = bridge_native_get_header(BRIDGE_NATIVE_SELF);
+
+    return (bridge_native_get_own(BRIDGE_NATIVE_SELF, h->lists, slot[BAG]));
 }
 
 #else
 
+static uint32_t heap_low(void)
+{
+    return (BRIDGE_HEADER(heap_lo));
+}
+
+static uint32_t list_record(void)
+{
+    return (acc_get_own_32(BRIDGE_HEADER(lists) + 4 * slot[BAG]));
+}
+
+#endif
+
 static void scribble_cell(void)
 {
     uint32_t at = 8;
 
-    BRIDGE_COPY_TO_SHARED(BRIDGE_HEADER(heap_lo), &at, sizeof(at));
+    BRIDGE_COPY_TO_SHARED(heap_low(), &at, sizeof(at));
 }
 
 static void write_cell(void)
 {
-    uint32_t record = acc_get_own_32(BRIDGE_HEADER(lists) + 4 * slot[BAG]);
     uint32_t at = 8;
 
-    BRIDGE_COPY_TO_SHARED(record + 4, &at, sizeof(at));
+    BRIDGE_COPY_TO_SHARED(list_record() + 4, &at, sizeof(at));
 }
-
-#endif
 
 static void probe_in_place(uint32_t table, uint32_t row)
 {

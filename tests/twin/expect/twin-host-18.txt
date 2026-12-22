@@ -1,0 +1,42 @@
+== check-39
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+alive
+== check-40
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 40 0
+poke
+record[6] game:check@0.1.0/poke: check passed 40 0
+alive
+== check-41
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+alive
+== check-42
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 42 0
+poke
+record[6] game:check@0.1.0/poke: check passed 42 0
+alive
+== check-43
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+alive
+== check-44
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 44 0
+poke
+record[6] game:check@0.1.0/poke: check passed 44 0
+alive

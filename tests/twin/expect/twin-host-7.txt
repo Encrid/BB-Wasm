@@ -1,0 +1,113 @@
+== BRIDGE_HAS-a-sparse-set-after-a-detach
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 8 2
+record[6] game:reach@0.1.0/ask: reach field 4 121
+alive
+== BRIDGE_DETACH-a-component-taken
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 8 2
+record[6] game:reach@0.1.0/ask: reach field 4 121
+alive
+== BRIDGE_IS_ON-the-bit-of-a-toggle-read
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 8 2
+record[6] game:reach@0.1.0/ask: reach field 4 121
+alive
+== kept-0
+game:kept@0.1.0: loaded
+act
+walk
+record[6] game:kept@0.1.0/walk: spans and rows 1 2
+record[6] game:kept@0.1.0/walk: rows on 1 2
+record[6] game:kept@0.1.0/any: either spans and rows 1 2
+record[6] game:kept@0.1.0/any: either sum 1 2
+act
+walk
+record[6] game:kept@0.1.0/walk: spans and rows 1 0
+record[6] game:kept@0.1.0/walk: rows on 2 0
+record[6] game:kept@0.1.0/any: either spans and rows 1 0
+record[6] game:kept@0.1.0/any: either sum 2 0
+act
+walk
+record[6] game:kept@0.1.0/walk: spans and rows 1 0
+record[6] game:kept@0.1.0/walk: rows on 3 0
+record[6] game:kept@0.1.0/any: either spans and rows 1 0
+record[6] game:kept@0.1.0/any: either sum 3 0
+alive
+== slices-w2
+game:slices@0.1.0: loaded
+act
+walk
+record[6] game:slices@0.1.0/walk: slice rows 0 5
+record[6] game:slices@0.1.0/walk: slice sum 0 15
+record[6] game:slices@0.1.0/walk: slice seed 0 7
+record[6] game:slices@0.1.0/walk: slice rows 5 10
+record[6] game:slices@0.1.0/walk: slice sum 5 40
+record[6] game:slices@0.1.0/walk: slice seed 5 7
+alive

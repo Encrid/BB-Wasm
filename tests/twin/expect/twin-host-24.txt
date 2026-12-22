@@ -1,0 +1,45 @@
+== check-77
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+alive
+== check-76
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 76 0
+poke
+record[6] game:check@0.1.0/poke: check passed 76 0
+alive
+== sort-each-key
+game:sort@0.1.0: loaded
+order
+record[6] game:sort@0.1.0/order: sort x 423156 2
+record[6] game:sort@0.1.0/order: sort rank 426513 6
+record[6] game:sort@0.1.0/order: sort tier 432516 6
+record[6] game:sort@0.1.0/order: sort weight 251364 6
+record[6] game:sort@0.1.0/order: sort by 536142 6
+record[6] game:sort@0.1.0/order: sort down 615234 6
+alive
+== column-1
+game:column@0.1.0: loaded
+copy
+record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-2
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 2 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
+== column-3
+game:column@0.1.0: loaded
+copy
+record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+alive
