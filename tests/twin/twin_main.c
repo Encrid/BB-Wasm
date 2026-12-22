@@ -201,6 +201,8 @@ static const twin_case_t TWIN_CASES[] = {
     { "sched-110", test_run_sched, "110", twin_set },
     { "sched-311", test_run_sched, "311", twin_set },
     { "sched-141", test_run_sched, "141", twin_set },
+    { "sched-141t", test_run_sched, "141t", twin_set },
+    { "sched-111t", test_run_sched, "111t", twin_set },
     { "sched-151", test_run_sched, "151", twin_set },
     { "sched-112", test_run_sched, "112", twin_set },
     { "sched-113", test_run_sched, "113", twin_set },

@@ -22,7 +22,7 @@ Thus each such instance loses at most the frames of one trap.
 
 ## The cuts
 
-`src/wasm_inside.h` makes a constant of each of 5 defines, false unless the build sets the define. Each test build of `.toolchain/config/artifacts.toml` sets one, and a case runs it as its false:
+`src/wasm_cuts.h` makes a constant of each of 5 defines, false unless the build sets the define. Each test build of `.toolchain/config/artifacts.toml` sets one, and a case runs it as its false:
 
 | Define | Build | Cut |
 | --- | --- | --- |
@@ -33,7 +33,9 @@ Thus each such instance loses at most the frames of one trap.
 | `WASM_CUT_HEADER_SIZE` | `bridge_wasm_blind` | No check of the size of the header in `src/wasm_header.c`: each size passes. |
 
 Thus each false runs the code of the backend, and not a copy of it in a test.
-Each of these builds also sets `WASM_TEST_BUILD`. A `WASM_CUT_*` define without it stops the compile with `#error`, so no shipped build holds a cut.
+Each of these builds also sets `WASM_TEST_BUILD`. A `WASM_CUT_*` define without it stops the compile with `#error WASM_CUT_* is for the test builds of BB-Wasm only`. Thus no shipped build holds a cut.
+The case `a cut of the backend with no test build stops the compile` of `tests/cases/wasm.toml` compiles the header alone to show it, with a row for each define.
+
 `[test] env` of `.toolchain/project.toml` removes `TEST_BACKEND` from the environment of each case. So a true case never runs a cut build, even from a shell that sets it.
 
 ## Functions
