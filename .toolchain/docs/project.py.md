@@ -66,7 +66,9 @@ With no git, the walk of `ours` in `shared.py` leaves it out too.
 
 It holds one key: `zig_global_cache` of `[build]`, the whole path of the folder of the global cache of zig.
 A relative path is refused, so that the folder does not depend on the tree or on the folder of the command.
-A folder in the home folder of the user is refused too. Thus the setting cannot bring back the cache of the user.
+The home folder and the cache folders of the user are refused too, with each folder in them. Thus the setting cannot bring back the cache of the user.
+The cache folders are `LOCALAPPDATA` (else `AppData/Local` of the home folder), `XDG_CACHE_HOME` (else `.cache` of the home folder) and `Library/Caches` of the home folder.
+A project and its cache can be in the home folder, out of these folders.
 
 A folder outside the project is the purpose of the key, so it is allowed.
 `build.py` makes the folder when a build needs it. `check` and `layout` do not make it.
@@ -93,7 +95,7 @@ A tool stops with one of these messages, after the path of the file from the roo
 - `: zig_global_cache is a text, the path of a folder`;
 - `: zig_global_cache is empty: write the path of a folder, or remove the key`;
 - `: zig_global_cache is <path>, a relative path: write the absolute path of a folder`;
-- `: zig_global_cache names <path>, which is in the home folder <folder>: write a folder outside it`;
+- `: zig_global_cache names <path>, which is the home folder or in a cache folder of the user: write a folder outside them`;
 - `: zig_global_cache names <path>, which is a file and not a folder`;
 - `: zig_global_cache names <path>, and the folder cannot be made: <error>`, from `build.py`.
 
