@@ -69,7 +69,8 @@ def users(user, only):
     folders = {'TMP': user, 'TEMP': user, 'TMPDIR': user, 'ZIG_GLOBAL_CACHE_DIR': user / 'zig-global',
                'ZIG_LOCAL_CACHE_DIR': user / 'zig-local'}
     env.update({name: str(folders[name]) for name in only})
-    env.update(HOME=str(user), USERPROFILE=str(user))
+    env.pop('XDG_CACHE_HOME', None)
+    env.update(HOME=str(user), USERPROFILE=str(user), LOCALAPPDATA=str(user / 'AppData' / 'Local'))
     return env
 
 
@@ -196,7 +197,8 @@ def kept_apart(root, tree, user, zig, how, broken):
 
 def bad(tree, user, what):
     given = {'toml': 'C:' + chr(92) + 'zig', 'relative': '../shared-cache', 'file': (tree.parent / 'a.c').as_posix(),
-             'empty': '', 'home': (user / 'zig').as_posix(), 'made': (tree.parent / 'a.c' / 'cache').as_posix()}
+             'empty': '', 'home': (user / '.cache' / 'zig').as_posix(),
+             'appdata': (user / 'AppData' / 'Local' / 'zig').as_posix(), 'profile': user.as_posix(), 'made': (tree.parent / 'a.c' / 'cache').as_posix()}
     if what == 'extra':
         return '[build]\nzig_global_cache = "%s"\nother = 1\n' % (tree.parent / 'shared-cache').as_posix()
     if what == 'number':
@@ -205,7 +207,7 @@ def bad(tree, user, what):
 
 
 def fixed(tree, user, what):
-    folder = user.parent / 'beside-home' if what == 'home' else tree.parent / 'shared-cache'
+    folder = user / 'caches' / 'zig' if what in ('home', 'appdata', 'profile') else tree.parent / 'shared-cache'
     return '[build]\nzig_global_cache = "%s"\n' % folder.as_posix()
 
 
@@ -250,7 +252,7 @@ def ignored(root, tree, broken):
     return 'git ignores the local file: %s' % ('yes' if done.returncode == 0 else 'no')
 
 
-def walked(tree, broken):
+def walked(tree, user, broken):
     tools = tree / '.toolchain' / 'tools'
     if broken == 'cut':
         patched(tools / 'shared.py', "if not (name.endswith('.local.toml') and Path(folder) == root / '.toolchain' / 'config')]",
@@ -258,8 +260,8 @@ def walked(tree, broken):
     written(tree, '[build]\nzig_global_cache = "%s"\n' % (tree.parent / 'shared-cache').as_posix())
     reader = ('import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); import shared; '
               'print("\\n".join(shared.ours(Path(sys.argv[2]))))')
-    out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools), str(tree)], capture_output=True, text=True,
-                         errors='replace').stdout.split()
+    out = subprocess.run([sys.executable, '-I', '-c', reader, str(tools), str(tree)], env=users(user, NAMES),
+                         capture_output=True, text=True, errors='replace').stdout.split()
     good = 'project.py' in out and '.toolchain/config/toolchain.local.toml' not in out
     return 'the walk of a tree with no git leaves out the local file: %s' % ('yes' if good else 'no')
 
@@ -312,7 +314,7 @@ def answer(root, zig, home, line):
     if kind == 'ignored':
         return ignored(root, tree, rest[0])
     if kind == 'walked':
-        return walked(tree, rest[0])
+        return walked(tree, user, rest[0])
     if kind == 'tracked':
         return tracked(root, tree, rest[0])
     return locks(tree, user, rest[0])

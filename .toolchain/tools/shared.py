@@ -45,6 +45,12 @@ def die(why):
     sys.exit('%s: %s' % (Path(sys.argv[0]).name, why))
 
 
+def user_caches():
+    home = Path.home()
+    return [Path(os.environ.get('LOCALAPPDATA') or home / 'AppData' / 'Local'),
+            Path(os.environ.get('XDG_CACHE_HOME') or home / '.cache'), home / 'Library' / 'Caches']
+
+
 def local(root=HERE):
     path, name = root / '.toolchain' / 'config' / LOCAL, '.toolchain/config/' + LOCAL
     if not path.is_file():
@@ -66,10 +72,10 @@ def local(root=HERE):
     folder = Path(given)
     if not folder.is_absolute():
         die('%s: zig_global_cache is %s, a relative path: write the absolute path of a folder' % (name, given))
-    folder, home = folder.resolve(), Path.home().resolve()
-    if folder == home or home in folder.parents:
-        die('%s: zig_global_cache names %s, which is in the home folder %s: write a folder outside it'
-            % (name, folder.as_posix(), home.as_posix()))
+    folder, kept = folder.resolve(), [cache.resolve() for cache in user_caches()]
+    if folder == Path.home().resolve() or any(folder == cache or cache in folder.parents for cache in kept):
+        die('%s: zig_global_cache names %s, which is the home folder or in a cache folder of the user: '
+            'write a folder outside them' % (name, folder.as_posix()))
     if folder.exists() and not folder.is_dir():
         die('%s: zig_global_cache names %s, which is a file and not a folder' % (name, folder.as_posix()))
     return folder

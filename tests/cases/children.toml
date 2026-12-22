@@ -28,7 +28,10 @@ rows = [
     { name = "children-the-walk-of-a-tree-with-no-git-leaves-out-the-local-file", in = "walked", claims = { line = ["the walk of a tree with no git leaves out the local file: yes"] }, false = "walked cut" },
     { name = "children-layout-refuses-a-tracked-local-file", in = "tracked", claims = { line = ["layout refuses a tracked toolchain.local.toml: yes"] }, false = "tracked ignored" },
     { name = "children-a-local-file-with-a-relative-path-is-refused", in = "refused relative", claims = { has = ["zig_global_cache is ../shared-cache, a relative path: write the absolute path of a folder"] }, false = "refused relative fixed" },
-    { name = "children-a-local-file-with-a-path-in-the-home-folder-is-refused", in = "refused home", claims = { has = ["which is in the home folder"] }, false = "refused home fixed" },
+    { name = "children-a-local-file-in-the-cache-folder-of-the-user-is-refused", in = "refused home", claims = { has = ["which is the home folder or in a cache folder of the user"] }, false = "refused home fixed" },
+    { name = "children-a-local-file-in-the-local-app-data-of-the-user-is-refused", in = "refused appdata", claims = { has = ["which is the home folder or in a cache folder of the user"] }, false = "refused appdata fixed" },
+    { name = "children-a-local-file-that-names-the-home-folder-is-refused", in = "refused profile", claims = { has = ["which is the home folder or in a cache folder of the user"] }, false = "refused profile fixed" },
+    { name = "children-a-local-file-in-the-home-folder-out-of-its-cache-folders-is-taken", in = "refused home fixed", claims = { line = ["the local file home: taken"] }, false = "refused home" },
     { name = "children-a-build-refuses-a-cache-folder-that-cannot-be-made", in = "refused made", claims = { has = ["and the folder cannot be made"] }, false = "refused made fixed" },
     { name = "children-a-tree-with-no-git-program-is-no-repository", in = "gitless", claims = { line = ["a tree with no git program is no repository, with no error: yes"] }, false = "gitless cut" },
 ]
