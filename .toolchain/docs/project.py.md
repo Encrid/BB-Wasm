@@ -41,6 +41,17 @@ You can also run a tool alone, for example `python .toolchain/tools/build.py --d
 If the command is not in the table, `project.py` stops with the message
 `project.py: name a command: fetch build pack join test check clean distclean cla`.
 
+## The environment of the tools
+
+`project.py` gives each tool the environment of the machine with 5 changes. So no build and no case writes to a folder of the user:
+
+- `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` are `global` and `local` in `[build] cache` of `.toolchain/toolchain.toml`;
+- `TMP`, `TEMP` and `TMPDIR` are `build/tmp` of the folder of `project.py`.
+
+Each child of a tool gets them too, such as zig and the commands of the cases.
+`clean` and `distclean` keep the environment of the machine, as they remove the folder `build`.
+The case `tests/build/child_env.py` proves it with a child of zig and a child of Python. Its false rows keep the folders of the user.
+
 ## Options
 
 | Option | Result |

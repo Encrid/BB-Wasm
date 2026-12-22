@@ -1,0 +1,10 @@
+code = ["project.py", "tests/build/child_env.py"]
+
+[[case]]
+name = "the environment of the children of project.py"
+run = ["{python}", "-I", "{root}/tests/build/child_env.py", "{root}", "{case}", "{zig}"]
+claims = { status = 0 }
+rows = [
+    { name = "children-a-zig-child-of-the-runner-keeps-its-cache-in-the-build-tree", in = "runner zig", claims = { line = ["the cache of a zig child is under the build tree, and none in the folder of the user: yes"] }, false = "user zig" },
+    { name = "children-a-temp-file-of-a-child-of-the-runner-is-in-the-build-tree", in = "runner temp", claims = { line = ["a temp file of a child is under build/tmp of the tree: yes"] }, false = "user temp" },
+]
