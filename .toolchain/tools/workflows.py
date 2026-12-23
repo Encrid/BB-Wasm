@@ -6,20 +6,25 @@ import re
 from shared import arguments, config, ours, report
 
 WORKFLOW = re.compile(r'\.github/workflows/[^/]+\.yml')
-TARGET = re.compile(r'^\s*- target: (\S+)\s*$', re.M)
 TOOLCHAIN = '.github/workflows/toolchain.yml'
 DOC = 'docs/contributing/tests.md'
 SECTION = 'The full gate'
 COMMAND = re.compile(r'python ((?:project\.py (?:check|test|pack)|\.toolchain/tools/analyze\.py)\b[^\n]*)')
-JOB = re.compile(r'^\s*- target: (\S+)\s*\n(?:(?!\s*- ).*\n)*?\s*gates: (.+)$', re.M)
+ROW = re.compile(r'^( *)- .*(?:\n(?:\1  .*|[ \t]*(?:#.*)?$))*', re.M)
+KEY = r'^%s(?:- |  )(target|gates): *([^\s#].*?)\s*(?:\s#.*)?$'
 STEP = re.compile(r"contains\(steps\.scope\.outputs\.gates, '([^']+)'\)")
 SPAN = re.compile(r'`python ([^`\n]+)`')
+
+
+def targeted(text):
+    rows = [dict(re.findall(KEY % row[1], row[0], re.M)) for row in ROW.finditer(text)]
+    return [row for row in rows if 'target' in row]
 
 
 def faults(root, paths, targets, every):
     found = []
     for path in paths:
-        named = TARGET.findall((root / path).read_text(encoding='utf-8'))
+        named = [row['target'] for row in targeted((root / path).read_text(encoding='utf-8'))]
         mine, whose = (every, 'toolchain') if path == TOOLCHAIN else (targets, 'project')
         if named:
             found += ['%s: the matrix does not build %s' % (path, target) for target in sorted(mine)
@@ -30,9 +35,9 @@ def faults(root, paths, targets, every):
 
 def job_faults(path, text):
     steps = list(dict.fromkeys(STEP.findall(text)))
-    jobs = {target: [] for target in TARGET.findall(text)} if steps else {}
-    for target, gates in JOB.findall(text):
-        jobs.setdefault(target, []).extend(gates.split())
+    jobs = {}
+    for row in targeted(text):
+        jobs.setdefault(row['target'], []).extend(row.get('gates', '').split())
     found = ['%s: no step runs the gate %s of %s' % (path, gate, target) for target, gates in jobs.items()
              for gate in dict.fromkeys(gates) if gate not in steps]
     for target, gates in jobs.items():

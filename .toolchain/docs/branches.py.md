@@ -16,6 +16,15 @@ A test that holds `&&` or `||` counts by its parts: `a && b` holds the two condi
 The parentheses, the casts and `!` do not change a condition.
 The measure does not probe a constant part: `static_assert`, `sizeof`, `_Generic`, a `case` label, an `enum`, and the value of a `static` or `constexpr` variable.
 
+A condition that the build decides gets no probe, because no case can change it.
+Each leaf of such a condition is a literal, an `enum` constant, or a `constexpr` variable. The compiler knows the value of each.
+A condition with one other leaf, such as a parameter, a member, a call or a `sizeof`, keeps its probe. So does each other operand of `&&` and `||`.
+
+A `constexpr` reference of C++ is not such a leaf, because the value behind it can change.
+A condition that starts or ends in the body of a macro stays in the report as not measured, also if the build decides it.
+If 2 builds compile the same condition and only one of them decides it, it keeps its probe.
+The report names each condition that it leaves out, and their count: *The report*.
+
 ## The steps
 
 `probed` does these steps:
@@ -96,6 +105,8 @@ A module holds only the chunks of its own files, so its memory grows only with i
 ## The report
 
 `reported` reads the file of the hits. An outcome is reached if its byte is 1.
+First it writes `<path>:<line>:<column>: the build decides this condition, so it has no probe` for each such condition.
+Then it writes `branches: conditions with no probe, because the build decides them: <number>`, if there is one. These lines are not faults.
 Then it writes these lines, in the order of the files, the lines and the columns:
 
 - `<path>:<line>:<column>: no case makes this condition true`
@@ -140,6 +151,7 @@ It must still name a branch of the code: `this exemption names no outcome`. A `m
 | --- | --- |
 | `placed(loc, end, root)` | Gives the byte of a location in its file, and the path. With `end`, the byte after the last character. It gives `macro` for an argument of a macro. |
 | `stripped(node)` | Gives the node in parentheses, a cast and `!`. |
+| `is_reference(kind)` | Tells if a type of a syntax tree is a reference of C++, also behind a name of the type. |
 | `is_logical(node)` | Tells if a node is `&&` or `||`. |
 | `child(raw, index)` | Gives a child of a node, or `None`. |
 | `traced(top)` | Gives the parent of each node under `top`. For each call of a macro, it gives the nodes with an end in the call, and the tokens of those ends. |
@@ -148,6 +160,7 @@ It must still name a branch of the code: `this exemption names no outcome`. A `m
 | `Probing.function(node, raw, depth)` | Adds the probe of a function, traces its body with `traced`, and walks it. |
 | `Probing.label(node, raw)` | Adds the probe of a `case` or a `default`. |
 | `Probing.condition(node, depth)` | Adds the probe of a condition, or of each part of a test with `&&` or `||`. A condition that holds only a part of a call is not measured. |
+| `Probing.fixed(node)` | Tells if the build decides a condition: each leaf is a literal, an `enum` constant or a `constexpr` variable. |
 | `Probing.edge(loc, end)` | Gives the byte and the path of an end of a condition, as `placed`. An end in an argument of a macro goes to the name of the call. |
 | `Probing.partial(node)` | Tells if a condition leaves out a node of a call that it touches. A node that holds the condition does not count if its tokens in the call are all in the condition. |
 | `Probing.called(path, at)` | Gives the end of the call of a macro whose name ends at `at`, or `at` if no parenthesis follows. |
@@ -157,7 +170,7 @@ It must still name a branch of the code: `this exemption names no outcome`. A `m
 | `rewritten(text, path, edits, prefix, part, outer)` | Gives a file with its probes and its layer `outer`, and the line and column of each probe. `part` gives the first byte and the number of bytes of the file in the file of the hits. The chunk of a wasm module holds them too. |
 | `mine(config, path, named, claimed)` | Tells if a file gets probes: each file with no `named`, else only a file of a part of `named`. With `claimed`, the file must also pass that function. |
 | `probed(config, values, named)` | Writes the copies with the probes and the layers, as *The steps* tells. It gives the probes and the branches that are not measured. `named` holds the parts of `--part`, and `claimed` is the function of `--group`. |
-| `written(root, where, edits, skips, outers)` | Copies `src` and `include` with `rewrite.copied`, and writes the probes and the layer of each file. `outers` gives the layer of each file. A source with a layer and no probes gets its layer with `wrapped` of `fail.py`. |
+| `written(root, where, edits, skips, outers, decided)` | Copies `src` and `include` with `rewrite.copied`, and writes the probes and the layer of each file. `outers` gives the layer of each file. `decided` gives the conditions that a build decides, and those with no probe go to the report. A source with a layer and no probes gets its layer with `wrapped` of `fail.py`. |
 | `parts(rows)` | Gives the first byte and the number of bytes of each file in the file of the hits, and the size of that file. `rows` gives the probes of each file. |
 | `joined(probes, hits)` | Gives the bits of each file, from its part of the file `hits`. |
 | `excused(listed, system, name, line, col, said)` | Tells if an exemption of `listed` matches this unreached outcome on this system, and counts the match. |
