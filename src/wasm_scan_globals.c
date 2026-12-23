@@ -25,7 +25,7 @@ static void skip_operand(scan_t *s, uint8_t op)
     switch (op) {
         case 0x41:
         case 0x42:
-            (void)scan_s64(s);
+            scan_skip_const(s, op);
             break;
         case 0x43:
         case 0x44:

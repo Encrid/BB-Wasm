@@ -17,7 +17,7 @@ A kind tells which immediates an opcode has, so the walk knows how to read them.
 
 ## The cuts
 
-The 8 defines of this header are cuts, and each works as `docs/intern/wasm_stack.c.md`, *The cuts*, states.
+The 12 defines of this header are cuts, and each works as `docs/intern/wasm_stack.c.md`, *The cuts*, states.
 The program `wasm-scan-rules-cut-<cut>` compiles `tests/cuts/wasm_scan_cut_<cut>.c` in place of the file of the cut, and a rule case of `tests/rules/scan_closed.c` runs it as its false:
 
 | Define | Constant | File | Cut |
@@ -29,6 +29,10 @@ The program `wasm-scan-rules-cut-<cut>` compiles `tests/cuts/wasm_scan_cut_<cut>
 | `SCAN_CUT_INIT_SUB` | `SCAN_NO_SUB_KEEP` | `src/wasm_scan_globals.c` | The read of the opcode after `0xFD` in the value of a global writes over the bad mark of that read. |
 | `SCAN_CUT_U32_LONG` | `SCAN_NO_U32_LONG` | `src/wasm_scan_read.c` | A u32 of more than 5 bytes is not a fault. |
 | `SCAN_CUT_U64_WIDE` | `SCAN_NO_U64_WIDE` | `src/wasm_scan_read.c` | Bits past 64 in the 10th byte of a u64 drop with no fault. |
-| `SCAN_CUT_S64_WIDE` | `SCAN_NO_S64_WIDE` | `src/wasm_scan_read.c` | A 10th byte of an s64 that is not the sign of bit 63 is not a fault. |
+| `SCAN_CUT_S64_WIDE` | `SCAN_NO_S64_WIDE` | `src/wasm_scan_signed.c` | A 10th byte of an s64 that is not the sign of bit 63 is not a fault. |
+| `SCAN_CUT_S32_WIDE` | `SCAN_NO_S32_WIDE` | `src/wasm_scan_signed.c` | An s32 past 5 bytes or past its range is not a fault. |
+| `SCAN_CUT_S33_WIDE` | `SCAN_NO_S33_WIDE` | `src/wasm_scan_signed.c` | An s33 past 5 bytes or past its range is not a fault. |
+| `SCAN_CUT_MEM32_WIDE` | `SCAN_NO_MEM32_WIDE` | `src/wasm_scan_names.c` | The limits of a memory or table of 32 bits read as u64. |
+| `SCAN_CUT_MEMARG32_WIDE` | `SCAN_NO_MEMARG32_WIDE` | `src/wasm_scan_mem.c` | The offset of a load or store on a memory of 32 bits reads as a u64. |
 
 A number that ends past the cut changes no answer, as a later check refuses the module. So the rule puts each copy just before a page that no read may reach, and a read past the cut faults there. The rule catches the fault and fails.

@@ -10,7 +10,7 @@ constexpr uint64_t SCAN_UNMATCHED = (uint64_t)1 << 41;
 
 bool scan_block(scan_walk_t *w, scan_t *s, [[maybe_unused]] enum scan_kind kind)
 {
-    scan_put_u64(w->out, (uint64_t)scan_s64(s));
+    scan_put_u64(w->out, (uint64_t)scan_s33(s));
     return (!s->bad);
 }
 

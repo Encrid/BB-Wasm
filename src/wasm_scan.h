@@ -30,6 +30,18 @@
     #if defined(SCAN_CUT_S64_WIDE) && !defined(TEST_BUILD)
         #error "SCAN_CUT_S64_WIDE is a cut of a test build only"
     #endif
+    #if defined(SCAN_CUT_S32_WIDE) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_S32_WIDE is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_S33_WIDE) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_S33_WIDE is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_MEM32_WIDE) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_MEM32_WIDE is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_MEMARG32_WIDE) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_MEMARG32_WIDE is a cut of a test build only"
+    #endif
 
     #include <stddef.h>
     #include <stdint.h>
@@ -74,8 +86,31 @@ constexpr bool SCAN_NO_S64_WIDE = true;
     #else
 constexpr bool SCAN_NO_S64_WIDE = false;
     #endif
+    #ifdef SCAN_CUT_S32_WIDE
+constexpr bool SCAN_NO_S32_WIDE = true;
+    #else
+constexpr bool SCAN_NO_S32_WIDE = false;
+    #endif
+    #ifdef SCAN_CUT_S33_WIDE
+constexpr bool SCAN_NO_S33_WIDE = true;
+    #else
+constexpr bool SCAN_NO_S33_WIDE = false;
+    #endif
+    #ifdef SCAN_CUT_MEM32_WIDE
+constexpr bool SCAN_NO_MEM32_WIDE = true;
+    #else
+constexpr bool SCAN_NO_MEM32_WIDE = false;
+    #endif
+    #ifdef SCAN_CUT_MEMARG32_WIDE
+constexpr bool SCAN_NO_MEMARG32_WIDE = true;
+    #else
+constexpr bool SCAN_NO_MEMARG32_WIDE = false;
+    #endif
 
 constexpr uint32_t SCAN_MEMORIES = 16;
+constexpr uint8_t SCAN_LIMITS_WIDE = 0x04;
+constexpr uint32_t SCAN_SHIFT_U32 = 35;
+constexpr uint32_t SCAN_SHIFT_TEN = 70;
 constexpr uint32_t SCAN_FUNCTIONS = 65'536;
 constexpr uint32_t SCAN_WHY = 200;
 constexpr size_t SCAN_REFUSED_WHY = SCAN_WHY + 32;
@@ -143,6 +178,7 @@ typedef struct {
 
 typedef struct {
     enum scan_role roles[SCAN_MEMORIES];
+    bool wide[SCAN_MEMORIES];
     uint32_t memories;
     uint32_t imported;
     uint32_t defined;
@@ -192,15 +228,19 @@ typedef bool (*scan_handler_t)(scan_walk_t *w, scan_t *s,
     enum scan_kind kind);
 typedef void (*scan_section_t)(scan_module_t *m, scan_t *s);
 
+uint64_t scan_leb(scan_t *s, uint32_t *shift, uint8_t *last);
 uint64_t scan_u64(scan_t *s);
 uint32_t scan_u32(scan_t *s);
 int64_t scan_s64(scan_t *s);
+int32_t scan_s32(scan_t *s);
+int64_t scan_s33(scan_t *s);
+void scan_skip_const(scan_t *s, uint8_t op);
 void scan_skip(scan_t *s, size_t n);
 
 uint8_t scan_byte(scan_t *s);
 void scan_name(scan_t *s, scan_name_t *name);
 bool scan_name_is(const scan_name_t *name, const char *text);
-void scan_limits(scan_t *s);
+bool scan_limits(scan_t *s);
 
 void scan_put(scan_out_t *o, const void *bytes, size_t n);
 void scan_put_u64(scan_out_t *o, uint64_t value);
@@ -208,7 +248,8 @@ void scan_refuse(scan_module_t *m, const char *head, uint32_t index,
     const char *tail);
 void scan_free(scan_module_t *m);
 
-void scan_add_memory(scan_module_t *m, scan_t *s, enum scan_role role);
+void scan_add_memory(scan_module_t *m, scan_t *s, enum scan_role role,
+    bool wide);
 void scan_imports(scan_module_t *m, scan_t *s);
 void scan_memories(scan_module_t *m, scan_t *s);
 

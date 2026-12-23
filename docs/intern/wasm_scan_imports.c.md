@@ -8,6 +8,6 @@ An import of `bridge.shared` or `bridge.private` is a memory of Bridge. An impor
 
 | Function | Result |
 | --- | --- |
-| `scan_add_memory` | Adds a memory with its role, or marks the scan bad past 16 memories. |
+| `scan_add_memory` | Adds a memory with its role and its width, or marks the scan bad past 16 memories. |
 | `scan_imports` | Reads the imports: it counts the imported functions, and adds each imported memory. |
 | `scan_memories` | Adds each memory that the module defines, with the role of its own memory. |

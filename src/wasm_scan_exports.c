@@ -33,7 +33,7 @@ static void skip_offset(scan_t *s)
     uint8_t op = scan_byte(s);
 
     if (op == 0x41 || op == 0x42)
-        (void)scan_s64(s);
+        scan_skip_const(s, op);
     else if (op == 0x23)
         (void)scan_u32(s);
     else

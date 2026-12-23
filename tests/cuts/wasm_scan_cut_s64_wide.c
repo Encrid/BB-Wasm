@@ -11,4 +11,4 @@
 #define TEST_BUILD 1
 #define SCAN_CUT_S64_WIDE 1
 
-#include "../../src/wasm_scan_read.c"
+#include "../../src/wasm_scan_signed.c"
