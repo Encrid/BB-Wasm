@@ -3,6 +3,22 @@
 `workflows.py` checks that each workflow with a matrix builds each target of the toolchain.
 The command `check` runs it.
 
+It also checks that the full gate names each command of a workflow that checks the code: `docs/contributing/tests.md`, *The full gate*.
+Such a command is a run of `project.py check`, `project.py test`, `project.py pack` or `analyze.py`.
+The command ends before the first word that holds `$`, `"`, `<` or a backtick, and the order of its words does not count.
+The section ends at the next heading of level 2. A missing command gives the fault `docs/contributing/tests.md: The full gate does not name python <command>`.
+
+| Function | What it does |
+| --- | --- |
+| `faults(root, paths, targets, every)` | Gives the faults of the matrix of each workflow. |
+| `job_faults(path, text)` | Gives the faults of the gates of the jobs of a workflow: *The jobs of ci.yml*. |
+| `command_of(text)` | Gives the words of a command before the first word that holds `$`, `"`, `<` or a backtick. |
+| `words_of(command)` | Gives the sorted words of a command. Thus the order of its words does not count. |
+| `commands_of(text)` | Gives each command of a workflow that checks the code. |
+| `section_of(text)` | Gives the text of the section of the full gate, up to the next heading of level 2. |
+| `gate_faults(texts, doc)` | Gives a fault for each command of the workflows that the full gate does not name. |
+| `main()` | Reads the workflows and the document, and writes the faults. |
+
 ## The workflows
 
 | Workflow | When it runs | What it does |
@@ -18,10 +34,28 @@ The step `Runner` of `ci.yml` and of `release.yml` gives the runner what the cas
 
 ## The jobs of ci.yml
 
-The job `gate` has a job for each target and each gate. A pull request into `dev` has the gate `test` only. A pull request into `main` has the 4 gates: `test`, `test --break --masks all`, `test --branches` and `test --leaks`.
+The job `gate` has 1 job for each target. The job runs its gates one after the other on 1 build folder, so each gate uses the objects of the gate before it.
+A pull request into `dev` has the gate `test`. A pull request into `main` has 4 gates: `test`, `break`, `branches` and `leaks`.
 
-Thus a job runs 1 gate, under its limit of 60 minutes. A project whose whole scope takes longer raises `timeout-minutes` in its copy of `ci.yml`.
-Each such job prepares its runner with `runner.py`, then runs `fetch` and its gate. The job of `test` also runs `check` before its gate, and `pack` after it.
+A gate runs also when `check` or a gate before it failed, so 1 run shows the faults of each gate. No case runs 2 times on 1 kind of build:
+
+| Gate | The build | The cases |
+| --- | --- | --- |
+| `test` | As the package. | As written. |
+| `break` | As the package. | Only the false variants. |
+| `branches` | With the probes of `--branches`. | As written. |
+| `leaks` | With the counts of `--leaks`. | As written. |
+
+The line `gates` of a target in the matrix names the gates of its job. A target can have 2 or more lines with different gates, and then each line is a job of its own.
+Use that only for a target where 1 job ends later than 2 jobs, with the wait for a runner. A macOS runner can wait longer than its gates take, so a macOS target gets 1 job.
+`job_faults` checks that the jobs of each target together run each gate 1 time:
+
+- `<path>: no job of <target> runs the gate <gate>`, also for a target with no `gates`;
+- `<path>: <target> runs the gate <gate> <count> times`;
+- `<path>: no step runs the gate <gate> of <target>`.
+
+A job has a limit of 120 minutes. A project whose gates take longer divides them into 2 jobs.
+Each job prepares its runner with `runner.py`, and runs `fetch`. The job with the gate `test` also runs `check` before its gates, and `pack` after them.
 
 The gate runs only for the groups that `scope.py` gives for the pull request: `.toolchain/docs/scope.py.md`. A pull request into `main` runs it for those groups and for the groups that state `whole = true`.
 If no group tests the change, the step writes `no case group tests this change`, and runs no case.
