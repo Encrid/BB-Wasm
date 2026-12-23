@@ -89,6 +89,7 @@ enum reason : uint8_t {
     REASON_NEED,
     REASON_TABLE_KIND,
     REASON_TOGGLE_KIND,
+    REASON_FIRST_FIELD,
     REASON_COUNT
 };
 
@@ -105,15 +106,15 @@ static const uint32_t CODES[REASON_COUNT] = {
 static const char *const REASONS[REASON_COUNT] = {
     "runs", "slot", "grant", "write", "field", "one", "kind", "table", "base",
     "row", "own", "wrap", "field-edge", "row-edge", "own-edge", "last-slot",
-    "last-table", "need", "table-kind", "toggle-kind"
+    "last-table", "need", "table-kind", "toggle-kind", "first-field"
 };
 
 /* The reasons and edges that the seeds must reach, for each kind of call. */
 static const char ACC_NEEDS[] = "runs slot grant write field one table base "
-    "row wrap field-edge row-edge";
+    "row wrap field-edge row-edge first-field";
 static const char COLUMN_NEEDS[] = "runs slot grant write field kind table "
     "base row own wrap field-edge row-edge own-edge last-slot last-table need "
-    "table-kind toggle-kind";
+    "table-kind toggle-kind first-field";
 
 static const accessor_t ACCESSORS[] = {
     { "acc_get_u8", 1, 0 }, { "acc_get_u16", 2, 0 }, { "acc_get_32", 4, 0 },
@@ -519,6 +520,7 @@ static int check_acc(seed_t *e)
             == e->l.stride[slot];
         e->acc_reach[REASON_ROW_EDGE] += row + 1 == e->l.rows[table];
     }
+    e->acc_reach[REASON_FIRST_FIELD] += at >= 0 && field == 0;
     if (at >= 0 && a->store)
         memcpy(before_shared + at, &v, a->width);
     if (at >= 0 && !a->store) {
@@ -669,6 +671,7 @@ static int check_column(seed_t *e)
             == e->l.stride[c.slot];
         e->column_reach[REASON_ROW_EDGE] += c.first + c.count
             == e->l.rows[c.table];
+        e->column_reach[REASON_FIRST_FIELD] += c.field == 0;
         e->column_reach[REASON_OWN_EDGE] += c.count
             && c.buffer + c.count * c.width == PAGE;
         column_effect(e, &c, at);

@@ -4,7 +4,8 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 /*
-** Each cut switch with no TEST_BUILD: the build must stop at each guard.
+** Each cut switch with no TEST_BUILD and no BB_WASM_TEST_BUILD: the build
+** must stop at each guard.
 */
 #define WASM_CUT_NO_RESTORE 1
 #define WASM_CUT_NO_LOWER 1

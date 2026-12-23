@@ -6,19 +6,19 @@
 #ifndef BRIDGE_WASM_GIVEN_H
     #define BRIDGE_WASM_GIVEN_H
 
-    #if defined(BRIDGE_GIVEN_CUT_NONE) && !defined(TEST_BUILD)
+    #if defined(BRIDGE_GIVEN_CUT_NONE) && !defined(BB_WASM_TEST_BUILD)
         #error "BRIDGE_GIVEN_CUT_NONE is a cut of a test build only"
     #endif
-    #if defined(BRIDGE_GIVEN_CUT_TEXT) && !defined(TEST_BUILD)
+    #if defined(BRIDGE_GIVEN_CUT_TEXT) && !defined(BB_WASM_TEST_BUILD)
         #error "BRIDGE_GIVEN_CUT_TEXT is a cut of a test build only"
     #endif
-    #if defined(BRIDGE_GIVEN_CUT_LIST) && !defined(TEST_BUILD)
+    #if defined(BRIDGE_GIVEN_CUT_LIST) && !defined(BB_WASM_TEST_BUILD)
         #error "BRIDGE_GIVEN_CUT_LIST is a cut of a test build only"
     #endif
-    #if defined(BRIDGE_GIVEN_CUT_EMPTY) && !defined(TEST_BUILD)
+    #if defined(BRIDGE_GIVEN_CUT_EMPTY) && !defined(BB_WASM_TEST_BUILD)
         #error "BRIDGE_GIVEN_CUT_EMPTY is a cut of a test build only"
     #endif
-    #if defined(BRIDGE_GIVEN_CUT_ITEM) && !defined(TEST_BUILD)
+    #if defined(BRIDGE_GIVEN_CUT_ITEM) && !defined(BB_WASM_TEST_BUILD)
         #error "BRIDGE_GIVEN_CUT_ITEM is a cut of a test build only"
     #endif
 

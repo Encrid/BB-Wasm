@@ -18,7 +18,8 @@
 ** Each copy ends at the last byte before a page that no read may reach. A
 ** read past the cut faults there: the rule catches the fault, counts it, and
 ** fails, so a check of the end that is cut out fails by the claim "refused,
-** and no read past the cut", not by a crash.
+** and no read past the cut", not by a crash. The module is shorter than that
+** page, so a size in the module cannot move a read past it.
 ** Each seed also runs the rule of the widths of the numbers: tests/rules/
 ** scan_reads.c.
 ** A variant of the program with a check of the source cut out must fail.
@@ -73,9 +74,9 @@ static LONG CALLBACK rule_caught(EXCEPTION_POINTERS *e)
     return (EXCEPTION_CONTINUE_EXECUTION);
 }
 
-static bool rule_pages_make(size_t len)
+static bool rule_pages_make(void)
 {
-    rule_rw = (len + RULE_GRANULE - 1) / RULE_GRANULE * RULE_GRANULE;
+    rule_rw = RULE_GRANULE;
     rule_pages = VirtualAlloc(nullptr, rule_rw + RULE_GRANULE,
         MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     if (!rule_pages || !AddVectoredExceptionHandler(1, rule_caught))
@@ -104,11 +105,11 @@ static void rule_caught(int sig, siginfo_t *info, void *context)
     rule_guard(true);
 }
 
-static bool rule_pages_make(size_t len)
+static bool rule_pages_make(void)
 {
     struct sigaction act = { };
 
-    rule_rw = (len + RULE_GRANULE - 1) / RULE_GRANULE * RULE_GRANULE;
+    rule_rw = RULE_GRANULE;
     rule_pages = mmap(nullptr, rule_rw + RULE_GRANULE, PROT_READ | PROT_WRITE,
         MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (rule_pages == MAP_FAILED)
@@ -317,7 +318,11 @@ int main(int argc, char **argv)
     in.n = rule_ends(in.base, in.len, ends);
     in.ends = ends;
     rule_numbers(&in);
-    if (!f || in.n < 2 || !in.number_count || !in.size_count || !rule_pages_make(in.len)
+    if (in.len >= RULE_GRANULE) {
+        printf("scan_closed: the valid module is not shorter than 64 KiB\n");
+        return (f && fclose(f), 1);
+    }
+    if (!f || in.n < 2 || !in.number_count || !in.size_count || !rule_pages_make()
         || scan_refused(in.base, in.len, why, &mutables)) {
         printf("scan_closed: no seed file, or the valid module is refused\n");
         return (f && fclose(f), 1);

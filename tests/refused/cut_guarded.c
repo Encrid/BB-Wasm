@@ -7,6 +7,7 @@
 ** Each cut switch of a test build: the guards let them through.
 */
 #define TEST_BUILD 1
+#define BB_WASM_TEST_BUILD 1
 #define WASM_CUT_NO_RESTORE 1
 #define WASM_CUT_NO_LOWER 1
 #define WASM_CUT_STACK_OLD 1
