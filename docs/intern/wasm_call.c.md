@@ -58,6 +58,6 @@ The rules of `tests/backend_rule` run the 2 cuts below: `docs/intern/wasm_stack.
 | --- | --- |
 | `wasm_instantiate` | Links the module into the instance, if it is not linked, and finds each kept function. It gives 1 with `err` if it cannot. |
 | `answer_unknown` | Gives a trap for each unknown import, with the cut `WASM_CUT_ANSWER_UNKNOWN` only. |
-| `stopped` | Mends the stack after a trap or an error, and gives the reason: the text of the failed check, or the text of the trap. |
+| `stopped` | Mends the stack after a trap, and gives the text of the failed check, or else of the trap. |
 | `run` | Refuses a call of a lowered instance. Runs the function, and gives a trap to `stopped`. It gives 0, or 1 with `err`. |
 | `call` | Runs an exported function and reports its `i32` status, or gives 1 with `err`. |

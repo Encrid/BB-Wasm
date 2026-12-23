@@ -12,7 +12,7 @@ void wasm_pick_watch(backend_t *b, uint64_t thread)
 
     for (const wasm_around_t *a = b->running; a; a = a->next) {
         next = a->rung ? b->retick : a->until;
-        if (a->timed && (!until || next < until)
+        if ((!until || next < until)
             && (!WASM_OWN_THREAD || a->thread == thread))
             until = next;
     }

@@ -75,6 +75,15 @@
     #if defined(WASM_CUT_NO_REASON) && !defined(TEST_BUILD)
         #error "WASM_CUT_NO_REASON is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_CHECK_ZERO) && !defined(TEST_BUILD)
+        #error "WASM_CUT_CHECK_ZERO is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_CHECK_PAST) && !defined(TEST_BUILD)
+        #error "WASM_CUT_CHECK_PAST is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_CHECK_START) && !defined(TEST_BUILD)
+        #error "WASM_CUT_CHECK_START is a cut of a test build only"
+    #endif
     #if defined(WASM_CUT_METER) && !defined(TEST_BUILD)
         #error "WASM_CUT_METER is a cut of a test build only"
     #endif
@@ -442,6 +451,27 @@ extern bool WASM_NO_CHECK_TEXT;
     #else
 constexpr bool WASM_NO_CHECK_TEXT = false;
     #endif
+    #ifdef WASM_CUT_CHECK_ZERO
+constexpr bool WASM_CHECK_ZERO = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_CHECK_ZERO;
+    #else
+constexpr bool WASM_CHECK_ZERO = false;
+    #endif
+    #ifdef WASM_CUT_CHECK_PAST
+constexpr bool WASM_CHECK_PAST = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_CHECK_PAST;
+    #else
+constexpr bool WASM_CHECK_PAST = false;
+    #endif
+    #ifdef WASM_CUT_CHECK_START
+constexpr bool WASM_CHECK_START = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_CHECK_START;
+    #else
+constexpr bool WASM_CHECK_START = false;
+    #endif
     #ifdef WASM_CUT_METER
 constexpr bool WASM_NO_METER = true;
     #elif defined(TEST_BUILD)
@@ -737,6 +767,7 @@ struct wasm_around {
     const wasm_around_t *payer;
     wasm_around_t *next;
     wasm_around_t *around;
+    wasm_around_t *outer;
 };
 
 struct backend_instance {
@@ -783,7 +814,8 @@ void wasm_drop(wasmtime_error_t *error);
 int wasm_fail(backend_err_t *err, const char *what, wasmtime_error_t *error,
     wasm_trap_t *trap);
 wasmtime_error_t *wasm_define_fail(backend_instance_t *i);
-int wasm_tell_check(backend_instance_t *i, backend_err_t *err);
+int wasm_tell_check(backend_instance_t *i, backend_err_t *err,
+    wasmtime_error_t *error, wasm_trap_t *trap);
 
 int wasm_instantiate(backend_instance_t *i, backend_err_t *err);
 void wasm_arm(backend_instance_t *i, wasm_around_t *a);

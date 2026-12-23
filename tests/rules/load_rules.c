@@ -11,7 +11,8 @@
 **   2. the first call refuses an instance that it cannot make: an import that
 **      nobody answers, a second own table, a second own memory, and a memory
 **      that starts past memory_limit;
-**   3. a trap of init fails the call;
+**   3. a trap of init fails the call, and a call of bridge.fail in init or in
+**      the start function fails it with the text of the code;
 **   4. else init answers 7 for a growth past memory_limit, plus 1 when the
 **      start function ran, plus the byte of its data segment.
 ** module_list_imports gives the kind of each import: a function, a memory,
@@ -27,6 +28,7 @@
 #include <string.h>
 
 #include "bridge_backend.h"
+#include "bridge_check.h"
 #include "cut_backend.h"
 #include "memo.h"
 #include "rows.h"
@@ -66,6 +68,7 @@ enum kind : uint8_t {
     KIND_RESULTS,
     KIND_NO_EXPORT,
     KIND_NOT_FUNC,
+    KIND_FAIL,
     KIND_COUNT
 };
 
@@ -75,21 +78,28 @@ enum edge : uint8_t {
     EDGE_OUT_OF_BOUNDS,
     EDGE_UNREACHABLE,
     EDGE_NEAR_NAME,
+    EDGE_FAIL_START,
+    EDGE_FAIL_ZERO,
+    EDGE_FAIL_PAST,
     EDGE_COUNT
 };
 
 static const char *const REACH_NAMES[EDGE_COUNT] = {
     "loaded", "grow-past", "grow-edge", "min-past", "min-edge", "memories",
     "tables", "import-func", "import-global", "import-memory", "trap",
-    "params", "result", "results", "no-export", "not-func", "start", "data",
-    "out-of-bounds", "unreachable", "near-name"
+    "params", "result", "results", "no-export", "not-func", "fail", "start",
+    "data", "out-of-bounds", "unreachable", "near-name", "fail-start",
+    "fail-zero", "fail-past"
 };
+
+static const char *const CHECK_TEXTS[] = { BRIDGE_CHECK_TEXTS };
 
 enum import : uint8_t {
     IMPORT_NONE = 0,
     IMPORT_FUNC,
     IMPORT_GLOBAL,
-    IMPORT_MEMORY
+    IMPORT_MEMORY,
+    IMPORT_FAIL
 };
 
 enum exported : uint8_t {
@@ -116,6 +126,8 @@ typedef struct {
     bool data;
     uint8_t data_byte;
     bool trap;
+    bool fail_start;
+    uint32_t code;
     uint64_t limit;
     enum import import;
     char field[16];
@@ -287,6 +299,20 @@ static void make_limits(spec_t *s, uint64_t *x, bool forced)
     }
 }
 
+/* Makes init or the start function fail a check, by a code of any range. */
+static void make_fail(spec_t *s, uint64_t *x, bool forced,
+    unsigned long long seed)
+{
+    static const uint32_t EDGES[] = { 0, BRIDGE_CHECKS + 1, BRIDGE_CHECKS - 1,
+        UINT32_MAX };
+
+    s->import = IMPORT_FAIL;
+    snprintf(s->field, sizeof(s->field), "fail");
+    s->fail_start = forced ? seed & 1 : pick(x, 2);
+    s->start = s->start || s->fail_start;
+    s->code = forced ? EDGES[seed / 2 % 4] : pick(x, 2 * BRIDGE_CHECKS);
+}
+
 static void make_spec(spec_t *s, uint64_t *x, enum kind k, bool forced,
     unsigned long long seed)
 {
@@ -309,6 +335,8 @@ static void make_spec(spec_t *s, uint64_t *x, enum kind k, bool forced,
         s->import = IMPORT_MEMORY;
         s->own = 0;
     }
+    if (k == KIND_FAIL)
+        make_fail(s, x, forced, seed);
     if (k == KIND_TRAP) {
         s->trap = true;
         s->own = forced ? (uint32_t)(seed & 1) : pick(x, 2);
@@ -325,7 +353,7 @@ static void put_types(rule_t *r, const spec_t *s)
     buf_t *p = &r->part;
 
     p->len = 0;
-    put_u32(p, 2);
+    put_u32(p, 3);
     put(p, 0x60);
     put_u32(p, 0);
     put_u32(p, 0);
@@ -335,6 +363,7 @@ static void put_types(rule_t *r, const spec_t *s)
     put_u32(p, s->result_count);
     for (uint32_t k = 0; k < s->result_count; k++)
         put(p, k ? I32 : s->results[0]);
+    put_bytes(p, (const uint8_t[]){ 0x60, 0x01, I32, 0x00 }, 4);
     put_section(&r->bytes, 1, p);
 }
 
@@ -346,11 +375,11 @@ static void put_imports(rule_t *r, const spec_t *s)
         return;
     p->len = 0;
     put_u32(p, 1);
-    put_name(p, "elsewhere");
+    put_name(p, s->import == IMPORT_FAIL ? "bridge" : "elsewhere");
     put_name(p, s->field);
-    if (s->import == IMPORT_FUNC) {
+    if (s->import == IMPORT_FUNC || s->import == IMPORT_FAIL) {
         put(p, 0x00);
-        put_u32(p, 0);
+        put_u32(p, s->import == IMPORT_FAIL ? 2 : 0);
     } else if (s->import == IMPORT_GLOBAL) {
         put(p, 0x03);
         put(p, I32);
@@ -402,6 +431,14 @@ static void put_exports(rule_t *r, const spec_t *s, uint32_t init)
     put_section(&r->bytes, 7, p);
 }
 
+/* Calls bridge.fail, the function 0, with the code. */
+static void put_fail(buf_t *b, const spec_t *s)
+{
+    put(b, 0x41);
+    put_s32(b, (int32_t)s->code);
+    put_bytes(b, (const uint8_t[]){ 0x10, 0x00 }, 2);
+}
+
 /* The body of init: its answer, or a constant of each type it gives. */
 static void put_init(buf_t *b, const spec_t *s)
 {
@@ -420,6 +457,8 @@ static void put_init(buf_t *b, const spec_t *s)
             : type == F32 ? 0x43 : 0x44));
         put_bytes(b, ZERO, type == F32 ? 4 : type == F64 ? 8 : 1);
     }
+    if (s->import == IMPORT_FAIL && !s->fail_start)
+        put_fail(b, s);
     if (s->trap && s->own) {
         put(b, 0x41);
         put_s32(b, (int32_t)(s->pages * PAGE));
@@ -443,16 +482,21 @@ static void put_init(buf_t *b, const spec_t *s)
 
 static void put_code(rule_t *r, const spec_t *s)
 {
-    static const uint8_t START[] = { 0x00, 0x41, 0x00, 0x41, 0x01, 0x36, 0x02,
-        0x00, 0x0B };
+    static const uint8_t START[] = { 0x41, 0x00, 0x41, 0x01, 0x36, 0x02, 0x00,
+        0x0B };
     buf_t body = { };
     buf_t *p = &r->part;
 
     p->len = 0;
     put_u32(p, 1 + s->start);
     if (s->start) {
-        put_u32(p, sizeof(START));
-        put_bytes(p, START, sizeof(START));
+        put(&body, 0x00);
+        if (s->fail_start)
+            put_fail(&body, s);
+        put_bytes(&body, START, sizeof(START));
+        put_u32(p, (uint32_t)body.len);
+        put_bytes(p, body.b, body.len);
+        body.len = 0;
     }
     put_init(&body, s);
     put_u32(p, (uint32_t)body.len);
@@ -464,7 +508,7 @@ static void build(rule_t *r, const spec_t *s)
 {
     static const uint8_t HEADER[8] = { 0, 'a', 's', 'm', 1, 0, 0, 0 };
     static const uint8_t DATA[] = { 0x01, 0x00, 0x41, 0x04, 0x0B, 0x01 };
-    uint32_t base = s->import == IMPORT_FUNC;
+    uint32_t base = s->import == IMPORT_FUNC || s->import == IMPORT_FAIL;
     buf_t *p = &r->part;
 
     r->bytes.len = 0;
@@ -508,7 +552,10 @@ static void expect(const spec_t *s, want_t *w)
         snprintf(w->text, sizeof(w->text), "%s", s->exported != EXPORT_INIT
             ? "no exported function 'init'"
             : "its export 'init' is not () -> i32");
-    } else if (s->import)
+    } else if (s->import == IMPORT_FAIL)
+        snprintf(w->text, sizeof(w->text), "the module failed a check: %s",
+            CHECK_TEXTS[s->code < BRIDGE_CHECKS ? s->code : 0]);
+    else if (s->import)
         snprintf(w->text, sizeof(w->text), "%s unknown import: `elsewhere::%s` "
             "has not been defined", head, s->field);
     else if (s->tables == 2)
@@ -535,7 +582,9 @@ static const char *check_imports(rule_t *r, backend_module_t *m,
     const spec_t *s)
 {
     static const enum backend_import_kind KINDS[] = { BACKEND_IMPORT_OTHER,
-        BACKEND_IMPORT_FUNC, BACKEND_IMPORT_OTHER, BACKEND_IMPORT_MEMORY };
+        BACKEND_IMPORT_FUNC, BACKEND_IMPORT_OTHER, BACKEND_IMPORT_MEMORY,
+        BACKEND_IMPORT_FUNC };
+    const char *ns = s->import == IMPORT_FAIL ? "bridge" : "elsewhere";
     backend_import_t list[4] = { };
     uint32_t n = r->api.module_list_imports(m, list, 4);
 
@@ -543,7 +592,8 @@ static const char *check_imports(rule_t *r, backend_module_t *m,
         return ("module_list_imports gives another count of imports");
     if (!n)
         return (nullptr);
-    if (list[0].ns_len != 9 || memcmp(list[0].ns, "elsewhere", 9)
+    if (list[0].ns_len != strlen(ns)
+        || memcmp(list[0].ns, ns, list[0].ns_len)
         || list[0].field_len != strlen(s->field)
         || memcmp(list[0].field, s->field, list[0].field_len))
         return ("module_list_imports gives another name of the import");
@@ -597,6 +647,9 @@ static void count_reach(rule_t *r, const spec_t *s)
     r->reach[EDGE_DATA] += s->data;
     r->reach[EDGE_OUT_OF_BOUNDS] += s->trap && s->own;
     r->reach[EDGE_UNREACHABLE] += s->trap && !s->own;
+    r->reach[EDGE_FAIL_START] += s->fail_start;
+    r->reach[EDGE_FAIL_ZERO] += s->import == IMPORT_FAIL && !s->code;
+    r->reach[EDGE_FAIL_PAST] += s->code > BRIDGE_CHECKS;
     r->reach[EDGE_NEAR_NAME] += s->exported == EXPORT_NEAR;
 }
 

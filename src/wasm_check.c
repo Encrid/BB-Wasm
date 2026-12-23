@@ -25,7 +25,10 @@ static wasm_trap_t *fail_import(void *env,
 
     if (WASM_NO_CHECK_TEXT)
         return (nullptr);
-    i->check = check && check < BRIDGE_CHECKS ? check : BRIDGE_CHECKS;
+    if ((!check && !WASM_CHECK_ZERO)
+        || (check >= BRIDGE_CHECKS && !WASM_CHECK_PAST))
+        check = BRIDGE_CHECKS;
+    i->check = check;
     return (wasmtime_trap_new(WASM_FAILED, sizeof(WASM_FAILED) - 1));
 }
 
@@ -47,14 +50,16 @@ wasmtime_error_t *wasm_define_fail(backend_instance_t *i)
     return (error);
 }
 
-int wasm_tell_check(backend_instance_t *i, backend_err_t *err)
+int wasm_tell_check(backend_instance_t *i, backend_err_t *err,
+    wasmtime_error_t *error, wasm_trap_t *trap)
 {
     uint32_t check = i->check;
 
     i->check = 0;
     if (!check)
         return (0);
+    wasm_fail(nullptr, "", error, trap);
     snprintf(err->text, sizeof(err->text), "the module failed a check: %s",
         WASM_CHECK_TEXTS[check % BRIDGE_CHECKS]);
-    return (-1);
+    return (1);
 }

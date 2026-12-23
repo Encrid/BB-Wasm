@@ -30,7 +30,7 @@ static void tick(backend_t *b)
     os_mutex_lock(b->lock);
     now = os_get_now();
     for (wasm_around_t *a = b->running; a; a = a->next)
-        if (a->timed && a->until <= now) {
+        if (a->until <= now) {
             a->rung = true;
             if (!WASM_NO_WATCH)
                 wasmtime_engine_increment_epoch(a->i->engine);
