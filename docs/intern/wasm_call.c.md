@@ -14,6 +14,7 @@ It then finds each function that `instance_get_func` kept before: `docs/intern/w
 An instance that it cannot make fails the call, with `made no instance` and the reason in `err`.
 
 `run` runs the function with no argument, reads its one `i32` status, and reports a trap through `err`.
+After a trap of `bridge.fail`, the reason is the text of the check: `docs/intern/wasm_check.c.md`.
 
 ## The stack pointer after a trap
 

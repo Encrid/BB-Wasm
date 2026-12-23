@@ -9,6 +9,14 @@ This header declares the host calls a module imports and the accessors that reac
 The host calls are the load-time and phase entries: declare, add_system, observe, spawn, destroy, attach, detach, alloc, describe, find, queued, holders, clone, resize and send.
 `BRIDGE_HEADER` reads a field of the private header by its offset.
 
+## The import bridge.fail
+
+A module that uses an accessor imports `bridge.fail` from the backend: `docs/intern/wasm_check.c.md`.
+An accessor calls it with the code of the check that failed, then traps: `docs/extern/bridge_check.h.md`.
+The headers of this backend call it through `bridge_check_failed` at each check that they make for a module.
+`bridge_check_failed` traps after the call, so the module stops even if the call returns.
+This import is a change of the ABI of a module. The ABI version stays 1, as each version does before the first release.
+
 ## Types
 
 `bridge_wasm_column_t` states a column span for `acc_column_get` and `acc_column_set`.

@@ -14,7 +14,7 @@ static inline uint64_t bridge_get_listed(uint32_t query, uint32_t i)
     uint32_t at = bridge_get_query(query);
 
     if (i >= acc_get_own_32(at))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_LISTED);
     return (acc_get_own_64(acc_get_own_32(at + 4u) + i * 8u));
 }
 

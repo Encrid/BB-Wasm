@@ -13,7 +13,7 @@ static inline uint32_t bridge_get_list(uint32_t observer)
     uint32_t at = BRIDGE_HEADER(observers);
 
     if (observer >= (BRIDGE_HEADER(column_base) - at) / sizeof(bridge_list_t))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_OBSERVER);
     return (at + observer * (uint32_t)sizeof(bridge_list_t));
 }
 
@@ -27,7 +27,7 @@ static inline uint32_t bridge_get_trigger(uint32_t observer, uint32_t i)
     uint32_t at = bridge_get_list(observer);
 
     if (i >= acc_get_own_32(at))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_TRIGGER);
     return (acc_get_own_32(at + 4u) + i * (uint32_t)sizeof(bridge_trigger_t));
 }
 

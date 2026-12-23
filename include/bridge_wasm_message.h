@@ -24,7 +24,7 @@ static inline void bridge_send_sized(uint32_t slot, const void *bytes,
     if (slot < BRIDGE_HEADER(types))
         stride = acc_get_own_32(BRIDGE_HEADER(stride) + slot * 4u);
     if (stride != len)
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SIZE);
     bridge_send(slot, bridge_lend(bytes, len));
 }
 
@@ -34,7 +34,7 @@ static inline void *bridge_get_message(uint32_t observer, uint32_t i,
     uint32_t at = bridge_get_list(observer);
 
     if (i >= acc_get_own_32(at))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_MESSAGE);
     bridge_own_copy(to, acc_get_own_32(at + 4u) + i * size, size);
     return (to);
 }

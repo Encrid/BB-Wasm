@@ -29,22 +29,24 @@ def inputs(case):
 
 
 def printed(host, copies, names):
-    """Gives the lines that each input prints, in one process. A row ends with a status and a blank line."""
+    """Gives the lines that each input prints, in one process. The host frames the row of input N with a line
+    "row N:" and a line "row N done", and the row ends with its status, which the transcript does not hold."""
     env = {key: value for key, value in os.environ.items() if key != 'TWIN_EXPECT'}
     env['TEST_COPIES'] = copies
     run = subprocess.run([host], input=''.join(name + '\n' for name in names), env=env, cwd=ROOT,
                          capture_output=True, text=True, timeout=600, check=False)
-    lines = run.stdout.splitlines()
-    found, block, k = {}, [], 0
-    while k < len(lines) and len(found) < len(names):
-        if STATUS.fullmatch(lines[k]) and k + 1 < len(lines) and not lines[k + 1]:
-            found[names[len(found)]], block = block, []
-            k += 2
-            continue
-        block.append(lines[k])
-        k += 1
+    found, block = {}, None
+    for line in run.stdout.splitlines():
+        number = len(found) + 1
+        if line == 'row %d:' % number:
+            block = []
+        elif line == 'row %d done' % number and block is not None:
+            found[names[len(found)]] = block[:-1] if block and STATUS.fullmatch(block[-1]) else block
+            block = None
+        elif block is not None:
+            block.append(line)
     if len(found) != len(names):
-        sys.exit('expect.py: %d of %d inputs printed a status' % (len(found), len(names)))
+        sys.exit('expect.py: %d of %d inputs printed a row' % (len(found), len(names)))
     return found
 
 

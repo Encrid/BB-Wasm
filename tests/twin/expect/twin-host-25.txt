@@ -8,7 +8,7 @@ alive
 == column-5
 game:column@0.1.0: loaded
 copy
-record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+record[3] game:column@0.1.0/copy: system 'copy' failed: the module failed a check: a table without the type 0 0
 look
 record[6] game:column@0.1.0/look: look 36 3600
 alive
@@ -22,7 +22,7 @@ alive
 == column-7
 game:column@0.1.0: loaded
 copy
-record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+record[3] game:column@0.1.0/copy: system 'copy' failed: the module failed a check: a type that the terms of the system that runs do not reach 0 0
 look
 record[6] game:column@0.1.0/look: look 36 3600
 alive
@@ -36,7 +36,7 @@ alive
 == column-9
 game:column@0.1.0: loaded
 copy
-record[3] game:column@0.1.0/copy: system 'copy' failed: fault 0 0
+record[3] game:column@0.1.0/copy: system 'copy' failed: the module failed a check: a type that the terms of the system that runs do not reach 0 0
 look
 record[6] game:column@0.1.0/look: look 36 3600
 alive

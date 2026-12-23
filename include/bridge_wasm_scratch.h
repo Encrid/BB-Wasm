@@ -20,7 +20,7 @@ static inline uint32_t bridge_take_scratch(uint32_t len)
     uint32_t room = BRIDGE_HEADER(scratch_len);
 
     if (used > room || len > room - used)
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SCRATCH_ROOM);
     acc_set_own_32(offsetof(bridge_header_t, scratch_used), used + len);
     return (BRIDGE_HEADER(scratch) + used);
 }
@@ -45,7 +45,7 @@ static inline uint32_t bridge_lend(const void *bytes, uint32_t len)
     uint32_t room = BRIDGE_HEADER(scratch_len);
 
     if (used > room || len > room - used)
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SCRATCH_ROOM);
     acc_copy_to_private(BRIDGE_HEADER(scratch) + used, bytes, len);
     return (BRIDGE_HEADER(scratch) + used);
 }
@@ -58,7 +58,7 @@ static inline void bridge_attach_sized(uint64_t id, uint32_t slot,
     if (slot < BRIDGE_HEADER(types))
         stride = acc_get_own_32(BRIDGE_HEADER(stride) + slot * 4u);
     if (stride != len)
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SIZE);
     bridge_attach(id, slot, bridge_lend(bytes, len));
 }
 

@@ -1,9 +1,9 @@
 == check-9
 game:check@0.1.0: loaded
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an id that is not alive 0 0
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an id that is not alive 0 0
 alive
 == check-10
 game:check@0.1.0: loaded
@@ -15,9 +15,9 @@ alive
 == check-11
 game:check@0.1.0: loaded
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an entity without the type, or a world without the singleton 0 0
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an entity without the type, or a world without the singleton 0 0
 alive
 == check-12
 game:check@0.1.0: loaded
@@ -29,9 +29,9 @@ alive
 == check-13
 game:check@0.1.0: loaded
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an entity without the type, or a world without the singleton 0 0
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an entity without the type, or a world without the singleton 0 0
 alive
 == check-14
 game:check@0.1.0: loaded

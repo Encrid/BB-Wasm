@@ -30,7 +30,7 @@ bool scan_read(scan_module_t *m, const uint8_t *bytes, size_t len)
     uint8_t id;
     uint32_t size;
 
-    *m = (scan_module_t){ };
+    *m = (scan_module_t){ .fail = SCAN_NO_FAIL };
     if ((len < sizeof(SCAN_HEADER) && !SCAN_NO_SHORT)
         || memcmp(bytes, SCAN_HEADER, SCAN_HEADER_CHECKED))
         return (false);
