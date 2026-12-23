@@ -1,0 +1,17 @@
+code = ["tests/build/rule_tools.py", "tests/build/rules_needed.py", ".toolchain/tools/test.py", ".toolchain/tools/shared.py"]
+
+# The rule of the artifacts that a run builds: generated inputs against a stated rule. Each row runs the rule on the tool as it is, or on 1 cut of 1 text of the tool, which must fail it.
+
+[[case]]
+name = "the rule of the artifacts that a run builds"
+run = ["{python}", "{root}/tests/build/rules_needed.py", "{root}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32]
+claims = { status = 0 }
+rows = [
+    { name = "the-needed-artifacts-rule-holds-for-the-seeds", in = "rule", claims = { line = ["status 0", "the needed artifacts rule reached each kind of input"], matches = ["the needed artifacts rule: ([0-9]+) seeds hold of \\1\n"] }, false = "every" },
+    { name = "the-alone-cut-fails-the-needed-artifacts-rule", in = "alone", claims = { line = ["status 1", "the cut alone fails the rules"] }, false = "rule" },
+    { name = "the-every-cut-fails-the-needed-artifacts-rule", in = "every", claims = { line = ["status 1", "the cut every fails the rules"] }, false = "rule" },
+    { name = "the-dropped-cut-fails-the-needed-artifacts-rule", in = "dropped", claims = { line = ["status 1", "the cut dropped fails the rules"] }, false = "rule" },
+    { name = "the-whole-cut-fails-the-needed-artifacts-rule", in = "whole", claims = { line = ["status 1", "the cut whole fails the rules"] }, false = "rule" },
+    { name = "the-path-cut-fails-the-needed-artifacts-rule", in = "path", claims = { line = ["status 1", "the cut path fails the rules"] }, false = "rule" },
+]

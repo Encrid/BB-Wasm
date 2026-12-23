@@ -16,6 +16,7 @@ from pathlib import Path
 
 import build
 import locks
+import scan
 from shared import HERE, die, expanded, status
 
 TOPS = ('src/', 'include/')
@@ -26,10 +27,14 @@ DECLARED = ('FunctionDecl', 'VarDecl', 'TypedefDecl')
 SLIM = ('id', 'kind', 'name', 'type', 'isImplicit', 'loc', 'range')
 CHUNK = 1 << 24
 WHEN = 30
-INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include\b[ \t]*(?:([<"])([^>"\n]+)[>"])?', re.M)
-WORD = re.compile(rb'[A-Za-z_][A-Za-z0-9_]*')
-PASTE = re.compile(rb'([A-Za-z0-9_]*)[ \t]*##[ \t]*([A-Za-z0-9_]*)')
-DEFINE = re.compile(rb'[ \t]*#[ \t]*define[ \t]+[A-Za-z0-9_]+\(([^)]*)\)')
+CODE_ONLY = ('-fvisibility=', '-falign-functions', '-falign-loops')
+MACROS = {'-fPIC': ('__PIC__', '__pic__'), '-fpic': ('__PIC__', '__pic__'),
+          '-fPIE': ('__PIE__', '__pie__', '__PIC__', '__pic__'), '-fpie': ('__PIE__', '__pie__', '__PIC__', '__pic__')}
+OWN = hashlib.sha256(Path(__file__).read_bytes() + scan.OWN).digest()
+PROBES = ('__has_include', '__has_include_next', 'include_next', '__has_embed')
+UNSCANNED = 'unscanned-'
+UNREAD_DAYS = 14
+SLOTS = [1]
 OPENS = ('if', 'ifdef', 'ifndef')
 BETWEEN = re.compile(r'[\s,]*')
 DIRECTIVE = re.compile(rb'[ \t]*#[ \t]*(\w+)')
@@ -228,13 +233,18 @@ def input_files(config, values, artifact):
     return [Path(file).resolve() for file in build.read(artifact, build.planned(config, values, artifact)[1])]
 
 
-def sources(config, values, tests=False):
-    inputs_made(config, values)
-    jobs, parts = {}, {}
+def compiled_rows(config, values):
     for artifact in build.artifacts(config):
         if 'target' in artifact:
             continue
         kind, mine = build.planned(config, values, artifact)
+        if 'each' in kind:
+            yield artifact, kind, mine
+
+
+def sources(config, values, tests=False):
+    jobs, parts, narrow = {}, {}, config.get('dumped', config)
+    for artifact, kind, mine in compiled_rows(narrow, values):
         Path(mine['work']).parent.mkdir(parents=True, exist_ok=True)
         tops = ('src/', 'tests/') if tests and artifact['kind'] in TESTED else ('src/',)
         for source in mine['sources']:
@@ -245,144 +255,114 @@ def sources(config, values, tests=False):
                 jobs.setdefault(key, (command, parts.setdefault(source, set())))
             if source in parts and 'part' in artifact:
                 parts[source].add(artifact['part'])
+    for artifact, _, mine in compiled_rows(config, values) if 'dumped' in config else []:
+        for source in mine['sources']:
+            if source in parts and 'part' in artifact:
+                parts[source].add(artifact['part'])
     return jobs
 
 
-def full(path):
-    return Path(os.path.normpath(os.path.abspath(path)))
-
-
-def split(root, flags):
-    dirs, kept, forced, at = [], [], [], 0
-    while at < len(flags):
-        one = flags[at]
-        if one in ('-I', '-D', '-U', '-include', '-isystem', '-iquote') and at + 1 < len(flags):
-            one, at = one + ('' if one in ('-I', '-D', '-U') else ' ') + flags[at + 1], at + 1
-        if one.startswith('-I'):
-            dirs.append(full(root / one[2:]))
-        if one.startswith('-include '):
-            forced.append(full(root / one[len('-include '):]))
-        if not one.startswith('--embed-dir='):
-            kept.append(one)
-        at += 1
-    return dirs, kept, forced
-
-
-def pastes(text):
-    starts, ends = set(), set()
-    for line in text.replace(b'\\\n', b' ').splitlines():
-        if b'##' not in line:
-            continue
-        head = DEFINE.match(line)
-        names = {one.strip() for one in head.group(1).split(b',')} | {b'__VA_ARGS__'} if head else set()
-        for left, right in PASTE.findall(line):
-            if not left or not right or (left in names and right in names):
-                return None
-            starts |= {left} - names
-            ends |= {right} - names
-    return starts, ends
-
-
-def facts(path, memo):
-    if path not in memo:
-        text = path.read_bytes()
-        memo[path] = text, hashlib.sha256(text).digest(), set(WORD.findall(text)), pastes(text)
-    return memo[path]
-
-
-def reached(source, dirs, memo):
-    known = ('reached', source, tuple(dirs))
-    if known not in memo:
-        memo[known] = scanned(source, dirs, memo)
-    return memo[known]
-
-
-def scanned(source, dirs, memo):
-    seen, todo = set(), [source]
-    while todo:
-        one = todo.pop()
-        if one in seen:
-            continue
-        seen.add(one)
-        for match in INCLUDE.finditer(facts(one, memo)[0]):
-            if not match.group(1):
-                return None
-            places = ([one.parent] if match.group(1) == b'"' else []) + dirs
-            todo += located_in(match.group(2).decode('utf-8', 'replace'), places, memo)
-    return seen
-
-
-def located_in(name, places, memo):
-    for place in places:
-        known = ('file', place, name)
-        if known not in memo:
-            memo[known] = full(place / name) if (place / name).is_file() else None
-        if memo[known]:
-            return [memo[known]]
-    return []
-
-
-def used(flag, files, memo):
-    known = ('used', flag, files)
-    if known not in memo:
-        memo[known] = named_in(flag, files, memo)
-    return memo[known]
-
-
-def named_in(flag, files, memo):
-    name = flag[2:].split('=', 1)[0].encode()
-    for path in files:
-        _, _, words, made = facts(path, memo)
-        if name in words or made is None or any(name.startswith(one) for one in made[0]) \
-                or any(name.endswith(one) for one in made[1]):
-            return True
-    return False
+def counted(flag, files, memo, zig=None):
+    if flag.startswith(CODE_ONLY):
+        return False
+    if flag.startswith('-I'):
+        return any(scan.used('-D' + name, files, memo) for name in PROBES)
+    if flag in MACROS:
+        return any(scan.used('-D' + name, files, memo) for name in MACROS[flag])
+    return not flag.startswith(('-D', '-U')) or scan.used(flag, files, memo) or scan.system_read(flag, zig)
 
 
 def key_of(root, command, memo):
     at = command.index('-o')
-    dirs, flags, forced = split(root, command[:at])
-    found = [reached(one, dirs, memo) for one in [full(root / command[-1])] + forced]
-    if None in found:
-        return hashlib.sha256('\0'.join(command[:at] + command[at + 2:]).encode()).hexdigest()
+    dirs, flags, forced, embeds = scan.split(root, command[:at])
+    starts = [scan.full(root / command[-1])] + forced
+    missing = [one for one in starts if not one.is_file()]
+    if missing:
+        die('the dump of %s needs %s, and it is not there' % (command[-1], missing[0].as_posix()))
+    found = [scan.reached(one, dirs, memo, embeds) for one in starts]
+    if None in found or scan.unscannable(starts, dirs, flags, memo, embeds):
+        text = scan.facts(starts[0], memo)[1]
+        return UNSCANNED + hashlib.sha256(OWN + '\0'.join(command[:at] + command[at + 2:]).encode() + text).hexdigest()
     files = tuple(sorted({path for one in found for path in one}))
-    named = [one for one in flags if not one.startswith(('-D', '-U')) or used(one, files, memo)]
-    whole = hashlib.sha256('\0'.join([command[-1]] + named).encode())
+    read = scan.read_files(starts, dirs, memo, embeds)
+    named = [one for one in flags if counted(one, read, memo, command[0])]
+    whole = hashlib.sha256(OWN + '\0'.join([command[-1]] + named).encode())
     for path in files:
-        whole.update(b'\0' + path.as_posix().encode() + b'\0' + facts(path, memo)[1])
+        whole.update(b'\0' + path.as_posix().encode() + b'\0' + scan.digest(path, memo))
+    for name, paths in sorted({pair for one in starts
+                               for pair in memo.get(('looked', one, tuple(dirs), tuple(embeds)), ())}):
+        whole.update(b'\1' + '\0'.join([name] + [path.as_posix() for path in paths]).encode())
     return whole.hexdigest()
 
 
 class Told:
     def __init__(self, total):
-        self.total, self.done, self.last, self.gate = total, 0, time.monotonic(), threading.Lock()
+        self.total, self.done, self.stop, self.gate = total, 0, threading.Event(), threading.Lock()
+        self.thread = threading.Thread(target=self.ticks, daemon=True)
+
+    def ticks(self):
+        while not self.stop.wait(WHEN):
+            with self.gate:
+                print('the trees: %d of %d made' % (self.done, self.total), flush=True)
 
     def one(self):
         with self.gate:
             self.done += 1
-            if time.monotonic() - self.last >= WHEN:
-                self.last = time.monotonic()
-                print('the trees: %d of %d made' % (self.done, self.total), flush=True)
+
+
+def read_tree(path, key):
+    if key.startswith(UNSCANNED):
+        return None
+    try:
+        stored = json.loads(path.read_text(encoding='utf-8'))
+        os.utime(path)
+    except FileNotFoundError:
+        return None
+    return stored
+
+
+def pruned(folder, keys):
+    if not folder.is_dir():
+        return 0
+    old, gone = time.time() - UNREAD_DAYS * 86400, 0
+    for path in folder.glob('*.json'):
+        with contextlib.suppress(OSError):
+            if path.stem not in keys and path.stat().st_mtime < old:
+                path.unlink()
+                gone += 1
+    return gone
 
 
 def kept_tree(root, folder, key, command):
     path = folder / (key + '.json')
-    if path.is_file():
-        return json.loads(path.read_text(encoding='utf-8'))
-    found = dumped(command, root)
-    folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=folder, suffix='.part', delete=False) as out:
-        json.dump(found, out)
-    os.replace(out.name, path)
+    stored = read_tree(path, key)
+    if stored is not None:
+        return stored
+    with locks.held(['trees.' + key[-2:]], 'the trees', folder / 'locks'):
+        stored = read_tree(path, key)
+        if stored is not None:
+            return stored
+        with locks.one_of('dumps', SLOTS[0], 'the trees'):
+            found = dumped(command, root)
+        folder.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=folder, suffix='.part', delete=False) as out:
+            json.dump(found, out)
+        os.replace(out.name, path)
     return found
 
 
 @contextlib.contextmanager
-def dumping(jobs, trees, kept, width):
-    with locks.held(['dumps'], 'the trees'):
-        print('the trees: %d jobs need %d trees, %d of them kept from a run before, %d at a time'
-              % (jobs, trees, kept, width), flush=True)
+def dumping(jobs, told, kept, width):
+    SLOTS[0], before = width, locks.WAITED[0]
+    print('the trees: %d jobs need %d trees, %d of them kept from a run before, %d at a time'
+          % (jobs, told.total, kept, width), flush=True)
+    told.thread.start()
+    try:
         yield
+    finally:
+        told.stop.set()
+        told.thread.join()
+    print('the trees: waited %.1f s for other runs' % (locks.WAITED[0] - before), flush=True)
 
 
 def dumps(root, jobs, width, folder, use):
@@ -395,9 +375,13 @@ def dumps(root, jobs, width, folder, use):
         found = use(root, first[key][0], kept_tree(root, folder, key, first[key][1]))
         told.one()
         return key, found
-    kept = sum((folder / (key + '.json')).is_file() for key in first)
-    with dumping(len(jobs), len(first), kept, width), concurrent.futures.ThreadPoolExecutor(width) as pool:
-        return keys, dict(pool.map(made, first))
+    kept = sum((folder / (key + '.json')).is_file() for key in first if not key.startswith(UNSCANNED))
+    with dumping(len(jobs), told, kept, width), concurrent.futures.ThreadPoolExecutor(width) as pool:
+        results = dict(pool.map(made, first))
+    gone = pruned(folder, set(first))
+    if gone:
+        print('the trees: removed %d trees that no run read for %d days' % (gone, UNREAD_DAYS), flush=True)
+    return keys, results
 
 
 def each(config, values, use, tests=False):

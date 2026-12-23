@@ -16,12 +16,12 @@ GROUPS = {'plain': [PLAIN], 'flipped': [PLAIN, FLIPPED], 'failing': [PLAIN, FAIL
 def answer(test, mode):
     made = []
 
-    def changed(args, run, write, prepared=None):
+    def changed(args, run, write, prepared=None, uses=None):
         made.append(run)
         return None, {}, None, {}, []
     test.changed = changed
     test.groups_of = lambda config, values, folder: [('group', GROUPS[mode])] if GROUPS[mode] else []
-    args = argparse.Namespace(part=None, group=None, k='plain' if mode == 'picked' else None, broken=False,
+    args = argparse.Namespace(part=None, group=None, k=['plain'] if mode == 'picked' else None, broken=False,
                               branches=mode == 'flags', leaks=mode == 'flags')
     said = test.trees_built(args, {}, {})
     return 'the line ends with: %s\nthe trees: %s' % (said or 'nothing', ', '.join(made) or 'none')

@@ -869,16 +869,19 @@ def groups_of(config, values, folder):
     return [(group, cases) for group, cases in found if cases]
 
 
-def narrowed(case, text):
-    if 'rows' not in case or text in case['name']:
-        return case if text in case['name'] else None
-    rows = [row for row in case['rows'] if text in row['name']]
+def narrowed(case, texts):
+    if any(text in case['name'] for text in texts):
+        return case
+    rows = [row for row in case.get('rows', []) if any(text in row['name'] for text in texts)]
     return dict(case, rows=rows) if rows else None
 
 
-def chosen(groups, text):
-    found = [(group, [one for one in (narrowed(case, text) for case in cases) if one]) for group, cases in groups]
-    return [(group, cases) for group, cases in found if cases] or die('no case has %s in its name' % text)
+def chosen(groups, texts):
+    for text in texts:
+        if not any(narrowed(case, [text]) for _, cases in groups for case in cases):
+            die('no case has %s in its name' % text)
+    found = [(group, [one for one in (narrowed(case, texts) for case in cases) if one]) for group, cases in groups]
+    return [(group, cases) for group, cases in found if cases]
 
 
 def owner(config, group):
@@ -899,12 +902,61 @@ def picked(config, groups, args):
     return chosen(groups, args.k) if args.k else groups
 
 
-def changed(args, run, write, prepared=None):
+def strings(item):
+    if isinstance(item, str):
+        return [item]
+    if isinstance(item, dict):
+        return [text for value in item.values() for text in strings(value)]
+    return [text for value in item for text in strings(value)] if isinstance(item, list) else []
+
+
+def stem(text):
+    name = text.replace('\\', '/').rsplit('/', 1)[-1].replace('{exe}', '')
+    return name[:-4] if name.endswith('.exe') else name
+
+
+def stems(text):
+    parts = [one for one in re.split(r"[\s'\",\[\]]+", text) if one] if '{out}/' in text else []
+    return list(dict.fromkeys([stem(text)] + [stem(one) for one in parts]))
+
+
+def needed_only(config, values, uses, shipped=False):
+    named, order = {}, []
+    for artifact in build.artifacts(config):
+        mine, output = build.output_of(config, values, artifact)
+        for name in dict.fromkeys([stem(output.name), mine['name']]):
+            named.setdefault(name, []).append(artifact)
+        program = config['kinds'][artifact['kind']].get('output', '').endswith('{exe}')
+        order.append((artifact, program and (artifact.get('test') or not shipped)))
+    kept, seen, waiting = set(), set(), [name for text in strings(uses) for name in stems(text)]
+    todo = [artifact for artifact, droppable in order if not droppable]
+    while todo or waiting:
+        if waiting:
+            name = waiting.pop()
+            todo += [] if name in seen else named.get(name, [])
+            seen.add(name)
+            continue
+        artifact = todo.pop()
+        if id(artifact) not in kept:
+            kept.add(id(artifact))
+            waiting += [name for text in strings({key: value for key, value in artifact.items() if key != 'name'})
+                        for name in stems(text)]
+    return dict(config, module={}, modules=[],
+                artifact=[dict(artifact, variants=[]) for artifact, _ in order if id(artifact) in kept])
+
+
+def cases_of(config, values, args):
+    groups = groups_of(config, values, config.get('test', {}).get('cases', 'tests/cases'))
+    return [case for _, cases in (picked(config, groups, args) if groups else []) for case in cases]
+
+
+def changed(args, run, write, prepared=None, uses=None):
     config, values = prepared or build.ready(args, True)
     values = dict(values, out=(Path(values['build']) / run / values['target']).as_posix())
-    written = write(build.kept(config, set(args.part)) if args.part else config, values)
+    scoped = build.kept(config, set(args.part)) if args.part else config
+    written = write(dict(scoped, dumped=needed_only(scoped, values, uses)) if uses else scoped, values)
     rewrite.settled(values, run)
-    made = build.made(config, values, rewrite.tree(values, run))
+    made = build.made(needed_only(config, values, uses) if uses else config, values, rewrite.tree(values, run))
     unlinked = [name for name, paths in made if not paths]
     if unlinked:
         die('the cases need what is linked: ' + ' '.join(unlinked))
@@ -999,7 +1051,8 @@ def given(args):
 
 
 def main():
-    args = shared.arguments('-k', ('--copies', int), ('--rounds', int), ('--workers', int), ('--masks', str), ('--seeds', int), broken='--break', toolchain='--toolchain',
+    args = shared.arguments(('-k', str, 'append'), ('--copies', int), ('--rounds', int), ('--workers', int), ('--masks', str),
+                            ('--seeds', int), broken='--break', toolchain='--toolchain',
                             branches='--branches', leaks='--leaks', built='--build')
     given(args)
     if args.built and (args.toolchain or args.broken):
@@ -1013,7 +1066,8 @@ def main():
         made = []
     else:
         start = time.monotonic()
-        config, values, made = build.build(args, True)
+        config, values = build.ready(args, True)
+        made = build.made(config if args.built else needed_only(config, values, cases_of(config, values, args), True), values)
         print('the build took %.1f s' % (time.monotonic() - start))
     unlinked = [name for name, paths in made if not paths]
     if unlinked:
