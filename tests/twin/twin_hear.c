@@ -29,24 +29,41 @@ static bool led(const char *text, int at)
 
 /*
 ** Gives where the detail of a backend fault starts: where the fault text of
-** the backend follows a lead of Bridge. Gives -1 when the text has none. The
+** the backend follows a lead of Bridge. Gives -1 when the text has none, or
+** when the backend has no fault text, so a failed check is never masked. The
 ** detail ends at the next "; ", or at the end. The rest is the text of Bridge,
 ** and stays as it is.
-** BB-Wasm does not name a failed check, so the mask also hides which check
-** failed: the sections list-16 and list-17 are the same. If BB-Wasm names the
-** failed check, as BB-Native does, no failed check needs the mask.
+** A failed check is not a fault of the backend: each backend names it with the
+** text of include/bridge_check.h, so a section shows which check failed.
 ** The argument --raw after the input turns the mask off, so a table of one
-** backend can claim the whole text, as native.toml does for each check.
+** backend can claim the whole text of a fault.
 */
 int twin_fault_at(const char *text, int len)
 {
     const char *fault = twin_fault();
     int n = (int)strlen(fault);
 
+    if (!n)
+        return (-1);
     for (int at = 0; at + n <= len; at++)
         if (!memcmp(text + at, fault, (size_t)n) && led(text, at))
             return (at);
     return (-1);
+}
+
+/*
+** Gives true when the text tells of a fault of the module: a failed check,
+** which each backend names in the same words, or a fault of the backend.
+*/
+bool twin_failed(const char *text, int len)
+{
+    static const char check[] = "failed: the module failed a check: ";
+    int n = (int)sizeof(check) - 1;
+
+    for (int at = 0; at + n <= len; at++)
+        if (!memcmp(text + at, check, (size_t)n))
+            return (true);
+    return (twin_fault_at(text, len) >= 0);
 }
 
 /* Gives where the detail of a backend fault that starts at at ends. */

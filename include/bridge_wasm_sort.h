@@ -74,7 +74,7 @@ static inline uint64_t bridge_get_sorted(bridge_sorted_t s, uint32_t i)
 
     if (i >= s.count || s.at < scratch || at + BRIDGE_SORT_RECORD
         > (uint64_t)scratch + BRIDGE_HEADER(scratch_len))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SORTED);
     return (acc_get_own_64((uint32_t)at + 8u));
 }
 

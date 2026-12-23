@@ -1,10 +1,10 @@
 == post-12
 game:post@0.1.0: loaded
 shoot
-record[3] game:post@0.1.0/hear: observer 'hear' failed: fault 0 0
+record[3] game:post@0.1.0/hear: observer 'hear' failed: the module failed a check: a message past the messages of the observer 0 0
 shoot
 shoot
-record[3] game:post@0.1.0/hear: observer 'hear' failed: fault 0 0
+record[3] game:post@0.1.0/hear: observer 'hear' failed: the module failed a check: a message past the messages of the observer 0 0
 shoot
 alive
 == post-00

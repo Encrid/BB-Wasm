@@ -5,7 +5,7 @@ record[6] game:leave@0.1.0/gone: events 1 0
 record[6] game:leave@0.1.0/gone: events 1 0
 record[6] game:leave@0.1.0/gone: events 1 0
 act
-record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: the module failed a check: a removed value of a trigger with none, or of a term past the terms 0 0
 record[6] game:leave@0.1.0/gone: events 4 1
 record[6] game:leave@0.1.0/gone: gone has 3 0
 record[6] game:leave@0.1.0/gone: gone held 10 0
@@ -19,7 +19,7 @@ record[6] game:leave@0.1.0/gone: events 1 0
 record[6] game:leave@0.1.0/gone: events 1 0
 record[6] game:leave@0.1.0/gone: events 1 0
 act
-record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: the module failed a check: a value whose size is not the size of the type 0 0
 record[6] game:leave@0.1.0/gone: events 4 1
 record[6] game:leave@0.1.0/gone: gone has 3 0
 record[6] game:leave@0.1.0/gone: gone held 10 0
@@ -29,7 +29,7 @@ alive
 == leave-13
 game:leave@0.1.0: loaded
 act
-record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: the module failed a check: a removed value of a trigger with none, or of a term past the terms 0 0
 record[6] game:leave@0.1.0/gone: events 1 0
 act
 record[6] game:leave@0.1.0/gone: events 4 1
@@ -65,7 +65,7 @@ record[6] game:leave@0.1.0/gone: events 1 0
 record[6] game:leave@0.1.0/gone: events 1 0
 record[6] game:leave@0.1.0/gone: events 1 0
 act
-record[3] game:leave@0.1.0/gone: observer 'gone' failed: fault 0 0
+record[3] game:leave@0.1.0/gone: observer 'gone' failed: the module failed a check: a slot past the last type 0 0
 record[6] game:leave@0.1.0/gone: events 4 1
 record[6] game:leave@0.1.0/gone: gone has 3 0
 record[6] game:leave@0.1.0/gone: gone held 10 0

@@ -29,6 +29,10 @@ It takes a slot, a packed location, a field, a width, and a flag that tells a st
 
 Each branch adds the field, and each one traps when a bound does not hold.
 
+Before each trap, the accessors call the import `bridge.fail` with the code of the check, and the comment beside the code names it: `docs/extern/bridge_check.h.md`.
+So a trap of an accessor gives the same reason as the check of BB-Native: `docs/intern/wasm_check.c.md`.
+A location that names no kind of slot is the unknown check, code 0.
+
 `$check_access` reads `access` of the header, at offset 128. It is 0 while no system runs, and then only the grant counts.
 Else it is the private offset of the row of the system or the observer that runs, with a byte for each slot.
 A load needs `BRIDGE_READ` or more in the byte of the slot, and a store needs `BRIDGE_WRITE`.
@@ -87,8 +91,9 @@ A line that starts with `;;` is a comment of the text format, so the blocks chan
 ## The build
 
 The module build optimizes the compiled module, then merges this file into it as `acc`, and strips the exports.
-After the merge, `wasm-opt` runs only `--remove-exports=acc_*` and `--remove-unused-module-elements`: `.toolchain/config/wasm_kinds.toml`.
-These 2 passes remove the exports of the accessors and the elements that nothing uses, and change no body. So each accessor that the module uses stays a function, with the body that this file gives it.
+After the merge, `wasm-opt` runs only `--remove-exports=acc_*`, `--duplicate-import-elimination` and `--remove-unused-module-elements`: `.toolchain/config/wasm_kinds.toml`.
+The module and `acc` both import `bridge.fail`, and the merge keeps the 2 imports. `--duplicate-import-elimination` keeps 1, so each call of an accessor names the import that the scan knows: `docs/intern/wasm_scan_imports.c.md`.
+The first and the last pass remove the exports of the accessors and the elements that nothing uses, and change no body. So each accessor that the module uses stays a function, with the body that this file gives it.
 
 The check at load needs that body: `docs/intern/wasm_scan_check.c.md`.
 Before the merge, `.toolchain/tools/wasm_guard.py` checks the imports of the compiled module: `.toolchain/docs/wasm_guard.py.md`.

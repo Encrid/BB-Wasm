@@ -38,7 +38,7 @@ static void gen_hear(void *ud, const bridge_record_t *r)
     } else if (r->len == 8 && !memcmp(r->text, "gen dump", 8)) {
         gen_log.dump = r->arg[1];
         gen_log.dumped = true;
-    } else if (twin_fault_at(r->text, (int)r->len) >= 0)
+    } else if (twin_failed(r->text, (int)r->len))
         gen_log.faults++;
     else
         twin_hear(ud, r);

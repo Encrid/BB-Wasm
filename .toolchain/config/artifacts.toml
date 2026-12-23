@@ -10,11 +10,11 @@ kind = "library"
 folder = "backends"
 sources = ["src/*.c"]
 link = ["{bridge_os}/os.a", "{wasmtime_import}"]
-include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
 flags = ["{hidden}", "{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}", "{rpath}"]
 beside = ["{wasmtime}/{wasmtime_runtime}"]
 inputs = ["{out}/wasm/acc.wasm"]
-variants = [{ name = "bridge_wasm_cut_restore", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_restore.c"] }, { name = "bridge_wasm_cut_lower", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_lower.c"] }, { name = "bridge_wasm_cut_stack", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_stack.c"] }, { name = "bridge_wasm_cut_save", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_save.c"] }, { name = "bridge_wasm_blind", test = true, sources = ["src/wasm_[a-g]*.c", "src/wasm_ho*.c", "src/wasm_[i-z]*.c", "tests/cuts/wasm_header_cut_size.c"] }, { name = "bridge_wasm_cut_time", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_time.c"] }, { name = "bridge_wasm_cut_watch", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_watch.c"] }, { name = "bridge_wasm_cut_time_min", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_time_min.c"] }, { name = "bridge_wasm_cut_fuel", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_fuel.c"] }, { name = "bridge_wasm_cut_fuel_min", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_fuel_min.c"] }, { name = "bridge_wasm_cut_charge", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_charge.c"] }, { name = "bridge_wasm_cut_work_now", test = true, sources = ["src/wasm_[a-k]*.c", "src/wasm_[m-z]*.c", "tests/cuts/wasm_limits_cut_work_now.c"] }, { name = "bridge_wasm_cut_payer", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_payer.c"] }, { name = "bridge_wasm_cut_epoch", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_epoch.c"] }, { name = "bridge_wasm_cut_thread", test = true, sources = ["src/wasm_[a-v]*.c", "tests/cuts/wasm_watch_cut_thread.c"] }]
+variants = [{ name = "bridge_wasm_cut_restore", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_restore.c"] }, { name = "bridge_wasm_cut_lower", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_lower.c"] }, { name = "bridge_wasm_cut_stack", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_stack.c"] }, { name = "bridge_wasm_cut_save", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_save.c"] }, { name = "bridge_wasm_blind", test = true, sources = ["src/wasm_[a-g]*.c", "src/wasm_ho*.c", "src/wasm_[i-z]*.c", "tests/cuts/wasm_header_cut_size.c"] }, { name = "bridge_wasm_cut_time", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_time.c"] }, { name = "bridge_wasm_cut_watch", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_watch.c"] }, { name = "bridge_wasm_cut_time_min", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_time_min.c"] }, { name = "bridge_wasm_cut_fuel", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_fuel.c"] }, { name = "bridge_wasm_cut_fuel_min", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_fuel_min.c"] }, { name = "bridge_wasm_cut_charge", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_charge.c"] }, { name = "bridge_wasm_cut_work_now", test = true, sources = ["src/wasm_[a-k]*.c", "src/wasm_[m-z]*.c", "tests/cuts/wasm_limits_cut_work_now.c"] }, { name = "bridge_wasm_cut_payer", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_payer.c"] }, { name = "bridge_wasm_cut_epoch", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_epoch.c"] }, { name = "bridge_wasm_cut_thread", test = true, sources = ["src/wasm_[a-v]*.c", "tests/cuts/wasm_watch_cut_thread.c"] }, { name = "bridge_wasm_cut_reason", test = true, sources = ["src/wasm_[a-b]*.c", "src/wasm_ca*.c", "src/wasm_c[i-z]*.c", "src/wasm_[d-z]*.c", "tests/cuts/wasm_check_cut_reason.c"] }]
 
 [[artifact]]
 name = "acc-rowcut"
@@ -25,7 +25,7 @@ sources = ["src/bridge_wasm.wat"]
 flags = ['''
         (if (i32.ge_u (local.get $b) (i32.load $shared
               (i32.add (i32.load $private (i32.const 84)) (i32.mul (local.get $a) (i32.const 4)))))
-          (then (unreachable)))
+          (then (call $fail (i32.const 6) (; ROW ;)) (unreachable)))
 ''']
 
 [[artifact]]
@@ -35,7 +35,7 @@ test = true
 folder = "backends"
 sources = ["src/*.c"]
 link = ["{bridge_os}/os.a", "{wasmtime_import}"]
-include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
 flags = ["{hidden}", "{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}", "{rpath}"]
 inputs = ["{out}/rowcut/acc.wasm"]
 
@@ -53,7 +53,7 @@ kind = "program"
 test = true
 sources = ["tests/host/*.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
 include = ["{bridge}/include", "tests/host", "tests/support", "{toolchain}/runtime"]
-defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_NO_REASON_PATH="{out}/backends/bridge_wasm_cut_reason{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
@@ -83,7 +83,7 @@ name = "wasm-settings-rules"
 kind = "program"
 test = true
 sources = ["tests/rules/settings_rules.c", "src/wasm_settings.c"]
-include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
 flags = ["{quiet}", "{system_defines}"]
 variants = [{ name = "wasm-settings-rules-cut-key_text", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_key_text.c"] }, { name = "wasm-settings-rules-cut-kind", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_kind.c"] }, { name = "wasm-settings-rules-cut-range", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_range.c"] }, { name = "wasm-settings-rules-cut-stack_least", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_stack_least.c"] }, { name = "wasm-settings-rules-cut-edge", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_edge.c"] }, { name = "wasm-settings-rules-cut-level", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_level.c"] }, { name = "wasm-settings-rules-cut-unset_text", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_unset_text.c"] }, { name = "wasm-settings-rules-cut-flag_field", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_flag_field.c"] }]
 
@@ -110,7 +110,7 @@ kind = "program"
 test = true
 sources = ["tests/rules/given_rule.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
 include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
-defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_NO_REASON_PATH="{out}/backends/bridge_wasm_cut_reason{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
@@ -132,7 +132,7 @@ kind = "program"
 test = true
 sources = ["tests/rules/lifecycle.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
 include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
-defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_NO_REASON_PATH="{out}/backends/bridge_wasm_cut_reason{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]

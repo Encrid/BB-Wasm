@@ -25,7 +25,7 @@ record[6] game:list@0.1.0/look: pair 0 0
 record[6] game:list@0.1.0/look: tag 1 42
 record[6] game:list@0.1.0/look: hold 1 11
 make
-record[3] game:list@0.1.0/make: system 'make' failed: fault 0 0
+record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: an item past the room of the list 0 0
 look
 record[6] game:list@0.1.0/look: bag 3 21
 record[6] game:list@0.1.0/look: room 6 0
@@ -41,15 +41,15 @@ alive
 == list-12
 game:list@0.1.0: loaded
 make
-record[3] game:list@0.1.0/make: system 'make' failed: fault 0 0
+record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: a take of the scratch arena past its room 0 0
 look
-record[3] game:list@0.1.0/look: system 'look' failed: fault 0 0
+record[3] game:list@0.1.0/look: system 'look' failed: the module failed a check: an id that is not alive 0 0
 make
 record[3] game:list@0.1.0/make: system 'make' failed: resize: the id 0 is no entity, and 'game:Bag' is not a singleton 0 0
 look
-record[3] game:list@0.1.0/look: system 'look' failed: fault 0 0
+record[3] game:list@0.1.0/look: system 'look' failed: the module failed a check: an id that is not alive 0 0
 make
-record[3] game:list@0.1.0/make: system 'make' failed: fault 0 0
+record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: a table without the type 0 0
 record[3] game:list@0.1.0/-: module 'game:list@0.1.0' is stopped: its system 'make' reached its max_system_failures of 3 0 0
 look
 alive
@@ -80,7 +80,7 @@ record[6] game:list@0.1.0/look: pair 0 0
 record[6] game:list@0.1.0/look: tag 1 42
 record[6] game:list@0.1.0/look: hold 1 11
 make
-record[3] game:list@0.1.0/make: system 'make' failed: fault 0 0
+record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: a field that is no list of its type 0 0
 look
 record[6] game:list@0.1.0/look: bag 3 21
 record[6] game:list@0.1.0/look: room 6 0
@@ -120,7 +120,7 @@ record[6] game:list@0.1.0/look: pair 0 0
 record[6] game:list@0.1.0/look: tag 1 42
 record[6] game:list@0.1.0/look: hold 1 11
 make
-record[3] game:list@0.1.0/make: system 'make' failed: fault 0 0
+record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: a field that is no list of its type 0 0
 look
 record[6] game:list@0.1.0/look: bag 3 21
 record[6] game:list@0.1.0/look: room 6 0
@@ -160,7 +160,7 @@ record[6] game:list@0.1.0/look: pair 0 0
 record[6] game:list@0.1.0/look: tag 1 42
 record[6] game:list@0.1.0/look: hold 1 11
 make
-record[3] game:list@0.1.0/make: system 'make' failed: fault 0 0
+record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: a copy into the shared memory outside the owned ranges 0 0
 look
 record[6] game:list@0.1.0/look: bag 3 21
 record[6] game:list@0.1.0/look: room 6 0

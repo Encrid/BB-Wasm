@@ -12,7 +12,7 @@ game:sched@0.1.0: loaded
 idle
 record[6] game:sched@0.1.0/idler: idler ran 0 0
 work
-record[3] game:sched@0.1.0/marker: system 'marker' failed: fault 0 0
+record[3] game:sched@0.1.0/marker: system 'marker' failed: the module failed a check: a take of the scratch arena past its room 0 0
 record[6] game:sched@0.1.0/see: see rows 0 0
 alive
 == query-10

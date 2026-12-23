@@ -30,10 +30,11 @@ clang, `zig cc` and Rust keep the stack pointer in a mutable global, so their mo
 
 ## The cuts
 
-`src/wasm_inside.h` makes a constant of each of the 5 defines in the table below, false unless the build sets the define. A define with no `TEST_BUILD` stops the build at its guard.
+`src/wasm_inside.h` makes a constant of each of the 6 defines in the table below, false unless the build sets the define. A define with no `TEST_BUILD` stops the build at its guard.
 Each stack cut build of `.toolchain/config/artifacts.toml` compiles `tests/cuts/wasm_stack_cut_<cut>.c`, which sets one define and `TEST_BUILD` and includes this file. The build takes each other object from the clean build. A rule case of `wasm-adopt-rules` runs each stack cut build as its false, by the path of the backend in its arguments.
 
 The build `bridge_wasm_blind` compiles `tests/cuts/wasm_header_cut_size.c` in the same way, which includes `src/wasm_header.c`. It is the false of the rows `twin-rule-the-headers-of-seed-<S>` of the case `twin-direct`, whose input `gen-<S>b` runs `twin-direct` with it.
+The build `bridge_wasm_cut_reason` compiles `tests/cuts/wasm_check_cut_reason.c`, which includes `src/wasm_check.c`. A program of `tests/support/host.c` runs it for an input that ends in `@noreason`.
 The builds and their cuts:
 
 | Define | Build | Cut |
@@ -43,6 +44,7 @@ The builds and their cuts:
 | `WASM_CUT_STACK_OLD` | `bridge_wasm_cut_stack` | The check by name only, and a refused set is dropped. |
 | `WASM_CUT_SAVE_ONCE` | `bridge_wasm_cut_save` | One read at the first call, and not one before each call. |
 | `WASM_CUT_HEADER_SIZE` | `bridge_wasm_blind` | No check of the size of the header in `src/wasm_header.c`: each size passes. |
+| `WASM_CUT_NO_REASON` | `bridge_wasm_cut_reason` | `bridge.fail` keeps no code, so a failed check gives the text of the trap: `docs/intern/wasm_check.c.md`. |
 
 Thus each false runs the code of the backend, and not a copy of it in a test.
 No variable of the environment names the backend, so a true case never runs a cut build.

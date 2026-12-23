@@ -6,7 +6,8 @@
 /*
 ** Rule: each accessor call and each column call outside its grant or its
 ** range traps and writes nothing, and each call inside them runs: a read
-** gives the plain read, and a write changes only its cells.
+** gives the plain read, and a write changes only its cells. Before its trap,
+** a call gives bridge.fail the code of include/bridge_check.h of its reason.
 ** Usage: grants-rules <acc.wat> <seeds>, then 1 row a line on the input:
 **   rule          runs the rule on the accessors as the file states them.
 **   rule cut <c>  first cuts <c> out of the file, so the rule must fail by its
@@ -84,6 +85,16 @@ enum reason : uint8_t {
     REASON_TABLE_KIND,
     REASON_TOGGLE_KIND,
     REASON_COUNT
+};
+
+/*
+** The code of include/bridge_check.h that the accessors give bridge.fail for
+** each reason, before their trap. A reason that is no trap has none.
+*/
+static const uint32_t CODES[REASON_COUNT] = {
+    [REASON_SLOT] = 1, [REASON_GRANT] = 21, [REASON_WRITE] = 2,
+    [REASON_FIELD] = 3, [REASON_WRAP] = 3, [REASON_ONE] = 8, [REASON_KIND] = 5,
+    [REASON_TABLE] = 4, [REASON_BASE] = 5, [REASON_ROW] = 6, [REASON_OWN] = 40
 };
 
 static const char *const REASONS[REASON_COUNT] = {
@@ -302,13 +313,51 @@ typedef struct {
     wasmtime_instance_t instance;
     wasmtime_func_t func[ACCESSOR_COUNT];
     wasmtime_func_t column[2];
+    uint32_t failed;
 } world_t;
+
+/* The import bridge.fail: keeps the code of the failed check, and traps. */
+static wasm_trap_t *fail_import(void *env,
+    [[maybe_unused]] wasmtime_caller_t *caller, const wasmtime_val_t *args,
+    [[maybe_unused]] size_t nargs, [[maybe_unused]] wasmtime_val_t *results,
+    [[maybe_unused]] size_t nresults)
+{
+    ((world_t *)env)->failed = (uint32_t)args[0].of.i32;
+    return (wasmtime_trap_new("bridge.fail", 11));
+}
+
+/* Defines the function of the import bridge.fail of the world. */
+static void define_fail(world_t *w, wasmtime_extern_t *ext)
+{
+    wasm_valtype_vec_t params;
+    wasm_valtype_vec_t results;
+    wasm_functype_t *ty;
+
+    wasm_valtype_vec_new_uninitialized(&params, 1);
+    params.data[0] = wasm_valtype_new(WASM_I32);
+    wasm_valtype_vec_new_empty(&results);
+    ty = wasm_functype_new(&params, &results);
+    ext->kind = WASMTIME_EXTERN_FUNC;
+    wasmtime_func_new(w->ctx, ty, fail_import, w, nullptr, &ext->of.func);
+    wasm_functype_delete(ty);
+}
+
+/* Returns 1 when a trap gave another code than the code of its reason. */
+static int named(const world_t *w, enum reason why, uint64_t seed,
+    const char *what)
+{
+    if (w->failed == CODES[why])
+        return (0);
+    return (memo_say("seed %llu: %s trapped with the code %u, and its reason %s "
+        "has the code %u\n", (unsigned long long)seed, what, w->failed,
+        REASONS[why], CODES[why]), 1);
+}
 
 static int open_world(world_t *w, const char *text, size_t size)
 {
     wasm_byte_vec_t bin;
     wasmtime_module_t *module = nullptr;
-    wasmtime_extern_t imports[3];
+    wasmtime_extern_t imports[4];
     wasmtime_extern_t ext;
     wasm_trap_t *trap = nullptr;
     wasm_limits_t limits = { 1, 1 };
@@ -334,7 +383,8 @@ static int open_world(world_t *w, const char *text, size_t size)
         imports[i].of.memory = w->mem[i];
     }
     wasm_memorytype_delete(type);
-    if (wasmtime_instance_new(w->ctx, module, imports, 3, &w->instance, &trap)
+    define_fail(w, &imports[3]);
+    if (wasmtime_instance_new(w->ctx, module, imports, 4, &w->instance, &trap)
         || trap)
         return (memo_say("grants-rules: no instance\n"), 1);
     wasmtime_module_delete(module);
@@ -376,6 +426,7 @@ static int call(world_t *w, uint32_t i, uint32_t slot, uint64_t ab,
         args[3].of.i64 = (int64_t)v;
     else
         args[3].of.i32 = (int32_t)v;
+    w->failed = 0;
     error = wasmtime_func_call(w->ctx, &w->func[i], args, a->store ? 4 : 3,
         &result, a->store ? 0 : 1, &trap);
     if (error) {
@@ -444,6 +495,8 @@ static int check_acc(seed_t *e)
         return (memo_say("seed %llu: %s slot %u table %u row %u field %u "
             "trapped inside its grant\n", (unsigned long long)e->seed,
             a->name, slot, table, row, field), 1);
+    if (at < 0 && named(e->w, why, e->seed, a->name))
+        return (1);
     e->acc_reach[why]++;
     if (at >= 0 && e->l.kind[slot] != 5) {
         e->acc_reach[REASON_FIELD_EDGE] += field + a->width
@@ -572,6 +625,7 @@ static int check_column(seed_t *e)
     args[0].of.i32 = (int32_t)SPAN;
     args[1].kind = WASMTIME_I32;
     args[1].of.i32 = (int32_t)c.buffer;
+    e->w->failed = 0;
     error = wasmtime_func_call(e->w->ctx, &e->w->column[c.store], args, 2,
         nullptr, 0, &trap);
     trapped = error || trap;
@@ -589,6 +643,9 @@ static int check_column(seed_t *e)
             "%u field %u width %u buffer %u trapped inside its grant\n",
             (unsigned long long)e->seed, c.store ? "set" : "get", c.slot,
             c.table, c.first, c.count, c.field, c.width, c.buffer), 1);
+    if (at < 0 && named(e->w, why, e->seed, c.store ? "column set"
+            : "column get"))
+        return (1);
     e->column_reach[why]++;
     if (at >= 0) {
         count_runs(&e->l, c.slot, c.table, c.store, e->column_reach);

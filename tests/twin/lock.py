@@ -12,7 +12,8 @@ python tests/twin/lock.py <root> .toolchain/config/sources.toml:bridge@<target>
 python tests/twin/lock.py <root> --other <repo> <branch>
     compares the lock with the lock of the other backend at its dev, then at the branch of the same name.
 
-The lock holds the twin files and .toolchain/runtime/rows.h, which the twin programs include.
+The lock holds the twin files, .toolchain/runtime/rows.h, which the twin programs include, and
+include/bridge_check.h, the list of the checks that both backends name in the same words.
 The twin files also include bridge.h, bridge_abi.h, bridge_schema.h and bridge_backend.h from the release of
 Bridge. The lock holds the Bridge pin: the url of the source "bridge" in .toolchain/config/sources.toml, and
 the bridge_sha256 of each target in .toolchain/config/targets.toml. A tag can move, so the url alone is not
@@ -29,7 +30,8 @@ from pathlib import Path
 LOCK = 'tests/twin/twin.sha256'
 SUITE = 1
 GLOBS = ['tests/twin/**/*', 'tests/cases/twin.toml', 'tests/modules/twin*.c', 'tests/modules/twin*.h',
-         'tests/modules/game.h', 'tests/cut.py', '.toolchain/runtime/rows.h']
+         'tests/modules/game.h', 'tests/cut.py', '.toolchain/runtime/rows.h',
+         'include/bridge_check.h']
 SOURCES = '.toolchain/config/sources.toml'
 TARGETS = '.toolchain/config/targets.toml'
 PIN = SOURCES + ':bridge'

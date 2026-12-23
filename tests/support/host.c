@@ -19,17 +19,36 @@ static const bridge_setting_t HOST_WASM[HOST_SETTINGS] = {
     { .key = "parallel_compilation", .kind = BRIDGE_BOOL, .v = { .b = false } }
 };
 
+static const char HOST_NO_REASON[] = "@noreason";
+static char HOST_WHAT[256];
+
+static const char *host_library(const char *what, const char **library)
+{
+    constexpr size_t cut = sizeof(HOST_NO_REASON) - 1;
+    size_t n = strlen(what);
+
+    *library = BACKEND_PATH;
+    if (n <= cut || n - cut >= sizeof(HOST_WHAT)
+        || strcmp(what + n - cut, HOST_NO_REASON))
+        return (what);
+    memcpy(HOST_WHAT, what, n - cut);
+    HOST_WHAT[n - cut] = 0;
+    *library = BACKEND_NO_REASON_PATH;
+    return (HOST_WHAT);
+}
+
 void host_init(host_t *h, int argc, char **argv)
 {
+    const char *library;
     bridge_budget_t budget = { .entities = 4096, .tables = 64, .types = 64,
         .systems = 128, .terms = 8, .modules = 8, .persistent = 4096,
         .columns = 1 << 20, .sparse_sets = BRIDGE_NONE,
         .direct_indexed = BRIDGE_NONE, .references = BRIDGE_NONE, .heap = 4096,
         .messages = 1024 };
 
-    *h = (host_t){ .what = argc > 1 ? argv[1] : "" };
+    *h = (host_t){ .what = host_library(argc > 1 ? argv[1] : "", &library) };
     memcpy(h->settings, HOST_WASM, sizeof(HOST_WASM));
-    h->backends[0] = (bridge_backend_t){ "wasm", BACKEND_PATH, h->settings,
+    h->backends[0] = (bridge_backend_t){ "wasm", library, h->settings,
         HOST_SETTINGS };
     h->phases[0] = "update";
     h->phases[1] = "present";

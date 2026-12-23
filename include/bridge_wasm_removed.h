@@ -22,7 +22,7 @@ static inline uint32_t bridge_get_removed(const bridge_wasm_removed_t *r,
         + (uint32_t)offsetof(bridge_trigger_t, removed));
 
     if (!at || k >= r->count)
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_REMOVED);
     return (at);
 }
 
@@ -37,7 +37,7 @@ static inline bool bridge_removed_has(const bridge_wasm_removed_t *r,
 static inline uint32_t bridge_term_bytes(const bridge_term_t *t)
 {
     if (t->slot >= BRIDGE_HEADER(types))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SLOT);
     if ((1u << t->oper) & (1u << BRIDGE_NOT | 1u << BRIDGE_TARGET_NOT))
         return (0);
     return (acc_get_own_32(BRIDGE_HEADER(stride) + t->slot * 4u));
@@ -52,7 +52,7 @@ static inline void *bridge_removed_value(const bridge_wasm_removed_t *r,
     for (uint32_t j = 0; j < k; j++)
         off = ((off + 7u) & ~7u) + bridge_term_bytes(r->terms + j);
     if (bridge_term_bytes(r->terms + k) != size)
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SIZE);
     bridge_own_copy(to, at + ((off + 7u) & ~7u), size);
     return (to);
 }

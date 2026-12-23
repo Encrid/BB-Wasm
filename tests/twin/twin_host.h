@@ -48,6 +48,7 @@ const char *twin_fault(void);
 void twin_free(void);
 
 int twin_fault_at(const char *text, int len);
+bool twin_failed(const char *text, int len);
 void twin_hear(void *ud, const bridge_record_t *r);
 void twin_set(twin_t *h);
 
