@@ -867,3 +867,10 @@ run = ["{out}/wasm-settings-rules{exe}", "rule", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
 false = { run = ["{out}/wasm-settings-rules{exe}", "wrong-edge", "{seeds}"] }
+
+[[case]]
+name = "a cut switch of src with no TEST_BUILD stops the build at its guard"
+process = "status"
+run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_unguarded.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
+claims = { status = 1, has = ["WASM_CUT_NO_RESTORE is a cut of a test build only"] }
+false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_guarded.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"] }
