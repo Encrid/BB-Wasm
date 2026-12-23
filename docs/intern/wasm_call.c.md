@@ -12,6 +12,7 @@ Each call starts with `wasm_arm` and ends with `wasm_disarm`: `docs/intern/wasm_
 `instance_copy` makes a worker the same way before its first call: `docs/intern/wasm_copy.c.md`.
 It then finds each function that `instance_get_func` kept before: `docs/intern/wasm_func.c.md`.
 An instance that it cannot make fails the call, with `made no instance` and the reason in `err`.
+If the start function fails a check, the reason is the text of the check, as for a trap of `run`.
 
 `run` runs the function with no argument, reads its one `i32` status, and reports a trap through `err`.
 After a trap of `bridge.fail`, the reason is the text of the check: `docs/intern/wasm_check.c.md`.

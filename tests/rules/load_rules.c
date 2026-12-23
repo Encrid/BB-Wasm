@@ -610,7 +610,8 @@ static int fault(unsigned long long seed, int n, const spec_t *s,
     return (1);
 }
 
-/* Runs init, and compares each step with the step that the rule wants. */
+/* Runs init, and compares each step with the step that the rule wants. A start
+** function that fails a check must fail in silence too, with a null err. */
 static int run_init(rule_t *r, backend_instance_t *i, const spec_t *s,
     const want_t *w, unsigned long long seed, int n)
 {
@@ -627,10 +628,14 @@ static int run_init(rule_t *r, backend_instance_t *i, const spec_t *s,
     if (w->stage == STAGE_FUNC)
         return (fault(seed, n, s, "init found, and the rule wants",
             w->text));
-    if (r->api.call(f, &status, &err))
+    if (r->api.call(f, &status, &err)) {
+        if (s->fail_start && !r->api.call(f, &status, nullptr))
+            return (fault(seed, n, s, "a start function that fails a check "
+                "ran with no room for a reason", ""));
         return (w->stage != STAGE_CALL
             || strncmp(err.text, w->text, strlen(w->text))
             ? fault(seed, n, s, "the call failed", err.text) : 0);
+    }
     snprintf(said, sizeof(said), "%d, and the rule wants %d", status,
         w->status);
     if (w->stage == STAGE_CALL)
