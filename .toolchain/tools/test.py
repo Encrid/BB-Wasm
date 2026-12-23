@@ -191,9 +191,17 @@ def abnormal(code):
     return code is not None and (code < 0 or code > 255)
 
 
-def no_result(claims, code, reached, rows, order):
+def killed_by(code):
+    return code in KILLED or 128 - code in KILLED
+
+
+def end_claimed(claims, code):
     asked = {key: claims[key] for key in ('status', 'status_not') if key in claims}
-    if not (abnormal(code) or code in KILLED) or asked and holds(asked, [], code, '', {}):
+    return bool(asked) and holds(asked, [], code, '', {})
+
+
+def no_result(claims, code, reached, rows, order):
+    if not (abnormal(code) or code in KILLED) or end_claimed(claims, code):
         return None
     last = 'at row %d of %d, %s' % (reached, len(rows), rows[order[reached - 1]]['name']) if reached else 'before row 1'
     return '%s: the command ended with %s %s' % (NONE, status(code), last)
@@ -412,6 +420,9 @@ def judged(config, group, broken, run):
     stop = stopped(config, run)
     if stop:
         return False, stop, ends
+    code = ends[0][0]
+    if killed_by(code) and not end_claimed(claims[0], code):
+        return False, '%s: the command ended with %s' % (NONE, status(code)), ends
     lacks = [rule['lacks'] for rule in config['test'].get('rule', []) if group not in rule.get('exempt', [])]
     held = all(holds(claim, lacks, code, said, mine) for claim, (code, said) in zip(claims, ends))
     refused = unclaimed(config, '\n'.join(said for _, said in ends), named_of(claims, mine) + mine[MEANT])
