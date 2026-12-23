@@ -69,6 +69,9 @@
     #if defined(WASM_CUT_ANY_EPOCH) && !defined(TEST_BUILD)
         #error "WASM_CUT_ANY_EPOCH is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_OLD_END) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OLD_END is a cut of a test build only"
+    #endif
     #if defined(WASM_CUT_OWN_THREAD) && !defined(TEST_BUILD)
         #error "WASM_CUT_OWN_THREAD is a cut of a test build only"
     #endif
@@ -445,6 +448,13 @@ constexpr bool WASM_ANY_EPOCH = true;
 extern bool WASM_ANY_EPOCH;
     #else
 constexpr bool WASM_ANY_EPOCH = false;
+    #endif
+    #ifdef WASM_CUT_OLD_END
+constexpr bool WASM_OLD_END = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_OLD_END;
+    #else
+constexpr bool WASM_OLD_END = false;
     #endif
     #ifdef WASM_CUT_OWN_THREAD
 constexpr bool WASM_OWN_THREAD = true;
