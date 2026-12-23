@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 
+import watch
 from shared import die, known
 
 POSIX = {'interrupt': 'SIGINT', 'termination': 'SIGTERM', 'hang-up': 'SIGHUP'}
@@ -108,6 +109,8 @@ class Console:
         self.console = w.HANDLE()
         self.check(k.CreatePseudoConsole(Coord(80, 25), tty_read, screen_write, 0, ctypes.byref(self.console)) == 0,
                    'CreatePseudoConsole')
+        with watch.starting('the screen of a console'):
+            threading.Thread(target=drained, args=(self.opened(msvcrt, screen_read, 'rb'),), daemon=True).start()
         in_read, in_write = self.pipe(w)
         out_read, out_write = self.pipe(w)
         for handle in (in_read, out_write):
@@ -134,7 +137,6 @@ class Console:
         for handle in (tty_read, screen_write, in_read, out_write, info.thread):
             k.CloseHandle(handle)
         self.pid, self.process = info.pid, info.process
-        threading.Thread(target=drained, args=(self.opened(msvcrt, screen_read, 'rb'),), daemon=True).start()
         self.tty = self.opened(msvcrt, tty_write, 'wb', 0)
         self.stdin = self.opened(msvcrt, in_write, 'wb')
         self.stdout = self.opened(msvcrt, out_read, 'rb')
@@ -167,7 +169,8 @@ class Console:
     def close(self):
         if not self.closing:
             self.closing = threading.Thread(target=self.k.ClosePseudoConsole, args=(self.console,), daemon=True)
-            self.closing.start()
+            with watch.starting('the end of a console'):
+                self.closing.start()
 
     def kill(self):
         self.k.TerminateProcess(self.process, 1)
