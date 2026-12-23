@@ -260,21 +260,23 @@ def full(path):
 
 
 def split(root, flags):
-    dirs, kept, forced, at = [], [], [], 0
+    dirs, kept, forced, at = ([], [], []), [], [], 0
     while at < len(flags):
         one = flags[at]
         if one in ('-I', '-D', '-U', '-include', '-isystem', '-iquote') and at + 1 < len(flags):
             one, at = one + ('' if one in ('-I', '-D', '-U') else ' ') + flags[at + 1], at + 1
-        if one.startswith('-I'):
-            dirs.append(full(root / one[2:]))
-        if one.startswith(('-isystem', '-iquote')):
-            dirs.append(full(root / one.removeprefix('-isystem').removeprefix('-iquote').strip()))
+        if one.startswith('-iquote'):
+            dirs[0].append(full(root / one[len('-iquote'):].strip()))
+        elif one.startswith('-I'):
+            dirs[1].append(full(root / one[2:]))
+        elif one.startswith('-isystem'):
+            dirs[2].append(full(root / one[len('-isystem'):].strip()))
         if one.startswith('-include '):
             forced.append(full(root / one[len('-include '):]))
         if not one.startswith('--embed-dir='):
             kept.append(one)
         at += 1
-    return dirs, kept, forced
+    return dirs[0] + dirs[1] + dirs[2], kept, forced
 
 
 def pastes(text):
@@ -306,6 +308,11 @@ def reached(source, dirs, memo):
     return memo[known]
 
 
+def ambiguous(source, dirs, memo):
+    reached(source, dirs, memo)
+    return memo.get(('many', source, tuple(dirs)), False)
+
+
 def scanned(source, dirs, memo):
     seen, todo = set(), [source]
     while todo:
@@ -317,7 +324,10 @@ def scanned(source, dirs, memo):
             if not match.group(1):
                 return None
             places = ([one.parent] if match.group(1) == b'"' else []) + dirs
-            todo += located_in(match.group(2).decode('utf-8', 'replace'), places, memo)
+            hits = located_in(match.group(2).decode('utf-8', 'replace'), places, memo)
+            if len(hits) > 1:
+                memo[('many', source, tuple(dirs))] = True
+            todo += hits
     return seen
 
 
@@ -368,6 +378,8 @@ def key_of(root, command, memo):
         return UNSCANNED + hashlib.sha256(OWN + '\0'.join(command[:at] + command[at + 2:]).encode() + text).hexdigest()
     files = tuple(sorted({path for one in found for path in one}))
     named = [one for one in flags if counted(one, files, memo)]
+    if any(ambiguous(one, dirs, memo) for one in [full(root / command[-1])] + forced):
+        named += ['search:'] + [one.as_posix() for one in dirs]
     whole = hashlib.sha256(OWN + '\0'.join([command[-1]] + named).encode())
     for path in files:
         whole.update(b'\0' + path.as_posix().encode() + b'\0' + facts(path, memo)[1])
