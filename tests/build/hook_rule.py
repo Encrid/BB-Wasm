@@ -82,6 +82,7 @@ def hooked(folder, cut):
     (hooks / 'commit-msg').write_text('#!/bin/sh\n: > "%s"\nexec "%s" "$@"\n' % (
         (folder.parent / ('%s.ran' % folder.name)).as_posix(), (hooks / 'commit-msg.real').as_posix()),
         encoding='utf-8', newline='\n')
+    (hooks / 'commit-msg').chmod(0o755)
     return folder
 
 

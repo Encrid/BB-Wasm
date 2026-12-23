@@ -16,7 +16,7 @@ GROUPS = {'plain': [PLAIN], 'flipped': [PLAIN, FLIPPED], 'failing': [PLAIN, FAIL
 def answer(test, mode):
     made = []
 
-    def changed(args, run, write, prepared=None):
+    def changed(args, run, write, prepared=None, uses=None):
         made.append(run)
         return None, {}, None, {}, []
     test.changed = changed
