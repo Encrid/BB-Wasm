@@ -89,7 +89,7 @@ def empty(rewrite, home, broken):
 
 def waits(rewrite, home, broken):
     helper = subprocess.Popen([sys.executable, str(Path(rewrite.__file__).parent / 'locks.py'), str(home / 'locks'), '60',
-                               'other' if broken else 'dumps'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                               'other' if broken else 'dumps.0'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     helper.stdout.readline()
     said = io.StringIO()
 
@@ -105,10 +105,34 @@ def waits(rewrite, home, broken):
     helper.stdin.close()
     helper.wait()
     thread.join()
-    return 'a second run waits with a line: %s' % ('yes' if 'the trees: waits for the use dumps' in said.getvalue() else 'no')
+    return 'a second run waits with a line: %s' % ('yes' if 'the trees: waits for a use dumps' in said.getvalue() else 'no')
 
 
-KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits}
+def keyed(rewrite, home, broken):
+    line = command(home, 'src/a.c', '-DONE')
+    key = rewrite.key_of(home, line, {})
+    held = 'trees.' + ('zz' if broken else key[-2:])
+    helper = subprocess.Popen([sys.executable, str(Path(rewrite.__file__).parent / 'locks.py'), str(home / 'locks'), '60',
+                               held], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    helper.stdout.readline()
+    said = io.StringIO()
+
+    def run():
+        with contextlib.redirect_stdout(said):
+            rewrite.dumps(home, [('src/a.c', line)], 1, home / 'build' / 'trees', lambda root, path, tree: tree)
+    thread = threading.Thread(target=run)
+    thread.start()
+    start = time.monotonic()
+    while thread.is_alive() and 'waits for' not in said.getvalue() and time.monotonic() - start < 30:
+        time.sleep(0.05)
+    helper.stdin.close()
+    helper.wait()
+    thread.join()
+    return 'a run waits for the key that another run dumps: %s' % (
+        'yes' if 'the trees: waits for the use %s' % held in said.getvalue() else 'no')
+
+
+KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits, 'keyed': keyed}
 
 
 def main():
