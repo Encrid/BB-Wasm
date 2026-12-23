@@ -21,6 +21,15 @@
     #if defined(SCAN_CUT_INIT_SUB) && !defined(TEST_BUILD)
         #error "SCAN_CUT_INIT_SUB is a cut of a test build only"
     #endif
+    #if defined(SCAN_CUT_U32_LONG) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_U32_LONG is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_U64_WIDE) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_U64_WIDE is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_S64_WIDE) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_S64_WIDE is a cut of a test build only"
+    #endif
 
     #include <stddef.h>
     #include <stdint.h>
@@ -49,6 +58,21 @@ constexpr bool SCAN_NO_NUMBER_END = false;
 constexpr bool SCAN_NO_SUB_KEEP = true;
     #else
 constexpr bool SCAN_NO_SUB_KEEP = false;
+    #endif
+    #ifdef SCAN_CUT_U32_LONG
+constexpr bool SCAN_NO_U32_LONG = true;
+    #else
+constexpr bool SCAN_NO_U32_LONG = false;
+    #endif
+    #ifdef SCAN_CUT_U64_WIDE
+constexpr bool SCAN_NO_U64_WIDE = true;
+    #else
+constexpr bool SCAN_NO_U64_WIDE = false;
+    #endif
+    #ifdef SCAN_CUT_S64_WIDE
+constexpr bool SCAN_NO_S64_WIDE = true;
+    #else
+constexpr bool SCAN_NO_S64_WIDE = false;
     #endif
 
 constexpr uint32_t SCAN_MEMORIES = 16;
