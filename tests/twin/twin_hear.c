@@ -35,6 +35,8 @@ static bool led(const char *text, int at)
 ** BB-Wasm does not name a failed check, so the mask also hides which check
 ** failed: the sections list-16 and list-17 are the same. If BB-Wasm names the
 ** failed check, as BB-Native does, no failed check needs the mask.
+** The argument --raw after the input turns the mask off, so a table of one
+** backend can claim the whole text, as native.toml does for each check.
 */
 int twin_fault_at(const char *text, int len)
 {
@@ -55,12 +57,13 @@ static int detail_end(const char *text, int len, int at)
     return (at + 1 < len ? at : len);
 }
 
-void twin_hear([[maybe_unused]] void *ud, const bridge_record_t *r)
+void twin_hear(void *ud, const bridge_record_t *r)
 {
+    const twin_t *h = ud;
     const char *identity = r->identity ? r->identity : "-";
     const char *system = r->system ? r->system : "-";
     int len = (int)r->len;
-    int at = twin_fault_at(r->text, len);
+    int at = h->raw ? -1 : twin_fault_at(r->text, len);
     int end = at < 0 ? len : detail_end(r->text, len, at);
 
     printf("record[%d] %s/%s: %.*s%s%.*s %u %u\n", r->level, identity, system,
@@ -71,4 +74,5 @@ void twin_hear([[maybe_unused]] void *ud, const bridge_record_t *r)
 void twin_set(twin_t *h)
 {
     h->sink = twin_hear;
+    h->ud = h;
 }
