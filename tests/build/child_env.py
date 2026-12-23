@@ -162,7 +162,7 @@ def kept_apart(root, tree, user, zig, how, broken):
     if broken == 'ignored' and how in ('alone', 'compile_one'):
         patched(tools / 'shared.py', '    given = local(root)\n', '    given = None\n')
     if broken == 'cut' and how == 'build':
-        patched(tools / 'build.py', '    os.environ.update(caches_of(config, args.root))\n', '')
+        patched(tools / 'build.py', '    os.environ.update(caches_of(config))\n', '')
     if broken == 'ignored' and how == 'config':
         patched(tools / 'shared.py', "if not path.name.endswith('.local.toml')]", "if True]")
     if how == 'config':
