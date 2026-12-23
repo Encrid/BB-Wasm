@@ -154,6 +154,7 @@ The number of workers is `--workers`, or `[test] workers`, or the count of the p
 `.toolchain/docs/workflows.py.md`, *The workflows*, tells which workflow runs the cases of the toolchain on each target.
 
 The message of step 1 is `<target> does not run here: build it, and test it where it runs`.
+With `--build`, step 1 takes a target that does not run here. The build and the trees run, and no case runs.
 After step 1, `main` reads `[test] masks` with `masks_of` and `[test] refusal` with `refusal_of`. So a wrong value stops each run, also a run with no `--break`.
 
 Before step 1, `given` stops for these options:

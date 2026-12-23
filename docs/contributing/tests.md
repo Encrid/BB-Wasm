@@ -521,11 +521,32 @@ Put the hold before the lock of the thread that waits. Else the other thread can
 | `python project.py test --copies <number>` | Runs this number of copies of each case at the same time. Each copy must pass. |
 | `python project.py test --build` | Builds each artifact, the test ones too, and runs no case. It also builds the tree of `fail` when a case of the run, or its false variant, states `fail`, `sweep` or `hold`. Thus the run of the cases builds nothing in its time. |
 | `python project.py test --build --branches --leaks` | Builds the trees of `--branches` and `--leaks` too. |
+| `python project.py test --target <target> --build` | Builds a target that does not run here, with its trees, and runs no case. Before a pull request, a project runs it for each target of CI that does not run here, after `python project.py fetch --target <target>`: `docs/contributing/pull_request.md`. |
 | `python project.py test --workers <number>` | Runs this number of cases at the same time. With 1, the cases run one after the other. |
 | `python project.py test --rounds <number>` | Runs all the cases this number of times, one round after the other. |
 
 The copies of a case compete for the processors and the memory. Thus they find a fault that shows only under load.
 A case that fails in some copies writes the number of these copies, for example `differs in 2 of 6 copies`.
+
+## The full gate
+
+Before a pull request from `dev` into `main`, run each command of this table on the whole project. The table holds each command that a job of CI runs.
+Thus the pull request of a release finds no new fault. `workflows.py` checks that the table names each such command: `.toolchain/docs/workflows.py.md`.
+
+| Command | Where CI runs it |
+| --- | --- |
+| `python project.py check` | On each target, before `test`. |
+| `python project.py check --commits <base>..HEAD` | On each target, on each pull request. |
+| `python project.py test` | On each target, on each pull request. |
+| `python project.py test --break --masks all` | On each target, only on a pull request into `main`. |
+| `python project.py test --branches` | On each target, only on a pull request into `main`. |
+| `python project.py test --leaks` | On each target, only on a pull request into `main`. |
+| `python project.py pack --target <target>` | On each target, after `test`. |
+| `python project.py test --build --target <target>` | On each target, in `warm.yml`. |
+| `python project.py test --build --branches --leaks --target <target>` | The trees of the gates `--branches` and `--leaks` on each target. |
+
+A machine runs the commands of its own target. For each other target, it runs `python project.py fetch --target <target>`, then only the 2 commands with `--build`.
+They build each artifact and the trees of the gates. Thus a fault of the code of a different target shows before CI.
 
 ## The settings
 

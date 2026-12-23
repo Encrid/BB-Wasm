@@ -126,7 +126,7 @@ The command `fetch` does these steps for each source:
 2. It stops if the archive does not have the digest of the source.
 3. It unpacks the archive, and deletes it.
 4. It applies each patch to the files of the `top` folder, in the order of the list.
-5. It writes `fetched.txt` into the `into` folder. The file holds the digest of the archive and of each patch.
+5. It writes `fetched.txt` into the `into` folder. The file holds the digest of the archive and of each patch: `.toolchain/docs/fetch.py.md`, *Sources*.
 
 A patch applies only if each line of its context is in the file, at the line that the patch gives.
 A patch can end its lines as Windows does or as Linux does.

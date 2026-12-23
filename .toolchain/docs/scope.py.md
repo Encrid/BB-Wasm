@@ -1,6 +1,6 @@
 # .toolchain/tools/scope.py
 
-`scope.py` gives the case groups that test the files that a pull request changes. The step `Gate` of `ci.yml` runs each gate only for these groups: `.toolchain/docs/workflows.py.md`, *The jobs of ci.yml*.
+`scope.py` gives the case groups that test the files that a pull request changes. The step `Scope` of `ci.yml` runs it, and each gate runs only for these groups: `.toolchain/docs/workflows.py.md`, *The jobs of ci.yml*.
 
 ```sh
 python .toolchain/tools/scope.py --changed <file> --into <branch>

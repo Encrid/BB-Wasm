@@ -951,7 +951,7 @@ def cases_of(config, values, args):
 
 
 def changed(args, run, write, prepared=None, uses=None):
-    config, values = prepared or build.ready(args, True)
+    config, values = prepared or build.ready(args, not getattr(args, 'built', False))
     values = dict(values, out=(Path(values['build']) / run / values['target']).as_posix())
     scoped = build.kept(config, set(args.part)) if args.part else config
     written = write(dict(scoped, dumped=needed_only(scoped, values, uses)) if uses else scoped, values)
@@ -1067,7 +1067,7 @@ def main():
         made = []
     else:
         start = time.monotonic()
-        config, values = build.ready(args, True)
+        config, values = build.ready(args, not args.built)
         made = build.made(config if args.built else needed_only(config, values, cases_of(config, values, args), True), values)
         print('the build took %.1f s' % (time.monotonic() - start))
     unlinked = [name for name, paths in made if not paths]
