@@ -6,8 +6,42 @@
 #ifndef BRIDGE_BACKENDS_WASM_SCAN_H
     #define BRIDGE_BACKENDS_WASM_SCAN_H
 
+    #if defined(SCAN_CUT_VERSION) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_VERSION is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_SHORT) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_SHORT is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_SKIP) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_SKIP is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_NUMBER) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_NUMBER is a cut of a test build only"
+    #endif
+
     #include <stddef.h>
     #include <stdint.h>
+
+    #ifdef SCAN_CUT_VERSION
+constexpr size_t SCAN_HEADER_CHECKED = 4;
+    #else
+constexpr size_t SCAN_HEADER_CHECKED = 8;
+    #endif
+    #ifdef SCAN_CUT_SHORT
+constexpr bool SCAN_NO_SHORT = true;
+    #else
+constexpr bool SCAN_NO_SHORT = false;
+    #endif
+    #ifdef SCAN_CUT_SKIP
+constexpr bool SCAN_NO_SKIP_END = true;
+    #else
+constexpr bool SCAN_NO_SKIP_END = false;
+    #endif
+    #ifdef SCAN_CUT_NUMBER
+constexpr bool SCAN_NO_NUMBER_END = true;
+    #else
+constexpr bool SCAN_NO_NUMBER_END = false;
+    #endif
 
 constexpr uint32_t SCAN_MEMORIES = 16;
 constexpr uint32_t SCAN_FUNCTIONS = 65'536;

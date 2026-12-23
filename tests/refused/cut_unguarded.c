@@ -1,0 +1,33 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+/*
+** Each cut switch with no TEST_BUILD: the build must stop at each guard.
+*/
+#define WASM_CUT_NO_RESTORE 1
+#define WASM_CUT_NO_LOWER 1
+#define WASM_CUT_STACK_OLD 1
+#define WASM_CUT_SAVE_ONCE 1
+#define WASM_CUT_SETTING_KEY_TEXT 1
+#define WASM_CUT_SETTING_KIND 1
+#define WASM_CUT_SETTING_RANGE 1
+#define WASM_CUT_SETTING_STACK_LEAST 1
+#define WASM_CUT_SETTING_EDGE 1
+#define WASM_CUT_SETTING_LEVEL 1
+#define WASM_CUT_SETTING_UNSET_TEXT 1
+#define WASM_CUT_SETTING_FLAG_FIELD 1
+#define SCAN_CUT_VERSION 1
+#define SCAN_CUT_SHORT 1
+#define SCAN_CUT_SKIP 1
+#define SCAN_CUT_NUMBER 1
+#define BRIDGE_GIVEN_CUT_NONE 1
+#define BRIDGE_GIVEN_CUT_TEXT 1
+#define BRIDGE_GIVEN_CUT_LIST 1
+#define BRIDGE_GIVEN_CUT_EMPTY 1
+#define BRIDGE_GIVEN_CUT_ITEM 1
+
+#include "bridge_wasm_given.h"
+#include "wasm_scan.h"
+#include "wasm_inside.h"

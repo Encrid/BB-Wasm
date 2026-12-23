@@ -35,6 +35,7 @@ sources = ["tests/rules/scan_closed.c", "src/wasm_scan_*.c"]
 include = ["src", "{toolchain}/runtime"]
 flags = ["{quiet}", "{system_defines}"]
 inputs = ["{out}/wasm/acc.wasm"]
+variants = [{ name = "wasm-scan-rules-cut-version", sources = ["tests/rules/scan_closed.c", "src/wasm_scan_[a-l]*.c", "src/wasm_scan_mem.c", "tests/cuts/wasm_scan_cut_version.c", "src/wasm_scan_[n-z]*.c"] }, { name = "wasm-scan-rules-cut-short", sources = ["tests/rules/scan_closed.c", "src/wasm_scan_[a-l]*.c", "src/wasm_scan_mem.c", "tests/cuts/wasm_scan_cut_short.c", "src/wasm_scan_[n-z]*.c"] }, { name = "wasm-scan-rules-cut-skip", sources = ["tests/rules/scan_closed.c", "src/wasm_scan_[a-q]*.c", "tests/cuts/wasm_scan_cut_skip.c", "src/wasm_scan_[s-z]*.c"] }, { name = "wasm-scan-rules-cut-number", sources = ["tests/rules/scan_closed.c", "src/wasm_scan_[a-q]*.c", "tests/cuts/wasm_scan_cut_number.c", "src/wasm_scan_[s-z]*.c"] }]
 
 [[artifact]]
 name = "wasm-grants-rules"
@@ -53,6 +54,7 @@ test = true
 sources = ["tests/rules/settings_rules.c", "src/wasm_settings.c"]
 include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
 flags = ["{quiet}", "{system_defines}"]
+variants = [{ name = "wasm-settings-rules-cut-key_text", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_key_text.c"] }, { name = "wasm-settings-rules-cut-kind", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_kind.c"] }, { name = "wasm-settings-rules-cut-range", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_range.c"] }, { name = "wasm-settings-rules-cut-stack_least", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_stack_least.c"] }, { name = "wasm-settings-rules-cut-edge", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_edge.c"] }, { name = "wasm-settings-rules-cut-level", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_level.c"] }, { name = "wasm-settings-rules-cut-unset_text", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_unset_text.c"] }, { name = "wasm-settings-rules-cut-flag_field", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_flag_field.c"] }]
 
 [[artifact]]
 name = "wasm-adopt"
@@ -61,6 +63,45 @@ test = true
 sources = ["tests/adopt/*.c"]
 include = ["{bridge}/include", "{bridge_os}/include", "tests/adopt", "{toolchain}/runtime"]
 defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "stack-dive"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/stack_dive.wat"]
+
+[[artifact]]
+name = "wasm-given-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/given_rule.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
+include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "wasm-lifecycle-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/lifecycle.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
+include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "wasm-adopt-rules"
+kind = "program"
+test = true
+sources = ["tests/adopt_rule/*.c"]
+include = ["{bridge}/include", "{bridge_os}/include", "{toolchain}/runtime"]
+defines = ['MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
 
@@ -1830,6 +1871,16 @@ folder = "wasm"
 sources = ["tests/modules/wgiven.c", "tests/modules/idle.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "wgiven-sum"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wgiven_sum.c", "tests/modules/idle.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+variants = [{ name = "wgiven-sum-cut-none", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_NONE=1"] }, { name = "wgiven-sum-cut-text", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_TEXT=1"] }, { name = "wgiven-sum-cut-list", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_LIST=1"] }, { name = "wgiven-sum-cut-empty", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_EMPTY=1"] }, { name = "wgiven-sum-cut-item", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_ITEM=1"] }]
 
 [[artifact]]
 name = "wgiven-short"

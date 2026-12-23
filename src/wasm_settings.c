@@ -32,7 +32,7 @@ static int find_key(const char *key, backend_err_t *err)
 
     while (k < WASM_SETTINGS && strcmp(WASM_KEYS[k], key))
         k++;
-    if (k == WASM_SETTINGS)
+    if (k == WASM_SETTINGS && !WASM_NO_KEY_TEXT)
         snprintf(err->text, sizeof(err->text), "it knows no setting '%.100s'",
             key);
     return (k);
@@ -50,7 +50,7 @@ static int place(const backend_setting_t **given,
         k = find_key(key, err);
         if (k == WASM_SETTINGS)
             return (1);
-        if (settings[n].kind != WASM_KINDS[k]) {
+        if (settings[n].kind != WASM_KINDS[k] && !WASM_NO_KIND) {
             snprintf(err->text, sizeof(err->text), "%s must be %s", key,
                 WASM_KIND_NAMES[WASM_KINDS[k]]);
             return (1);
@@ -65,9 +65,9 @@ static int read_size(const backend_setting_t *const *given, int k,
     uint64_t *out, backend_err_t *err)
 {
     int64_t v = given[k]->v.i;
-    int64_t least = k == WASM_KEY_STACK ? 1 : 0;
+    int64_t least = k == WASM_KEY_STACK && !WASM_NO_STACK_LEAST ? 1 : 0;
 
-    if (v >= least) {
+    if (v >= least + WASM_NO_EDGE || WASM_NO_RANGE) {
         *out = (uint64_t)v;
         return (0);
     }
@@ -83,7 +83,7 @@ static int read_level(const backend_setting_t *s, wasmtime_opt_level_t *out,
 
     while (k < 3 && strcmp(WASM_LEVELS[k], s->v.s))
         k++;
-    if (k < 3) {
+    if (k < 3 || WASM_NO_LEVEL) {
         *out = k;
         return (0);
     }
@@ -103,10 +103,12 @@ int wasm_read_settings(wasm_settings_t *s, const backend_setting_t *settings,
     while (k < WASM_SETTINGS && given[k])
         k++;
     if (k < WASM_SETTINGS) {
-        snprintf(err->text, sizeof(err->text), "%s is unset", WASM_KEYS[k]);
+        if (!WASM_NO_UNSET_TEXT)
+            snprintf(err->text, sizeof(err->text), "%s is unset", WASM_KEYS[k]);
         return (1);
     }
-    s->parallel_compilation = given[WASM_KEY_COMPILE]->v.b;
+    s->parallel_compilation = given[WASM_KEY_COMPILE]->v.b
+        && !WASM_NO_FLAG_FIELD;
     return (read_size(given, WASM_KEY_RESERVATION, &s->reservation, err)
         || read_size(given, WASM_KEY_GUARD, &s->guard, err)
         || read_size(given, WASM_KEY_STACK, &s->wasm_stack, err)

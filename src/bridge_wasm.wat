@@ -20,38 +20,59 @@
     (local.set $a (i32.wrap_i64 (i64.shr_u (local.get $ab) (i64.const 32))))
     (local.set $b (i32.wrap_i64 (local.get $ab)))
     (local.set $types (i32.load $private (i32.const 40)))
+    ;; cut slot
     (if (i32.ge_u (local.get $slot) (local.get $types)) (then (unreachable)))
+    ;; cut end
+    ;; cut grant
     (call $check_access (local.get $slot) (i32.add (i32.const 1) (local.get $store)))
+    ;; cut end
     (local.set $tables (i32.load $private (i32.const 44)))
     (local.set $stride (i32.load $private
       (i32.add (i32.load $private (i32.const 92)) (i32.mul (local.get $slot) (i32.const 4)))))
+    ;; cut write
     (if (local.get $store)
       (then (if (i32.eqz (i32.load $private
               (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
               (then (unreachable)))))
+    ;; cut end
+    ;; cut field wrap field-edge
     (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
           (i64.extend_i32_u (local.get $stride)))
       (then (unreachable)))
+    ;;=wrap (if (i32.gt_u (i32.add (local.get $field) (local.get $width)) (local.get $stride))
+    ;;=wrap   (then (unreachable)))
+    ;;=field-edge (if (i64.ge_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
+    ;;=field-edge       (i64.extend_i32_u (local.get $stride)))
+    ;;=field-edge   (then (unreachable)))
+    ;; cut end
     (local.set $kind (i32.load $private
       (i32.add (i32.load $private (i32.const 100)) (i32.mul (local.get $slot) (i32.const 4)))))
     (if (i32.or (i32.eq (local.get $kind) (i32.const 1)) (i32.eq (local.get $kind) (i32.const 3)))
       (then
+        ;; cut table
         (if (i32.ge_u (local.get $a) (local.get $tables)) (then (unreachable)))
+        ;; cut end
         (local.set $base (i32.load $private
           (i32.add (i32.load $private (i32.const 36))
             (i32.mul (i32.const 4)
               (i32.add (i32.mul (local.get $a) (local.get $types)) (local.get $slot))))))
+        ;; cut base
         (if (i32.eqz (local.get $base)) (then (unreachable)))
+        ;; cut end
+        ;; cut row
         (if (i32.ge_u (local.get $b) (i32.load $shared
               (i32.add (i32.load $private (i32.const 84)) (i32.mul (local.get $a) (i32.const 4)))))
           (then (unreachable)))
+        ;; cut end
         (return (i32.add (local.get $base)
           (i32.add (i32.mul (local.get $b) (local.get $stride)) (local.get $field))))))
     (if (i32.eq (local.get $kind) (i32.const 5))
       (then
         (local.set $base (i32.load $private
           (i32.add (i32.load $private (i32.const 80)) (i32.mul (local.get $slot) (i32.const 4)))))
+        ;; cut one
         (if (i32.eqz (local.get $base)) (then (unreachable)))
+        ;; cut end
         (return (i32.add (local.get $base) (local.get $field)))))
     (local.set $a (i32.wrap_i64 (local.get $ab)))
     (if (i64.eqz (local.get $ab)) (then (unreachable)))
@@ -119,33 +140,70 @@
     (local.set $field (i32.load $own offset=16 (local.get $span)))
     (local.set $width (i32.load $own offset=20 (local.get $span)))
     (local.set $types (i32.load $private (i32.const 40)))
+    ;; cut c-slot c-slot-edge
     (if (i32.ge_u (local.get $slot) (local.get $types)) (then (unreachable)))
+    ;;=c-slot-edge (if (i32.ge_u (i32.add (local.get $slot) (i32.const 1)) (local.get $types))
+    ;;=c-slot-edge   (then (unreachable)))
+    ;; cut end
+    ;; cut c-grant c-need
     (call $check_access (local.get $slot) (i32.add (i32.const 1) (local.get $store)))
+    ;;=c-need (call $check_access (local.get $slot) (i32.add (i32.const 2) (local.get $store)))
+    ;; cut end
+    ;; cut c-write
     (if (local.get $store)
       (then (if (i32.eqz (i32.load $private
               (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
               (then (unreachable)))))
+    ;; cut end
     (local.set $stride (call $stride_of (local.get $slot)))
+    ;; cut c-field c-wrap c-field-edge
     (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
           (i64.extend_i32_u (local.get $stride)))
       (then (unreachable)))
+    ;;=c-wrap (if (i32.gt_u (i32.add (local.get $field) (local.get $width)) (local.get $stride))
+    ;;=c-wrap   (then (unreachable)))
+    ;;=c-field-edge (if (i64.ge_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
+    ;;=c-field-edge       (i64.extend_i32_u (local.get $stride)))
+    ;;=c-field-edge   (then (unreachable)))
+    ;; cut end
     (local.set $kind (i32.load $private
       (i32.add (i32.load $private (i32.const 100)) (i32.mul (local.get $slot) (i32.const 4)))))
+    ;; cut c-kind c-kind-table c-kind-toggle
     (if (i32.and (i32.ne (local.get $kind) (i32.const 1)) (i32.ne (local.get $kind) (i32.const 3)))
       (then (unreachable)))
+    ;;=c-kind-table (if (i32.ne (local.get $kind) (i32.const 3)) (then (unreachable)))
+    ;;=c-kind-toggle (if (i32.ne (local.get $kind) (i32.const 1)) (then (unreachable)))
+    ;; cut end
+    ;; cut c-table c-table-edge
     (if (i32.ge_u (local.get $table) (i32.load $private (i32.const 44))) (then (unreachable)))
+    ;;=c-table-edge (if (i32.ge_u (i32.add (local.get $table) (i32.const 1)) (i32.load $private (i32.const 44)))
+    ;;=c-table-edge   (then (unreachable)))
+    ;; cut end
     (local.set $base (i32.load $private
       (i32.add (i32.load $private (i32.const 36))
         (i32.mul (i32.const 4)
           (i32.add (i32.mul (local.get $table) (local.get $types)) (local.get $slot))))))
+    ;; cut c-base
     (if (i32.eqz (local.get $base)) (then (unreachable)))
+    ;; cut end
+    ;; cut c-row c-row-edge
     (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $first)) (i64.extend_i32_u (local.get $count)))
           (i64.extend_i32_u (call $table_rows (local.get $table))))
       (then (unreachable)))
+    ;;=c-row-edge (if (i64.ge_u (i64.add (i64.extend_i32_u (local.get $first)) (i64.extend_i32_u (local.get $count)))
+    ;;=c-row-edge       (i64.extend_i32_u (call $table_rows (local.get $table))))
+    ;;=c-row-edge   (then (unreachable)))
+    ;; cut end
+    ;; cut c-own c-own-edge
     (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $buffer))
             (i64.mul (i64.extend_i32_u (local.get $count)) (i64.extend_i32_u (local.get $width))))
           (i64.shl (i64.extend_i32_u (memory.size $own)) (i64.const 16)))
       (then (unreachable)))
+    ;;=c-own-edge (if (i64.ge_u (i64.add (i64.extend_i32_u (local.get $buffer))
+    ;;=c-own-edge         (i64.mul (i64.extend_i32_u (local.get $count)) (i64.extend_i32_u (local.get $width))))
+    ;;=c-own-edge       (i64.shl (i64.extend_i32_u (memory.size $own)) (i64.const 16)))
+    ;;=c-own-edge   (then (unreachable)))
+    ;; cut end
     (i32.add (local.get $base)
       (i32.add (i32.mul (local.get $first) (local.get $stride)) (local.get $field))))
   (func $stride_of (param $slot i32) (result i32)

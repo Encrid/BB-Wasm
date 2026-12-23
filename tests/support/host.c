@@ -29,8 +29,8 @@ void host_init(host_t *h, int argc, char **argv)
 
     *h = (host_t){ .what = argc > 1 ? argv[1] : "" };
     memcpy(h->settings, HOST_WASM, sizeof(HOST_WASM));
-    h->backends[0] = (bridge_backend_t){ "wasm", getenv("TEST_BACKEND")
-        ? getenv("TEST_BACKEND") : BACKEND_PATH, h->settings, HOST_SETTINGS };
+    h->backends[0] = (bridge_backend_t){ "wasm", BACKEND_PATH, h->settings,
+        HOST_SETTINGS };
     h->phases[0] = "update";
     h->phases[1] = "present";
     h->cfg = (bridge_config_t){ .abi = BRIDGE_HOST_ABI, .threads = 1,

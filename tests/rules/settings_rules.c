@@ -5,12 +5,14 @@
 */
 /*
 ** The rules of the backend settings, over wasm_read_settings.
-** Usage: settings-rules <rule|wrong-edge> <seed file>
-** For each seed: make 1 valid settings set, and 1 set for each key with
-** each fault kind. A valid set is accepted, and each value reaches its field.
-** A set with 1 fault is refused with the exact text of that fault.
-** wrong-edge: the valid generator puts a value 1 past the limit (a false
-** variant: the rule must fail by its claim).
+** Usage: settings-rules <seed file>
+** For each seed: make 1 valid settings set, 3 valid sets with each size at
+** its edge (1 for each level, the flag on and off), and 1 set for each key
+** with each fault kind. A valid set is accepted, and each value reaches its
+** field. A set with 1 fault is refused with the exact text of that fault.
+** Each fault kind, edge, level and flag value must be reached across the
+** seeds, else the rule fails. A variant of the program with a check of the
+** source cut out must fail by this claim.
 */
 #include <inttypes.h>
 #include <stdio.h>
@@ -46,6 +48,24 @@ enum rule_fault : uint8_t {
 };
 constexpr int RULE_FAULTS = 5;
 
+enum rule_reach : uint8_t {
+    REACH_EDGE = RULE_FAULTS,
+    REACH_NONE,
+    REACH_SPEED,
+    REACH_SIZE,
+    REACH_FLAG_OFF,
+    REACH_FLAG_ON,
+    REACH_COUNT
+};
+
+static const char *const RULE_REACH_NAMES[REACH_COUNT] = {
+    "unknown-key", "wrong-kind", "missing-key", "out-of-range",
+    "unknown-level", "edge", "none", "speed", "speed_and_size", "flag-off",
+    "flag-on"
+};
+
+static uint32_t rule_reach[REACH_COUNT];
+
 typedef struct {
     backend_setting_t s[WASM_SETTINGS];
     uint32_t count;
@@ -67,17 +87,18 @@ static int64_t rule_least(int k)
 }
 
 /* A size: often the edge, else any value from the edge to 2^62. */
-static int64_t rule_size(uint64_t *x, int k, bool wrong_edge)
+static int64_t rule_size(uint64_t *x, int k, bool edge)
 {
-    if (wrong_edge)
-        return (rule_least(k) - 1);
-    if (rule_next(x) % 4 == 0)
+    if (edge || rule_next(x) % 4 == 0)
         return (rule_least(k));
     return (rule_least(k) + (int64_t)(rule_next(x) >> 2));
 }
 
-/* Each key once, in an order made from the seed. */
-static void rule_make_valid(rule_set_t *r, uint64_t *x, bool wrong_edge)
+/*
+** Each key once, in an order made from the seed. An edge set has each size
+** at its edge, the level `edge - 1`, and the flag on for the level speed.
+*/
+static void rule_make_valid(rule_set_t *r, uint64_t *x, int edge)
 {
     int order[WASM_SETTINGS];
     int k = 0;
@@ -103,11 +124,11 @@ static void rule_make_valid(rule_set_t *r, uint64_t *x, bool wrong_edge)
         r->s[k].key = RULE_KEYS[j];
         r->s[k].kind = RULE_KINDS[j];
         if (j == WASM_KEY_LEVEL)
-            r->s[k].v.s = RULE_LEVELS[rule_next(x) % 3];
+            r->s[k].v.s = RULE_LEVELS[edge ? edge - 1 : rule_next(x) % 3];
         else if (j == WASM_KEY_COMPILE)
-            r->s[k].v.b = rule_next(x) & 1;
+            r->s[k].v.b = edge ? edge == 2 : rule_next(x) & 1;
         else
-            r->s[k].v.i = rule_size(x, j, wrong_edge && j == WASM_KEY_STACK);
+            r->s[k].v.i = rule_size(x, j, edge != 0);
         k++;
     }
     r->count = WASM_SETTINGS;
@@ -191,6 +212,24 @@ static uint64_t rule_field(const wasm_settings_t *w, int k)
     return (f[k]);
 }
 
+/* Counts the edges, levels and flag values that a valid set reaches. */
+static void rule_count_valid(const rule_set_t *r)
+{
+    uint32_t n = 0;
+    int k;
+
+    while (n < r->count) {
+        k = rule_key_of(&r->s[n]);
+        if (k < 5 && r->s[n].v.i == rule_least(k))
+            rule_reach[REACH_EDGE]++;
+        if (k == WASM_KEY_COMPILE)
+            rule_reach[r->s[n].v.b ? REACH_FLAG_ON : REACH_FLAG_OFF]++;
+        for (int l = 0; k == WASM_KEY_LEVEL && l < 3; l++)
+            rule_reach[REACH_NONE + l] += !strcmp(RULE_LEVELS[l], r->s[n].v.s);
+        n++;
+    }
+}
+
 /* The valid set: accepted, and each value in its field. */
 static int rule_check_valid(uint64_t seed, const rule_set_t *r)
 {
@@ -200,6 +239,7 @@ static int rule_check_valid(uint64_t seed, const rule_set_t *r)
     int k;
 
     memset(&w, 0xab, sizeof(w));
+    rule_count_valid(r);
     if (wasm_read_settings(&w, r->s, r->count, &err)) {
         printf("seed %" PRIu64 ": a valid set refused: %s\n", seed, err.text);
         return (1);
@@ -243,7 +283,7 @@ static int rule_check_fault(uint64_t seed, const rule_set_t *r)
 ** Each key with each fault kind, and each wrong kind of each key, on each
 ** seed. The seed chooses the values and the order of the keys only.
 */
-static int rule_seed(uint64_t seed, bool wrong_edge)
+static int rule_seed(uint64_t seed)
 {
     uint64_t x = seed * 0x9e3779b97f4a7c15ull + 0x2545f4914f6cdd1dull;
     rule_set_t r;
@@ -254,8 +294,12 @@ static int rule_seed(uint64_t seed, bool wrong_edge)
 
     if (!x)
         x = 1;
-    rule_make_valid(&r, &x, wrong_edge);
+    rule_make_valid(&r, &x, 0);
     bad = rule_check_valid(seed, &r);
+    for (int edge = 1; edge <= 3 && !bad; edge++) {
+        rule_make_valid(&r, &x, edge);
+        bad = rule_check_valid(seed, &r);
+    }
     while (f < RULE_FAULTS && !bad) {
         k = 0;
         while (k < WASM_SETTINGS && !bad) {
@@ -263,9 +307,10 @@ static int rule_seed(uint64_t seed, bool wrong_edge)
             while (kind <= BACKEND_STRING && !bad) {
                 if (rule_applies((enum rule_fault)f, k,
                         (enum backend_setting_kind)kind)) {
-                    rule_make_valid(&r, &x, false);
+                    rule_make_valid(&r, &x, 0);
                     rule_fault(&r, &x, (enum rule_fault)f, k,
                         (enum backend_setting_kind)kind);
+                    rule_reach[f]++;
                     bad = rule_check_fault(seed, &r);
                 }
                 kind++;
@@ -277,31 +322,40 @@ static int rule_seed(uint64_t seed, bool wrong_edge)
     return (bad);
 }
 
+static int rule_reached(void)
+{
+    int missed = 0;
+
+    printf("reach:");
+    for (int r = 0; r < REACH_COUNT; r++)
+        printf(" %s %u", RULE_REACH_NAMES[r], rule_reach[r]);
+    printf("\n");
+    for (int r = 0; r < REACH_COUNT; r++) {
+        if (!rule_reach[r]) {
+            printf("the seeds did not reach %s\n", RULE_REACH_NAMES[r]);
+            missed = 1;
+        }
+    }
+    return (missed);
+}
+
 int main(int argc, char **argv)
 {
     unsigned long long seed;
-    bool wrong_edge;
-    FILE *file;
+    FILE *file = argc == 2 ? fopen(argv[1], "r") : nullptr;
     int seeds = 0;
     int fails = 0;
 
-    if (argc != 3 || (strcmp(argv[1], "rule") && strcmp(argv[1], "wrong-edge"))) {
-        fprintf(stderr, "usage: settings-rules <rule|wrong-edge> <seeds>\n");
-        return (2);
-    }
-    wrong_edge = !strcmp(argv[1], "wrong-edge");
-    file = fopen(argv[2], "r");
     if (!file) {
-        fprintf(stderr, "cannot open %s\n", argv[2]);
+        printf("usage: settings-rules <seeds>\n");
         return (2);
     }
     while (fscanf(file, "%llu", &seed) == 1) {
-        fails += rule_seed(seed, wrong_edge);
+        fails += rule_seed(seed);
         seeds++;
     }
     fclose(file);
-    if (fails)
-        return (1);
-    printf("the backend settings: %d seeds, 0 fail\n", seeds);
-    return (0);
+    fails += rule_reached();
+    printf("the backend settings: %d seeds, %d fail\n", seeds, fails);
+    return (fails != 0);
 }
