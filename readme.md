@@ -124,6 +124,7 @@ The backend writes one of these reasons when it refuses a setting, a module, an 
 - `not a module this backend can compile`
 - `made no instance`
 - `trapped`
+- `the module failed a check: <check>`, where `<check>` is a text of `include/bridge_check.h`
 - `did not run: a trap left the stack of the module lower, and it exports no mutable i32 or i64 __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer`
 - `define_func: after the first call of the module, or too wide`
 - `cannot define a function`

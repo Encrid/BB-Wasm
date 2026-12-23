@@ -54,12 +54,14 @@ int wasm_tell_check(backend_instance_t *i, backend_err_t *err,
     wasmtime_error_t *error, wasm_trap_t *trap)
 {
     uint32_t check = i->check;
+    char text[128];
 
     i->check = 0;
     if (!check)
         return (0);
     wasm_fail(nullptr, "", error, trap);
-    snprintf(err->text, sizeof(err->text), "the module failed a check: %s",
+    snprintf(text, sizeof(text), "the module failed a check: %s",
         WASM_CHECK_TEXTS[check % BRIDGE_CHECKS]);
+    wasm_fail(err, text, nullptr, nullptr);
     return (1);
 }
