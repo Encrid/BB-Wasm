@@ -13,7 +13,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_FUNC(name)` | Starts the definition of the export `name`, a function `int name(void)` that Bridge calls. |
 
 `BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG`, their forms `_NO_COPY` and `_AS`, `BRIDGE_ADD_SYSTEM`, `BRIDGE_ADD_SYSTEM_AS`, `BRIDGE_OBSERVER`, `BRIDGE_ATTACH`, `BRIDGE_GET`, `BRIDGE_SET`, `BRIDGE_GET_ID`, `BRIDGE_SET_ID` and `BRIDGE_LOG` are part of the API too.
-`BRIDGE_COLUMN`, `BRIDGE_COLUMN_GET`, `BRIDGE_COLUMN_SET`, `BRIDGE_CELLS_GET` and `BRIDGE_CELLS_SET` are part of it too: `docs/extern/bridge_wasm.h.md`, *A copy of a column*.
+`BRIDGE_COLUMN`, `BRIDGE_COLUMN_GET`, `BRIDGE_COLUMN_SET`, `BRIDGE_CELLS_GET` and `BRIDGE_CELLS_SET` are part of it too, and BB-Native gives them as well: `docs/extern/bridge_wasm.h.md`, *A copy of a column*.
 `docs/extern/bridge_wasm.h.md` and `docs/extern/bridge_wasm_log.h.md` give them.
 `BRIDGE_STATE`, `BRIDGE_PUT_SLOTS`, `BRIDGE_TEXT_BYTES` and `BRIDGE_AT` are part of the API too: `docs/extern/bridge_wasm_scratch.h.md` and `docs/extern/bridge_wasm.h.md`.
 
