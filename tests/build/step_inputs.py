@@ -24,10 +24,12 @@ CUTS = {'no-from': ('if isinstance(node, ast.ImportFrom) and node.module]', 'if 
         'no-recurse': ('        if not all(filled(str(one)', '        if False and all(filled(str(one)'),
         'no-seen': (' or m.group(1) in seen or', ' or'),
         'walk-out': ('\n              if not Path(module).is_relative_to(out)]', ']'),
+        'embed-only': ('inputs=searched(INPUT + maker for maker in inputs)',
+                       "inputs=['--embed-dir=' + INPUT + maker for maker in inputs]"),
         'given-unwalked': ('                found.append(near)\n                continue', '                continue')}
 STDLIB = ('os', 'sys', 'json', 'pathlib')
 KINDS = ('depth', 'from', 'nested', 'tools', 'scripts', 'out', 'script-imports', 'unlinked', 'cwd', 'lists', 'unset',
-         'inner', 'cycle', 'sourced', 'out-imports')
+         'inner', 'cycle', 'sourced', 'out-imports', 'generated')
 PICKS = 11
 
 
@@ -237,11 +239,29 @@ def modules_faults(text, made, seed, reach):
     return found
 
 
+def compile_faults(build, folder, reach):
+    made = folder / 'out' / 'gen.bin'
+    source = touched(folder / 'tools' / 'gen.c', 'int gen;\n')
+    mine = {'name': 'g', 'root': folder.as_posix(), 'sources': [source], 'plain': [source], 'include': [],
+            'plain_include': [], 'flags': [], 'defines': [], 'inputs': [made.as_posix()], 'zig': 'zig', 'objects': [],
+            'link': [], 'archives': [], 'output': str(folder / 'out' / 'g'), 'work': str(folder / 'out' / 'g')}
+    kind = {'each': {'run': ['zig', '{inputs}', '{source}', '-o', '{object}']}, 'steps': []}
+    spec = folder / 'g.json'
+    touched(spec, '{}')
+    values = {'root': str(folder), 'out': str(folder / 'out')}
+    with contextlib.redirect_stdout(io.StringIO()):
+        steps, _ = build.artifact_step(({'inputs': [made.as_posix()]}, kind, mine, spec), 1, {made.resolve(): 'm0'},
+                                       values, {})
+    reach['generated'] = reach.get('generated', 0) + 1
+    got = [item.get('prefix') for item in steps[0]['args'] if item['kind'] == 'folder']
+    return [] if got == ['-I', '--embed-dir='] else ['the compile names the folder of a generated input as %s' % got]
+
+
 def step_faults(build, tool, own, made, seed, reach):
     folder, variants, counts = made[seed]
     for kind in KINDS[4:]:
         reach[kind] = reach.get(kind, 0) + (1 if kind == 'unlinked' else counts.get(kind, 0))
-    lines = []
+    lines = compile_faults(build, folder, reach)
     for name, (kind, mine, wanted) in variants.items():
         try:
             args = steps_of(build, folder, kind, mine)

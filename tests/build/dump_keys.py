@@ -423,6 +423,22 @@ def precompiled(rewrite, home, broken):
     return 'a flag -include-pch names no forced header: %s' % ('yes' if said == 'made' else 'no')
 
 
+def forced(rewrite, home, broken):
+    if broken:
+        rewrite.scan = replaced(rewrite.scan, 'for folder in [root] + dirs)', 'for folder in [root])')
+    line = command(home, 'src/a.c', '-DONE')
+    jobs = [('src/a.c', line[:3] + ['-include', 'f.h'] + line[3:])]
+    said = []
+    for value in (1, 2):
+        (home / 'inc' / 'f.h').write_text('#define FORCED %d\n' % value, encoding='utf-8')
+        try:
+            said.append(made(rewrite, home, jobs))
+        except SystemExit:
+            said.append(0)
+    return 'a forced header in a folder of headers makes a new tree when it changes: %s' % (
+        'yes' if said == [1, 2] else 'no')
+
+
 def unkept(rewrite, home, broken):
     if broken:
         rewrite = replaced(rewrite, ' for key in first if not key.startswith(UNSCANNED))', ' for key in first)')
@@ -477,7 +493,7 @@ KINDS = {'empty': empty, 'variants': variants, 'pasted': pasted, 'header': heade
          'function': function, 'twice': twice, 'pchagain': precompiled_again, 'names': names, 'code': code,
          'ordered': ordered, 'reversed': reversed_pair, 'keyed': keyed, 'shared': shared, 'eachless': eachless,
          'removed': removed, 'touched': touched, 'ticks': ticks, 'unkept': unkept, 'missing': missing,
-         'modes': modes, 'precompiled': precompiled}
+         'modes': modes, 'precompiled': precompiled, 'forced': forced}
 
 
 def main():
