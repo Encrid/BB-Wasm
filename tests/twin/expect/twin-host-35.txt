@@ -13,7 +13,7 @@ record[6] game:ref@0.1.0/look: c1 owner is c0 1 0
 record[6] game:ref@0.1.0/look: h0 owner h2 alive 9 1
 record[6] game:ref@0.1.0/kept: keep names h2, h2 alive 1 1
 make
-record[3] game:ref@0.1.0/make: system 'make' failed: the module failed a check: a take of the scratch arena past its room 0 0
+record[3] game:ref@0.1.0/make: system 'make' failed: the module failed a check: a scratch arena too small for clone 0 0
 look
 record[6] game:ref@0.1.0/has: has 2 4
 record[6] game:ref@0.1.0/lacks: lacks 2 24

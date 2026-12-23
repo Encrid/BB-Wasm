@@ -49,7 +49,8 @@ Each accessor below builds on `$resolve` or reads the header the same way:
 - `acc_get_location` gives the table and the row of an id, or all ones when the id is dead. `acc_get_entity` gives the id of a row, from the block of its table.
 - `acc_get_rows` gives the row count of a table. It traps when the id is past the tables of the header.
 - `acc_has` tells whether a sparse, direct-indexed, or singleton slot holds a value for an id.
-- `acc_is_on` and `acc_set_toggle` read and write the presence bit of a row of a toggle. `$toggle_bits` checks the row, after `$toggle_column` checks the slot, the access and the table.
+- `acc_is_on` and `acc_set_toggle` read and write the presence bit of a row of a toggle. `$toggle_bits` checks the row, after `$toggle_column` checks the slot, the access, the write of a set, the kind and the table.
+  This is the order of `bridge_native_check_cell` of BB-Native, so a call that fails 2 checks names the same check on both backends.
   `acc_set_toggle` checks the row itself, and keeps the column. When it flips the bit, it adds or takes 1 from the count 12 bytes before the column.
 - `acc_next_on` reads the count of the rows on, 12 bytes before the column, after `$toggle_column`. A count of 0 gives the row count, and a count of each row gives the row with no test of a bit.
   Else it finds the next bit on with `i64.ctz`, a word of 64 rows at a time: `docs/extern/bridge_wasm_toggle.h.md`, *A walk of a toggle*.
@@ -87,6 +88,8 @@ A block from a line `;; cut <names>` to the line `;; cut end` holds 1 check of `
 For each name, `tests/rules/grants.c` loads this file with the block cut out and the lines of the name kept. Then its rule must fail.
 Thus the false of each cut runs the checks of this file.
 A line that starts with `;;` is a comment of the text format, so the blocks change nothing in the build.
+
+The block `t-order` in `acc_set_toggle` holds no check, only lines of its name. Its cut puts back the old write check before the slot check, and then the order rule of `tests/twin/order/twin_order.h` must fail.
 
 ## The build
 

@@ -405,6 +405,10 @@
     (local.set $types (i32.load $private (i32.const 40)))
     (if (i32.ge_u (local.get $slot) (local.get $types)) (then (call $fail (i32.const 1) (; SLOT ;)) (unreachable)))
     (call $check_access (local.get $slot) (local.get $need))
+    (if (i32.eq (local.get $need) (i32.const 2))
+      (then (if (i32.eqz (i32.load $private
+              (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
+              (then (call $fail (i32.const 2) (; WRITE ;)) (unreachable)))))
     (if (i32.ne (i32.load $private
           (i32.add (i32.load $private (i32.const 100)) (i32.mul (local.get $slot) (i32.const 4))))
           (i32.const 3))
@@ -453,9 +457,11 @@
       (i64.extend_i32_u (i32.and (local.get $row) (i32.const 63))))) (i32.const 1)))
   (func (export "acc_set_toggle") (param $slot i32) (param $table i32) (param $row i32) (param $on i32)
     (local $base i32) (local $at i32) (local $word i64) (local $bit i64) (local $was i32)
-    (if (i32.eqz (i32.load $private
-          (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
-      (then (call $fail (i32.const 2) (; WRITE ;)) (unreachable)))
+    ;; cut t-order
+    ;;=t-order (if (i32.eqz (i32.load $private
+    ;;=t-order       (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
+    ;;=t-order   (then (call $fail (i32.const 2) (; WRITE ;)) (unreachable)))
+    ;; cut end
     (local.set $base (call $toggle_column (local.get $slot) (local.get $table) (i32.const 2)))
     (if (i32.ge_u (local.get $row) (call $table_rows (local.get $table))) (then (call $fail (i32.const 6) (; ROW ;)) (unreachable)))
     (local.set $at (i32.add (i32.load $shared (i32.sub (local.get $base) (i32.const 16)))
