@@ -63,10 +63,10 @@ name = "wasm-scan-rules"
 kind = "program"
 test = true
 sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_*.c"]
-include = ["src", "{toolchain}/runtime"]
+include = ["include", "src", "{toolchain}/runtime"]
 flags = ["{quiet}", "{system_defines}"]
 inputs = ["{out}/wasm/acc.wasm"]
-variants = [{ name = "wasm-scan-rules-cut", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
+variants = [{ name = "wasm-scan-rules-cut", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
 
 [[artifact]]
 name = "wasm-grants-rules"
@@ -2118,20 +2118,20 @@ name = "wasm-scan-refusals"
 kind = "program"
 test = true
 sources = ["tests/rules/scan_refusals.c", "src/wasm_scan_*.c"]
-include = ["src", "{toolchain}/runtime"]
+include = ["include", "src", "{toolchain}/runtime"]
 flags = ["{quiet}", "{system_defines}"]
 inputs = ["{out}/wasm/acc.wasm"]
-variants = [{ name = "wasm-scan-refusals-cut", sources = ["tests/rules/scan_refusals.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
+variants = [{ name = "wasm-scan-refusals-cut", sources = ["tests/rules/scan_refusals.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
 
 [[artifact]]
 name = "wasm-scan-reasons-rules"
 kind = "program"
 test = true
 sources = ["tests/rules/scan_reasons.c", "src/wasm_scan_*.c"]
-include = ["src", "{toolchain}/runtime"]
+include = ["include", "src", "{toolchain}/runtime"]
 flags = ["{quiet}", "{system_defines}"]
 inputs = ["{out}/wasm/acc.wasm"]
-variants = [{ name = "wasm-scan-reasons-rules-cut", sources = ["tests/rules/scan_reasons.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
+variants = [{ name = "wasm-scan-reasons-rules-cut", sources = ["tests/rules/scan_reasons.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
 
 [[artifact]]
 name = "wasm-load-rules"
@@ -2147,7 +2147,7 @@ name = "wasm-own-rules"
 kind = "program"
 test = true
 sources = ["tests/rules/own_rules.c", "src/wasm_own.c"]
-include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
 flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}"]
 link = ["{bridge_os}/os.a", "{wasmtime_import}"]
 beside = ["{wasmtime}/{wasmtime_runtime}"]
@@ -2158,7 +2158,7 @@ name = "wasm-stack-rules"
 kind = "program"
 test = true
 sources = ["tests/rules/stack_rules.c", "src/wasm_adopted.c", "src/wasm_own.c"]
-include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
 flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}"]
 link = ["{bridge_os}/os.a", "{wasmtime_import}"]
 beside = ["{wasmtime}/{wasmtime_runtime}"]

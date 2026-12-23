@@ -180,6 +180,7 @@ void test_unload_keeper(host_t *h);
 void test_unload_declarer(host_t *h);
 void test_destroy_loaded(host_t *h);
 void test_grow_share(host_t *h);
+void test_lend_scratch(host_t *h);
 void test_repair(host_t *h);
 void test_repair_by_load(host_t *h);
 void test_revive(host_t *h);
