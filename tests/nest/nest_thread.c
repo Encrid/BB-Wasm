@@ -119,12 +119,16 @@ static const char *short_fault(nest_t *n)
 }
 
 /*
-** Checks the 2 thread inputs. Gives 1 and prints "threads: " on a fault.
+** Checks the 2 thread inputs. With a cut, at most 1 call here ends late, and
+** the other cuts need the watchdog to be in time, so a call has more beats than
+** in the seeds. Gives 1 and prints "threads: " on a fault.
 */
 int nest_threads(nest_t *n)
 {
     const char *fault = "the second thread has no instance";
 
+    if (n->late < NEST_LATE_THREADS)
+        n->late = NEST_LATE_THREADS;
     if (nest_make_instance(n))
         return (1);
     n->t_i = nest_instance(n, n->m, true);

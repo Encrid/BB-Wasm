@@ -18,6 +18,7 @@ constexpr uint64_t NEST_ROOM = 10'000'000;
 constexpr uint64_t NEST_MS = 1'000'000;
 constexpr uint32_t NEST_LATE = 1'000;
 constexpr uint32_t NEST_LATE_CUT = 8;
+constexpr uint32_t NEST_LATE_THREADS = 200;
 constexpr size_t NEST_CLOCK_STACK = 64 << 10;
 constexpr uint64_t NEST_THREAD_LONG = 60'000 * NEST_MS;
 constexpr uint64_t NEST_THREAD_SHORT = 200 * NEST_MS;
