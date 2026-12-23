@@ -24,6 +24,7 @@ typedef struct twin {
     bridge_sink_fn_t sink;
     void *ud;
     bridge_world_t *w;
+    bool raw;
 } twin_t;
 
 typedef struct {
