@@ -18,17 +18,21 @@ The latest call around it on its instance has its epoch deadline again.
 ## The start of a call
 
 `wasm_arm` takes the timeout that `instance_set_timeout` kept, and clears it.
-`link_call` finds the call around it, sets the end of the call, and puts the call first on the chain, under the lock.
+`bound_call` finds the call around it, and sets the end of the call.
+Each thread keeps its latest call in `latest`, a variable of the thread, and each call keeps the call before it in `outer`. Thus this step needs no lock.
+
 A call with an end, of an interruptible module, is timed.
+`link_call` puts a timed call first on the chain of the backend, under the lock.
+A call that is not timed takes no lock: no tick can stop it, so the watchdog does not need it on the chain. Thus threads that run systems with no timeout do not wait for each other.
 
 Under the same lock, `wasm_arm_deadline` sets the epoch deadline by the end: `docs/intern/wasm_fuel.c.md`.
 The watchdog ticks under that lock too, so no tick comes between the start of the call and its deadline.
 Then `wasm_pick_watch` gives the watch to the timed call with the nearest end, of any thread: `docs/intern/wasm_watch.c.md`.
-`wasm_arm` wakes the watchdog for a timed call, and gives the call its fuel.
+`link_call` then wakes the watchdog, and `wasm_arm` gives the call its fuel.
 
 ## The end of a call
 
-`unlink_call` takes the call off the chain, under the lock, and `wasm_pick_watch` gives the watch again.
+`unlink_call` takes a timed call off the chain, under the lock, and `wasm_pick_watch` gives the watch again.
 With no timed call on the chain, the watchdog is idle.
 A call of another thread can lose the watch to a call with a nearer end, and gets it back when that call ends.
 
@@ -52,7 +56,8 @@ The nest rule of `tests/cases/rules_nest.toml` fails by its claim with each of t
 
 | Function | Result |
 | --- | --- |
-| `link_call` | Sets the end and the epoch deadline of a call, puts it on the chain, and gives the watch. |
-| `unlink_call` | Takes a call off the chain, and gives the watch. |
+| `bound_call` | Finds the call around a call, sets its end, and makes it the latest call of the thread. |
+| `link_call` | Sets the epoch deadline of a call. Puts a timed call on the chain, gives the watch, and wakes the watchdog. |
+| `unlink_call` | Makes the call before it the latest call of the thread. Takes a timed call off the chain, gives the watch, and wakes the watchdog. |
 | `wasm_arm` | Starts a call, under the limits of the calls around it. |
 | `wasm_disarm` | Ends a call, and gives the calls around it their limits again. |

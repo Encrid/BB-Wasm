@@ -1,4 +1,4 @@
-code = ["src/**", "tests/nest/**", "tests/modules/nest.wat", "tests/cuts/**", ".toolchain/config/**", ".toolchain/project.toml"]
+code = ["src/**", "tests/nest/**", "tests/rules/cut_backend.h", "tests/modules/nest.wat", "tests/cuts/**", ".toolchain/config/**", ".toolchain/project.toml"]
 
 # The nest rule: generated outer calls with a timeout, a work limit or no limit, whose host entry makes inner calls on the same instance, on another instance, or through a call with no work limit; then 2 timed calls on 2 threads.
 [[case]]
