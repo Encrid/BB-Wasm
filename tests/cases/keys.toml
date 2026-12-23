@@ -1,0 +1,28 @@
+code = ["tests/build/key_rule.py", ".toolchain/tools/rewrite.py"]
+
+# The key rule: for drawn pairs of dump commands, zig cc -E is the oracle. The tree that kept_tree serves for the
+# second job has its text, and the promises of rewrite.py.md hold. Each cut is a row of its own, and each row claims
+# the reach of each kind. A cut of the scan serves another text, and a cut that counts more breaks a promise.
+[[case]]
+name = "the key rule"
+run = ["{python}", "{root}/tests/build/key_rule.py", "{root}", "{zig}", "{seeds}", "{case}"]
+seeds = [1, 2, 3, 4]
+claims = { status = 0 }
+rows = [
+    { name = "keys-each-served-tree-has-the-text-of-its-job-and-each-promise-holds", in = "kept", claims = { matches = ["the key rule, kept: [0-9]+ seeds, [1-9][0-9]* pairs, 0 fail in 0 seeds"], line = ["the key rule, kept: each kind reaches its edges: yes"] }, false = "folders" },
+    { name = "keys-a-key-with-no-folder-order-serves-a-tree-of-another-text", in = "folders", claims = { line = ["the key rule, folders: fails through another text: yes", "the key rule, folders: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-scan-blind-to-an-include-of-a-macro-serves-a-tree-of-another-text", in = "macro", claims = { line = ["the key rule, macro: fails through another text: yes", "the key rule, macro: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-scan-that-never-finds-2-files-of-1-name-serves-a-tree-of-another-text", in = "twice", claims = { line = ["the key rule, twice: fails through another text: yes", "the key rule, twice: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-key-blind-to-pastes-serves-a-tree-of-another-text", in = "pastes", claims = { line = ["the key rule, pastes: fails through another text: yes", "the key rule, pastes: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-scan-of-the-first-file-of-a-name-only-serves-a-tree-of-another-text", in = "first", claims = { line = ["the key rule, first: fails through another text: yes", "the key rule, first: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-key-that-reads-no-header-serves-a-tree-of-another-text", in = "reached", claims = { line = ["the key rule, reached: fails through another text: yes", "the key rule, reached: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-key-with-no-mark-of-unscanned-serves-a-tree-of-another-text", in = "prefix", claims = { line = ["the key rule, prefix: fails through another text: yes", "the key rule, prefix: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-kept-tree-of-an-unscanned-key-serves-a-tree-of-another-text", in = "again", claims = { line = ["the key rule, again: fails through another text: yes", "the key rule, again: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-scan-blind-to-has-include-serves-a-tree-of-another-text", in = "probed", claims = { line = ["the key rule, probed: fails through another text: yes", "the key rule, probed: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-scan-blind-to-include-next-serves-a-tree-of-another-text", in = "next", claims = { line = ["the key rule, next: fails through another text: yes", "the key rule, next: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-scan-blind-to-a-digraph-or-a-split-include-serves-a-tree-of-another-text", in = "spelled", claims = { line = ["the key rule, spelled: fails through another text: yes", "the key rule, spelled: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-key-that-never-counts-a-pic-flag-serves-a-tree-of-another-text", in = "pic", claims = { line = ["the key rule, pic: fails through another text: yes", "the key rule, pic: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-key-with-no-rewrite.py-breaks-a-promise", in = "own", claims = { line = ["the key rule, own: breaks a promise: yes", "the key rule, own: fails through another text: no", "the key rule, own: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-key-that-counts-each-define-breaks-a-promise", in = "defines", claims = { line = ["the key rule, defines: breaks a promise: yes", "the key rule, defines: fails through another text: no", "the key rule, defines: each kind reaches its edges: yes"] }, false = "kept" },
+    { name = "keys-a-key-that-counts-each-flag-breaks-a-promise", in = "counted", claims = { line = ["the key rule, counted: breaks a promise: yes", "the key rule, counted: fails through another text: no", "the key rule, counted: each kind reaches its edges: yes"] }, false = "kept" },
+]
