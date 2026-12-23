@@ -36,10 +36,8 @@ static void unlink_call(backend_t *b, const wasm_around_t *a)
     *at = a->next;
     if (!WASM_NO_WATCH_BACK)
         wasm_pick_watch(b, a->thread);
-    else {
+    else
         b->until = 0;
-        b->rung = false;
-    }
     os_mutex_unlock(b->lock);
 }
 

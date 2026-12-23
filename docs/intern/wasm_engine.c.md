@@ -14,7 +14,8 @@ At the deadline, `tick` takes the lock and reads the time. It ticks each call on
 Then it sets `retick`, and picks the watch again.
 
 The increment reaches each store of the engine with a deadline. `wasm_on_epoch` then stops only a call past its own end: `docs/intern/wasm_fuel.c.md`.
-A marked call gets a tick each 1 ms until it ends. Thus a call in a host entry, or a call whose tick came while it read its own end, still stops.
+A marked call gets a tick about each 1 ms, by the resolution of the system timer, until it ends. Thus a call in a host entry, or a call whose tick came while it read its own end, still stops.
+No case proves this second tick. The race that needs it is inside wasmtime, after `wasm_on_epoch` reads the time, so a hold cannot force it.
 
 `tick` reads only the calls that are on the chain under its lock. A call that ended is not on the chain, so a late wake never ticks it.
 A call starts and sets its deadline under the same lock, so no tick comes between the two.
