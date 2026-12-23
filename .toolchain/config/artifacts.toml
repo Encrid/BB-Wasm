@@ -1974,7 +1974,7 @@ folder = "wasm"
 sources = ["tests/modules/wgiven_sum.c", "tests/modules/idle.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
-variants = [{ name = "wgiven-sum-cut-none", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_NONE=1"] }, { name = "wgiven-sum-cut-text", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_TEXT=1"] }, { name = "wgiven-sum-cut-list", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_LIST=1"] }, { name = "wgiven-sum-cut-empty", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_EMPTY=1"] }, { name = "wgiven-sum-cut-item", defines = ["TEST_BUILD=1", "BRIDGE_GIVEN_CUT_ITEM=1"] }]
+variants = [{ name = "wgiven-sum-cut-none", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_NONE=1"] }, { name = "wgiven-sum-cut-text", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_TEXT=1"] }, { name = "wgiven-sum-cut-list", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_LIST=1"] }, { name = "wgiven-sum-cut-empty", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_EMPTY=1"] }, { name = "wgiven-sum-cut-item", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_ITEM=1"] }]
 
 [[artifact]]
 name = "wgiven-short"
@@ -2057,15 +2057,6 @@ kind = "wasm_module"
 test = true
 folder = "wasm"
 sources = ["tests/modules/twin_sort.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-
-[[artifact]]
-name = "column"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/column.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 

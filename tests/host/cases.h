@@ -249,7 +249,6 @@ void test_run_slices(host_t *h);
 
 void test_give_settings(host_t *h);
 
-void test_run_column(host_t *h);
 void test_run_phases(host_t *h, const char *const *phases,
     uint32_t count);
 

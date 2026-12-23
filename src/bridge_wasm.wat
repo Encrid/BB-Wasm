@@ -36,10 +36,14 @@
               (i32.add (i32.load $private (i32.const 96)) (i32.mul (local.get $slot) (i32.const 4)))))
               (then (call $fail (i32.const 2) (; WRITE ;)) (unreachable)))))
     ;; cut end
-    ;; cut field wrap field-edge
+    ;; cut field wrap field-edge first-field
     (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
           (i64.extend_i32_u (local.get $stride)))
       (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
+    ;;=first-field (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
+    ;;=first-field       (i64.extend_i32_u (local.get $stride)))
+    ;;=first-field   (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
+    ;;=first-field (if (i32.eqz (local.get $field)) (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
     ;;=wrap (if (i32.gt_u (i32.add (local.get $field) (local.get $width)) (local.get $stride))
     ;;=wrap   (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
     ;;=field-edge (if (i64.ge_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
@@ -157,10 +161,14 @@
               (then (call $fail (i32.const 2) (; WRITE ;)) (unreachable)))))
     ;; cut end
     (local.set $stride (call $stride_of (local.get $slot)))
-    ;; cut c-field c-wrap c-field-edge
+    ;; cut c-field c-wrap c-field-edge c-first-field
     (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
           (i64.extend_i32_u (local.get $stride)))
       (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
+    ;;=c-first-field (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
+    ;;=c-first-field       (i64.extend_i32_u (local.get $stride)))
+    ;;=c-first-field   (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
+    ;;=c-first-field (if (i32.eqz (local.get $field)) (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
     ;;=c-wrap (if (i32.gt_u (i32.add (local.get $field) (local.get $width)) (local.get $stride))
     ;;=c-wrap   (then (call $fail (i32.const 3) (; FIELD ;)) (unreachable)))
     ;;=c-field-edge (if (i64.ge_u (i64.add (i64.extend_i32_u (local.get $field)) (i64.extend_i32_u (local.get $width)))
@@ -184,8 +192,10 @@
       (i32.add (i32.load $private (i32.const 36))
         (i32.mul (i32.const 4)
           (i32.add (i32.mul (local.get $table) (local.get $types)) (local.get $slot))))))
-    ;; cut c-base
+    ;; cut c-base c-base-inverted
     (if (i32.eqz (local.get $base)) (then (call $fail (i32.const 5) (; COLUMN ;)) (unreachable)))
+    ;;=c-base-inverted (if (i32.eqz (local.get $base)) (then (call $fail (i32.const 5) (; COLUMN ;)) (unreachable)))
+    ;;=c-base-inverted (if (local.get $base) (then (call $fail (i32.const 5) (; COLUMN ;)) (unreachable)))
     ;; cut end
     ;; cut c-row c-row-edge
     (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $first)) (i64.extend_i32_u (local.get $count)))

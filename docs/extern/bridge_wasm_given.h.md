@@ -23,8 +23,8 @@ Each offset of the list counts from the start of the private memory. `bridge_get
 
 ## The cuts
 
-Each define of the table is a cut of a test build: with no `TEST_BUILD`, the header stops the build.
-The module `wgiven-sum-cut-<cut>` sets the define and `TEST_BUILD`, and a rule case of `tests/rules/given_rule.c` loads it as its false:
+Each define of the table is a cut of a test build: with no `BB_WASM_TEST_BUILD`, the header stops the build. The name of the project keeps the guard apart from the defines of a module.
+The module `wgiven-sum-cut-<cut>` sets the define and `BB_WASM_TEST_BUILD`, and a rule case of `tests/rules/given_rule.c` loads it as its false:
 
 | Define | Constant | Cut |
 | --- | --- | --- |
