@@ -350,6 +350,7 @@ static int run_case(int argc, char **argv)
     int status;
 
     twin_init(&h, argc, argv);
+    h.raw = argc > 2 && !strcmp(argv[2], "--raw");
     status = twin_run(&h, TWIN_CASES, count);
     twin_free();
     return (status);
