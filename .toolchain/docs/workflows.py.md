@@ -11,6 +11,7 @@ The section ends at the next heading of level 2. A missing command gives the fau
 | Function | What it does |
 | --- | --- |
 | `faults(root, paths, targets, every)` | Gives the faults of the matrix of each workflow. |
+| `targeted(text)` | Gives the keys `target` and `gates` of each row of a matrix that names a target. |
 | `job_faults(path, text)` | Gives the faults of the gates of the jobs of a workflow: *The jobs of ci.yml*. |
 | `command_of(text)` | Gives the words of a command before the first word that holds `$`, `"`, `<` or a backtick. |
 | `words_of(command)` | Gives the sorted words of a command. Thus the order of its words does not count. |
@@ -53,6 +54,8 @@ Use that only for a target where 1 job ends later than 2 jobs, with the wait for
 - `<path>: no job of <target> runs the gate <gate>`, also for a target with no `gates`;
 - `<path>: <target> runs the gate <gate> <count> times`;
 - `<path>: no step runs the gate <gate> of <target>`.
+
+The keys of a target in the matrix can be in each order.
 
 A job has a limit of 120 minutes. A project whose gates take longer divides them into 2 jobs.
 Each job prepares its runner with `runner.py`, and runs `fetch`. The job with the gate `test` also runs `check` before its gates, and `pack` after them.

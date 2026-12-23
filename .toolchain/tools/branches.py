@@ -11,6 +11,9 @@ from shared import die, part_of
 DECIDED = {'IfStmt': 0, 'WhileStmt': 0, 'DoStmt': 1, 'ConditionalOperator': 0, 'ForStmt': 2}
 LOGICAL = ('&&', '||')
 UNMEASURED = ('ConstantExpr', 'UnaryExprOrTypeTraitExpr', 'GenericSelectionExpr', 'StaticAssertDecl', 'EnumDecl')
+LITERALS = ('IntegerLiteral', 'CharacterLiteral', 'FloatingLiteral', 'CXXBoolLiteralExpr', 'CXXNullPtrLiteralExpr')
+JOINS = ('ParenExpr', 'ImplicitCastExpr', 'CStyleCastExpr', 'ConditionalOperator')
+SIGNS = ('!', '~', '-', '+', '*', '/', '%', '<<', '>>', '&', '|', '^', '<', '>', '<=', '>=', '==', '!=', '&&', '||')
 WRAPPERS = ('ParenExpr', 'ImplicitCastExpr')
 SAID = {'function': ['no case calls this function'], 'case': ['no case reaches this case'],
         'condition': ['no case makes this condition false', 'no case makes this condition true']}
@@ -73,6 +76,10 @@ def stripped(node):
     return node
 
 
+def is_reference(kind):
+    return kind.get('desugaredQualType', kind['qualType']).endswith('&')
+
+
 def is_logical(node):
     node = stripped(node)
     return node.get('kind') == 'BinaryOperator' and node.get('opcode') in LOGICAL
@@ -106,6 +113,8 @@ class Probing:
         self.texts = {}
         self.parents = {}
         self.calls = {}
+        self.constants = set()
+        self.decided = {}
 
     def add(self, path, key, edit):
         self.edits.setdefault(path, {})[key] = edit
@@ -119,7 +128,10 @@ class Probing:
 
     def walk(self, node, inside=False, depth=0):
         kind = node.get('kind')
-        if kind in UNMEASURED or (kind == 'VarDecl' and (node.get('storageClass') == 'static' or node.get('constexpr'))):
+        if kind == 'VarDecl' and node.get('constexpr') and not is_reference(node['type']):
+            self.constants.add(node.get('id'))
+        stored = node.get('storageClass') == 'static' or node.get('constexpr')
+        if kind in UNMEASURED or (kind == 'VarDecl' and stored):
             return
         raw = node.get('inner', [])
         if kind == 'FunctionDecl':
@@ -167,12 +179,24 @@ class Probing:
         ends = node.get('range', {})
         begin, path = self.edge(ends.get('begin'), False)
         end, last = self.edge(ends.get('end'), True)
-        if 'macro' in (begin, end) or self.partial(node):
+        fixed = self.fixed(node)
+        if 'macro' in (begin, end) or (not fixed and self.partial(node)):
             return self.skip(ends.get('begin') if rewrite.is_macro(ends.get('begin')) else ends.get('end'), 'condition')
         if not isinstance(begin, int) or not isinstance(end, int) or not path or path != last:
             return
         end = self.called(path, end) if rewrite.is_macro(ends.get('end')) else end
+        if fixed:
+            return self.decided.setdefault(path, set()).add((begin, end))
         self.add(path, ('condition', begin, end), ('condition', begin, end, depth))
+
+    def fixed(self, node):
+        kind, kids = node.get('kind'), [kid for kid in node.get('inner', []) if isinstance(kid, dict) and kid]
+        if kind == 'DeclRefExpr':
+            named = node.get('referencedDecl', {})
+            return named.get('kind') == 'EnumConstantDecl' or named.get('id') in self.constants
+        joined = kind in JOINS or (kind in ('UnaryOperator', 'BinaryOperator') and node.get('opcode') in SIGNS
+                                    and (kind == 'BinaryOperator' or node['opcode'] not in ('*', '&')))
+        return kind in LITERALS or (joined and bool(kids) and all(self.fixed(kid) for kid in kids))
 
     def edge(self, loc, end):
         at, path = placed(loc, end, self.root)
@@ -249,7 +273,7 @@ def mine(config, path, named, claimed=None):
 
 def probed(config, values, named=(), claimed=None):
     calls, root = fail.listed(config, values), Path(values['root'])
-    edits, skips, outers = {}, {}, {}
+    edits, skips, outers, decided = {}, {}, {}, {}
     trees = rewrite.each(config, values, lambda top, path, tree: (walked(top, path, tree),
                                                                   rewrite.found(top, path, tree, calls)))
     for (probing, _), _ in trees:
@@ -257,14 +281,17 @@ def probed(config, values, named=(), claimed=None):
             edits.setdefault(path, {}).update(table)
         for path, table in probing.skips.items():
             skips.setdefault(path, {}).update(table)
+        for path, spots in probing.decided.items():
+            decided.setdefault(path, set()).update(spots)
     for (name, used, declared, _), parts in rewrite.united([(found, parts) for (_, found), parts in trees]):
         outers[name] = fail.layer((root / name).read_bytes(), used, declared, calls, parts, Path(name).as_posix())
     edits = {path: table for path, table in edits.items() if mine(config, path, named, claimed)}
     skips = {path: table for path, table in skips.items() if mine(config, path, named, claimed)}
-    return written(root, rewrite.new_tree(values, 'branches'), edits, skips, outers)
+    decided = {path: spots for path, spots in decided.items() if mine(config, path, named, claimed)}
+    return written(root, rewrite.new_tree(values, 'branches'), edits, skips, outers, decided)
 
 
-def written(root, where, edits, skips, outers):
+def written(root, where, edits, skips, outers, decided):
     rewrite.copied(root, where)
     headers = sorted(path for path in edits if path.endswith('.h'))
     probes, (found, _) = {}, parts(edits)
@@ -276,8 +303,12 @@ def written(root, where, edits, skips, outers):
     for path, outer in outers.items():
         if path not in edits and outer[2]:
             (where / path).write_bytes(fail.wrapped((root / path).read_bytes(), outer))
+    found = {path: sorted(table.items()) for path, table in skips.items()}
+    for path, spots in decided.items():
+        left = [(at, DECIDES) for at, end in sorted(spots) if ('condition', at, end) not in edits.get(path, {})]
+        found.setdefault(path, []).extend(left)
     gaps = {path: [dict(zip(('kind', 'line', 'col'), (kind,) + rewrite.placing((root / path).read_bytes(), at)))
-                   for at, kind in sorted(table.items())] for path, table in skips.items()}
+                   for at, kind in rows] for path, rows in found.items() if rows}
     return probes, gaps
 
 
@@ -299,6 +330,7 @@ BRANCH_SIDE = {'true': 'no case makes this condition true',
                'false': 'no case makes this condition false',
                'function': 'no case calls this function',
                'case': 'no case reaches this case'}
+DECIDES = 'decided'
 MACRO = 'is in a macro, and is not measured'
 
 
@@ -319,6 +351,12 @@ def excused(listed, system, name, line, col, said):
 def reported(probes, gaps, hits, excepted=(), system=None, named=()):
     if named:
         print('branches: measured parts %s' % ', '.join(named))
+    decided = sorted((name, row['line'], row['col']) for name, rows in gaps.items() for row in rows
+                     if row['kind'] == DECIDES)
+    for spot in decided:
+        print('%s:%d:%d: the build decides this condition, so it has no probe' % spot)
+    if decided:
+        print('branches: conditions with no probe, because the build decides them: %d' % len(decided))
     seen, outcomes, every = joined(probes, hits), [], []
     for name, rows in probes.items():
         bits = seen[name]
@@ -330,7 +368,7 @@ def reported(probes, gaps, hits, excepted=(), system=None, named=()):
                     outcomes.append((name, row['line'], row['col'], said))
     total = len(every)
     gapped = [(name, row['line'], row['col'], 'this %s %s' % (row['kind'], MACRO))
-              for name, rows in gaps.items() for row in rows]
+              for name, rows in gaps.items() for row in rows if row['kind'] != DECIDES]
     listed = [dict(entry) for entry in excepted]
     missed = [fault for fault in outcomes if not excused(listed, system, *fault)]
     macros = [fault for fault in gapped if not excused(listed, system, *fault)]

@@ -425,9 +425,14 @@ def precompiled(rewrite, home, broken):
 
 def forced(rewrite, home, broken):
     if broken:
-        rewrite.scan = replaced(rewrite.scan, 'for folder in [root] + dirs)', 'for folder in [root])')
+        rewrite.scan = replaced(rewrite.scan, *{
+            'near': ('for folder in [root] + dirs)', 'for folder in [root])'),
+            'first': ('[path for path in near if path.is_file()] or', '[path for path in near if path.is_file()][:1] or'),
+        }[broken])
+    (home / 'other' / 'f.h').write_text('#define FORCED 0\n', encoding='utf-8')
     line = command(home, 'src/a.c', '-DONE')
-    jobs = [('src/a.c', line[:3] + ['-include', 'f.h'] + line[3:])]
+    jobs = [('src/a.c', line[:2] + ['-isystem', (home / 'other').as_posix()] + line[2:3]
+             + ['-include', 'f.h'] + line[3:])]
     said = []
     for value in (1, 2):
         (home / 'inc' / 'f.h').write_text('#define FORCED %d\n' % value, encoding='utf-8')
@@ -437,6 +442,28 @@ def forced(rewrite, home, broken):
             said.append(0)
     return 'a forced header in a folder of headers makes a new tree when it changes: %s' % (
         'yes' if said == [1, 2] else 'no')
+
+
+def theirs(rewrite, home, broken):
+    # A stand-in of Linux: it refuses O_CREAT for a file that is there, as for a file of a different user in /tmp.
+    locks, opened = rewrite.locks, os.open
+    if broken:
+        locks = replaced(locks, 'os.open(path, os.O_RDWR)', 'os.open(path, os.O_RDWR | os.O_CREAT, 0o666)')
+
+    def refusing(path, flags, *mode):
+        if flags & os.O_CREAT and Path(path).exists():
+            raise PermissionError(13, 'Permission denied', str(path))
+        return opened(path, flags, *mode)
+    os.open = refusing
+    try:
+        for _ in range(2):
+            os.close(locks.opened('dumps.0', locks.machine()))
+        said = 'yes'
+    except PermissionError:
+        said = 'no'
+    finally:
+        os.open, sys.modules['locks'] = opened, rewrite.locks
+    return 'a run opens the lock that a different user made: %s' % said
 
 
 def unkept(rewrite, home, broken):
@@ -493,7 +520,7 @@ KINDS = {'empty': empty, 'variants': variants, 'pasted': pasted, 'header': heade
          'function': function, 'twice': twice, 'pchagain': precompiled_again, 'names': names, 'code': code,
          'ordered': ordered, 'reversed': reversed_pair, 'keyed': keyed, 'shared': shared, 'eachless': eachless,
          'removed': removed, 'touched': touched, 'ticks': ticks, 'unkept': unkept, 'missing': missing,
-         'modes': modes, 'precompiled': precompiled, 'forced': forced}
+         'modes': modes, 'precompiled': precompiled, 'forced': forced, 'theirs': theirs}
 
 
 def main():
