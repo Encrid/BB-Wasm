@@ -14,7 +14,7 @@ include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include
 flags = ["{hidden}", "{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}", "{rpath}"]
 beside = ["{wasmtime}/{wasmtime_runtime}"]
 inputs = ["{out}/wasm/acc.wasm"]
-variants = [{ name = "bridge_wasm_cut_restore", test = true, defines = ["WASM_CUT_NO_RESTORE=1"] }, { name = "bridge_wasm_cut_lower", test = true, defines = ["WASM_CUT_NO_LOWER=1"] }, { name = "bridge_wasm_cut_stack", test = true, defines = ["WASM_CUT_STACK_OLD=1"] }, { name = "bridge_wasm_cut_save", test = true, defines = ["WASM_CUT_SAVE_ONCE=1"] }]
+variants = [{ name = "bridge_wasm_cut_restore", test = true, defines = ["WASM_CUT_NO_RESTORE=1", "TEST_BUILD=1"] }, { name = "bridge_wasm_cut_lower", test = true, defines = ["WASM_CUT_NO_LOWER=1", "TEST_BUILD=1"] }, { name = "bridge_wasm_cut_stack", test = true, defines = ["WASM_CUT_STACK_OLD=1", "TEST_BUILD=1"] }, { name = "bridge_wasm_cut_save", test = true, defines = ["WASM_CUT_SAVE_ONCE=1", "TEST_BUILD=1"] }]
 
 [[artifact]]
 name = "wasm-host"
@@ -26,6 +26,33 @@ defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'MODULE_DIR="{o
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "wasm-scan-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/scan_closed.c", "src/wasm_scan_*.c"]
+include = ["src", "{toolchain}/runtime"]
+flags = ["{quiet}", "{system_defines}"]
+inputs = ["{out}/wasm/acc.wasm"]
+
+[[artifact]]
+name = "wasm-grants-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/grants.c"]
+include = ["{wasmtime}/include", "{toolchain}/runtime"]
+flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}"]
+link = ["{wasmtime_import}"]
+beside = ["{wasmtime}/{wasmtime_runtime}"]
+
+[[artifact]]
+name = "wasm-settings-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/settings_rules.c", "src/wasm_settings.c"]
+include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+flags = ["{quiet}", "{system_defines}"]
 
 [[artifact]]
 name = "wasm-adopt"

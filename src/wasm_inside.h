@@ -12,20 +12,32 @@
     #include "bridge_backend.h"
     #include "os.h"
 
+    #if defined(WASM_CUT_NO_RESTORE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_RESTORE is a cut of a test build only"
+    #endif
     #ifdef WASM_CUT_NO_RESTORE
 constexpr bool WASM_NO_RESTORE = true;
     #else
 constexpr bool WASM_NO_RESTORE = false;
+    #endif
+    #if defined(WASM_CUT_NO_LOWER) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_LOWER is a cut of a test build only"
     #endif
     #ifdef WASM_CUT_NO_LOWER
 constexpr bool WASM_NO_LOWER = true;
     #else
 constexpr bool WASM_NO_LOWER = false;
     #endif
+    #if defined(WASM_CUT_STACK_OLD) && !defined(TEST_BUILD)
+        #error "WASM_CUT_STACK_OLD is a cut of a test build only"
+    #endif
     #ifdef WASM_CUT_STACK_OLD
 constexpr bool WASM_STACK_OLD = true;
     #else
 constexpr bool WASM_STACK_OLD = false;
+    #endif
+    #if defined(WASM_CUT_SAVE_ONCE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAVE_ONCE is a cut of a test build only"
     #endif
     #ifdef WASM_CUT_SAVE_ONCE
 constexpr bool WASM_SAVE_ONCE = true;
