@@ -11,6 +11,7 @@ It gives the store its first bounds with `wasm_set_limits`: no bound on a memory
 A metered module starts with the fuel of `WASM_FUEL`; a timed module starts with a deadline that never fires until a call arms it.
 
 A timed module also gets the callback `wasm_on_epoch` for each tick: `docs/intern/wasm_fuel.c.md`.
+
 `give_memory` adopts an imported block into the instance and defines it on the linker by namespace and field.
 The linker does not take the extern, so `give_memory` deletes it after the definition.
 

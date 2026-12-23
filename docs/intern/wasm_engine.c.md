@@ -5,16 +5,17 @@ The thread sleeps until a timed call arms it, then wakes at the call's deadline.
 
 ## The watchdog
 
-`read_armed` copies the armed call under the lock: its number, its deadline, and the quit flag.
-With no armed call the thread waits on the wake event with no deadline.
-With an armed call `wait_until` sleeps until the deadline, or until the wake event fires first.
-It remembers the interrupted call, so it does not interrupt the same call twice.
+`read_armed` copies under the lock the watch of the backend, `until` and `rung`, and the quit flag: `docs/intern/wasm_watch.c.md`.
+With no watch the thread waits on the wake event with no deadline.
+Else `wait_until` sleeps until `until`, or until the wake event fires first.
+While a call that it ticked is still on the chain, it wakes again after `WASM_RETICK`, 1 ms.
 
-When the deadline passes, `interrupt` takes the lock again. It increments the epoch of the engine only if the call that it read is still armed.
+At the deadline, `tick` takes the lock and reads the time. It ticks each call on the chain that is past its end: it marks the call, and increments the epoch of its engine.
 The increment reaches each store of the engine with a deadline. `wasm_on_epoch` then stops only a call past its own end: `docs/intern/wasm_fuel.c.md`.
+A marked call gets a tick each 1 ms until it ends. Thus a call in a host entry, or a call whose tick came while it read its own end, still stops.
 
-Without that check, a call can end at its deadline, and the next timed call can arm the same engine. Then a late increment traps that next call.
-A call ends with the lock, when it disarms. So the next call sets its deadline after each increment for the call before it.
+`tick` reads only the calls that are on the chain under its lock. A call that ended is not on the chain, so a late wake never ticks it.
+A call starts and sets its deadline under the same lock, so no tick comes between the two.
 
 ## The case of a late raise
 
@@ -25,7 +26,7 @@ Then it loads `spinlong`, with an init timeout of 90 s, and its init loops for a
 Its `hold` keeps the 1st `os_get_now` of this file, in `wait_until`, until 4 calls of `wasmtime_context_set_epoch_deadline`.
 The 4th call is the deadline of the init of `spinlong`. So the watchdog reads the time of `spinfirst` only after the next call is armed.
 
-The fixed watchdog then finds that `spinfirst` is no longer armed, and does not raise. This verdict does not depend on the time.
+The watchdog then finds that `spinfirst` is no longer on the chain, and `spinlong` is not past its end, so it ticks no engine. This verdict does not depend on the time.
 The old watchdog raised, and the init of `spinlong` trapped with `interrupt`, but only if that raise came before the end of `spinlong`.
 Now `wasm_on_epoch` also lets `spinlong` go on after such a raise, since its own end is not past.
 
@@ -51,6 +52,8 @@ Then it gives -1, with the reason of the watchdog in `err`: `readme.md`, *Messag
 
 | Function | Result |
 | --- | --- |
-| `interrupt` | Increments the epoch of the engine if a call is still the armed one, and gives that call. |
+| `read_armed` | Copies the watch and the quit flag of the backend, under the lock. |
+| `wait_until` | Sleeps until a time, or until the wake event. It gives true if the time came. |
+| `tick` | Marks each call past its end, and increments the epoch of its engine. |
 | `wasm_watch` | Runs the watchdog loop until the backend quits. |
 | `wasm_start_watch` | Starts the watchdog thread and gives 0, or gives -1 with `err`. |

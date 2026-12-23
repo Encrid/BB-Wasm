@@ -17,8 +17,9 @@ int nest_thread_late(void *ud, const uint64_t *args, uint64_t *results);
 static const backend_setting_t NEST_SETTINGS[7] = {
     { .key = "reservation", .kind = BACKEND_INT, .v = { .i = 1ll << 32 } },
     { .key = "guard", .kind = BACKEND_INT, .v = { .i = 64 << 20 } },
-    { .key = "max_wasm_stack", .kind = BACKEND_INT, .v = { .i = 512 << 10 } },
-    { .key = "stack_margin", .kind = BACKEND_INT, .v = { .i = 64 << 10 } },
+    { .key = "max_wasm_stack", .kind = BACKEND_INT,
+        .v = { .i = NEST_WASM_STACK } },
+    { .key = "stack_margin", .kind = BACKEND_INT, .v = { .i = NEST_MARGIN } },
     { .key = "watchdog_stack", .kind = BACKEND_INT, .v = { .i = 64 << 10 } },
     { .key = "opt_level", .kind = BACKEND_STRING, .v = { .s = "speed" } },
     { .key = "parallel_compilation", .kind = BACKEND_BOOL, .v = { .b = false } }

@@ -34,7 +34,11 @@ static const char *const NEST_REACH_NAMES[NEST_KINDS] = {
     "an outer call with no inner call",
     "an inner call on another instance",
     "an inner call that spins through a call with no work limit, in an outer "
-        "call with a work limit"
+        "call with a work limit",
+    "a timed outer call with a spinning inner call on another instance with a "
+        "shorter timeout",
+    "a timed outer call with a spinning inner call through a call with no "
+        "work limit, with a shorter timeout"
 };
 
 static uint64_t nest_seeds[NEST_SEEDS];

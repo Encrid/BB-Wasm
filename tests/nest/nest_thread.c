@@ -64,9 +64,9 @@ static int both(nest_t *n, uint64_t timeout, enum nest_func f,
     atomic_store(&n->t_inside, false);
     atomic_store(&n->t_stop, false);
     n->t_start = os_get_now();
-    t = os_thread_start(second, n, 1u << 20);
+    t = os_thread_start(second, n, NEST_THREAD_STACK);
     if (!t)
-        return (printf("FAIL: no thread\n"), -1);
+        return (NEST_NO_THREAD);
     while (!atomic_load(&n->t_inside)
         && os_get_now() - n->t_start < NEST_THREAD_LATE)
         ;
@@ -84,6 +84,8 @@ static const char *long_fault(nest_t *n)
     int failed = both(n, NEST_THREAD_LONG, NEST_SPIN_TIME, 2 * NEST_MS,
         true);
 
+    if (failed == NEST_NO_THREAD)
+        return ("the system gave no second thread");
     if (failed <= 0)
         return ("a timed call of the main thread did not stop");
     if (n->t_failed || n->t_status != 0)
@@ -96,6 +98,8 @@ static const char *short_fault(nest_t *n)
     int failed = both(n, NEST_THREAD_SHORT, NEST_JUST, NEST_THREAD_LONG,
         false);
 
+    if (failed == NEST_NO_THREAD)
+        return ("the system gave no second thread");
     if (failed)
         return ("a call of the main thread with room failed");
     if (n->t_failed <= 0 || !strstr(n->t_text, "interrupt"))

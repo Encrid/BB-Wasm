@@ -10,4 +10,4 @@
 #define TEST_BUILD 1
 #define WASM_CUT_OWN_THREAD 1
 
-#include "../../src/wasm_around.c"
+#include "../../src/wasm_watch.c"

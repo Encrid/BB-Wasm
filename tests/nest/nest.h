@@ -11,7 +11,7 @@
 constexpr uint32_t NEST_SEEDS = 4'096;
 constexpr uint32_t NEST_STEPS = 5;
 constexpr uint32_t NEST_INNER = 3;
-constexpr uint32_t NEST_FORCED = 7;
+constexpr uint32_t NEST_FORCED = 9;
 constexpr uint64_t NEST_TIGHT = 10;
 constexpr uint64_t NEST_ROOM = 10'000'000;
 constexpr uint64_t NEST_MS = 1'000'000;
@@ -19,6 +19,11 @@ constexpr uint64_t NEST_LATE = 150 * NEST_MS;
 constexpr uint64_t NEST_THREAD_LATE = 2'000 * NEST_MS;
 constexpr uint64_t NEST_THREAD_LONG = 60'000 * NEST_MS;
 constexpr uint64_t NEST_THREAD_SHORT = 200 * NEST_MS;
+constexpr int64_t NEST_WASM_STACK = 512 << 10;
+constexpr int64_t NEST_MARGIN = 64 << 10;
+constexpr size_t NEST_THREAD_STACK = (size_t)(NEST_WASM_STACK + NEST_MARGIN
+    + (256 << 10));
+constexpr int NEST_NO_THREAD = -2;
 
 #include <stdatomic.h>
 
@@ -37,6 +42,8 @@ enum nest_reach {
     NEST_ALONE,
     NEST_OTHER_SEEN,
     NEST_THROUGH_SPIN,
+    NEST_TIME_OTHER,
+    NEST_TIME_THROUGH,
     NEST_KINDS
 };
 

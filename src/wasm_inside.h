@@ -201,6 +201,7 @@ constexpr bool WASM_OWN_THREAD = false;
 constexpr uint32_t WASM_PAGE = 65'536;
 
 constexpr uint64_t WASM_FAR = (uint64_t)1 << 62;
+constexpr uint64_t WASM_RETICK = 1'000'000;
 constexpr uint64_t WASM_FUEL = UINT64_MAX;
 constexpr int64_t WASM_OWN = 1;
 
@@ -248,10 +249,8 @@ struct backend {
     os_thread_t *watchdog;
     os_event_t *wake;
     os_mutex_t *lock;
-    uint64_t active;
-    uint64_t calls;
     uint64_t until;
-    wasm_engine_t *ticking;
+    bool rung;
     wasm_around_t *running;
     backend_memory_t *adopting;
     wasm_settings_t settings;
@@ -259,8 +258,8 @@ struct backend {
 };
 
 typedef struct {
-    uint64_t active;
     uint64_t until;
+    bool rung;
     int quit;
 } wasm_armed_t;
 
@@ -289,7 +288,8 @@ struct backend_func {
 struct wasm_around {
     backend_instance_t *i;
     uint64_t thread;
-    uint64_t id;
+    bool timed;
+    bool rung;
     uint64_t until;
     uint64_t fuel;
     uint64_t given;
@@ -347,6 +347,7 @@ void wasm_disarm(backend_instance_t *i, const wasm_around_t *a);
 void wasm_take_fuel(backend_instance_t *i, wasm_around_t *a);
 void wasm_give_fuel(backend_instance_t *i, const wasm_around_t *a);
 void wasm_set_deadline(backend_instance_t *i, uint64_t until);
+void wasm_arm_deadline(backend_instance_t *i, const wasm_around_t *a);
 wasmtime_error_t *wasm_on_epoch(wasmtime_context_t *ctx, void *data,
     uint64_t *delta, wasmtime_update_deadline_kind_t *kind);
 void wasm_keep_stack(backend_instance_t *i);
@@ -363,6 +364,7 @@ wasmtime_error_t *wasm_adopt_into(backend_instance_t *i, backend_memory_t *mem,
     wasmtime_extern_t *item, wasm_trap_t **trap);
 
 void wasm_watch(void *arg);
+void wasm_pick_watch(backend_t *b, uint64_t thread);
 
 int wasm_start_watch(backend_t *b, backend_err_t *err);
 

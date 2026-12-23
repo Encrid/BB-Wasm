@@ -5,8 +5,8 @@ Each call starts with `wasm_arm` and ends with `wasm_disarm`: `docs/intern/wasm_
 
 ## A call
 
-`wasm_arm` gives the call its end, its fuel and its epoch deadline, and arms the watchdog for a call with an end.
-`wasm_disarm` gives the calls around it their watch, their epoch deadline and their fuel again.
+`wasm_arm` gives the call its end, its epoch deadline and its fuel, and wakes the watchdog for a call with an end: `docs/intern/wasm_around.c.md`.
+`wasm_disarm` gives the watch again, and gives the calls around it their epoch deadline and their fuel.
 
 `wasm_instantiate` links the module at the first call. Thus the start function of the module runs in the armed call, under its timeout.
 `instance_copy` makes a worker the same way before its first call: `docs/intern/wasm_copy.c.md`.
