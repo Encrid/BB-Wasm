@@ -21,6 +21,8 @@ void scan_name(scan_t *s, scan_name_t *name)
     name->len = scan_u32(s);
     name->at = s->at;
     scan_skip(s, name->len);
+    if (s->bad)
+        name->len = 0;
 }
 
 bool scan_name_is(const scan_name_t *name, const char *text)
