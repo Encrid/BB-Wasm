@@ -17,6 +17,7 @@ from pathlib import Path
 import build
 import locks
 import scan
+import watch
 from shared import HERE, die, expanded, status
 
 TOPS = ('src/', 'include/')
@@ -357,7 +358,8 @@ def dumping(jobs, told, kept, width):
     SLOTS[0], before = width, locks.WAITED[0]
     print('the trees: %d jobs need %d trees, %d of them kept from a run before, %d at a time'
           % (jobs, told.total, kept, width), flush=True)
-    told.thread.start()
+    with watch.starting('the progress of the trees'):
+        told.thread.start()
     try:
         yield
     finally:
@@ -378,7 +380,9 @@ def dumps(root, jobs, width, folder, use):
         return key, found
     kept = sum((folder / (key + '.json')).is_file() for key in first if not key.startswith(UNSCANNED))
     with dumping(len(jobs), told, kept, width), concurrent.futures.ThreadPoolExecutor(width) as pool:
-        results = dict(pool.map(made, first))
+        with watch.starting('a tree'):
+            made_now = pool.map(made, first)
+        results = dict(made_now)
     gone = pruned(folder, set(first))
     if gone:
         print('the trees: removed %d trees that no run read for %d days' % (gone, UNREAD_DAYS), flush=True)

@@ -25,6 +25,7 @@ import rewrite
 import scope
 import shared
 import signals
+import watch
 from said import checked
 from shared import die, expand, expanded, files, known, located, status
 
@@ -32,6 +33,8 @@ ANSWER = re.compile(r'row (\d+):')
 DONE = re.compile(r'row (\d+) done')
 MARK = re.compile(rb'row \d+:')
 SELF = -1
+KILLED = (128 + 1, 128 + 2, 128 + 9, 128 + 15)
+NONE = 'has no result'
 RUN = time.strftime('%Y%m%d-%H%M%S') + '-%d-%s' % (os.getpid(), os.urandom(4).hex())
 
 
@@ -67,12 +70,6 @@ def free_port():
     return port
 
 
-def watched(timeout, stop):
-    watch = threading.Timer(timeout, stop)
-    watch.start()
-    return watch
-
-
 def started(argv, root, timeout, env=None, use=None):
     proc = signals.started(argv, root, env, use or {})
     late = threading.Event()
@@ -80,8 +77,8 @@ def started(argv, root, timeout, env=None, use=None):
     def stop():
         late.set()
         proc.kill()
-    return {'proc': proc, 'late': late, 'watch': watched(timeout, stop), 'said': [],
-            'again': lambda: watched(timeout, stop)}
+    return {'proc': proc, 'late': late, 'watch': watch.limited(timeout, stop), 'said': [],
+            'again': lambda: watch.limited(timeout, stop)}
 
 
 def waited(running, text):
@@ -118,7 +115,8 @@ def paced(running):
 
 def ended(running, text, rows=False):
     feed = threading.Thread(target=fed, args=(running, text))
-    feed.start()
+    with watch.starting('the input of a command'):
+        feed.start()
     if rows:
         paced(running)
     if not running['proc'].stdout.closed:
@@ -191,6 +189,14 @@ def unclaimed(config, said, texts):
 
 def abnormal(code):
     return code is not None and (code < 0 or code > 255)
+
+
+def no_result(claims, code, reached, rows, order):
+    asked = {key: claims[key] for key in ('status', 'status_not') if key in claims}
+    if not (abnormal(code) or code in KILLED) or asked and holds(asked, [], code, '', {}):
+        return None
+    last = 'at row %d of %d, %s' % (reached, len(rows), rows[order[reached - 1]]['name']) if reached else 'before row 1'
+    return '%s: the command ended with %s %s' % (NONE, status(code), last)
 
 
 def answers_of(said, code):
@@ -433,6 +439,7 @@ def answered(config, group, broken, run, rows, order):
     if not why and numbers != list(range(1, len(numbers) + 1)):
         why = 'is in a run whose answers are not row 1: to row %d: in order' % len(numbers)
     lacks = [rule['lacks'] for rule in config['test'].get('rule', []) if group not in rule.get('exempt', [])]
+    why = why or no_result(claims[0], code, len(numbers), rows, order)
     if not why and not all(holds(claim, lacks, end, text, mine) for claim, (end, text) in zip(claims, ends)):
         why = 'is in a run that differs'
     outer = named_of(claims, mine)
@@ -472,6 +479,7 @@ def joined(founds, count):
     rows = []
     for verdicts in zip(*founds):
         bad = [one for one in verdicts if not one[0]]
+        bad = [one for one in bad if not one[1].startswith(NONE)] or bad
         several = bad and count > 1
         rows.append((False, '%s in %d of %d copies' % (bad[0][1], len(bad), count)) if several else (bad or verdicts)[0])
     return rows
@@ -480,8 +488,10 @@ def joined(founds, count):
 def raced(config, values, outputs, group, where, case, broken, count, counted, failing, order):
     wheres = [where] if count == 1 else ['%s/%d' % (where, copy) for copy in range(count)]
     with concurrent.futures.ThreadPoolExecutor(count) as pool:
-        runs = list(pool.map(lambda place: tried(config, values, outputs, place, case, broken, counted, failing,
-                                                 owner(config, group), order), wheres))
+        with watch.starting('a copy of a case'):
+            begun = pool.map(lambda place: tried(config, values, outputs, place, case, broken, counted, failing,
+                                                 owner(config, group), order), wheres)
+        runs = list(begun)
     founds = [answered(config, group, broken, run, case['rows'], order) for run in runs]
     failed = [run for run, (found, _) in zip(runs, founds) if not all(ok for ok, _ in found)]
     tail = next((tail for _, tail in founds if tail), [])
@@ -514,6 +524,13 @@ def carrying(line):
 LOST = ('differs', 'has no answer', 'refused, and no claim names it')
 
 
+def with_killed(found, shown, kept):
+    killed = [(how, ends) for verdicts, ends, _ in kept.values() for _, how in verdicts if how.startswith(NONE)]
+    if not killed:
+        return found, shown or next(iter(kept.values()))[1]
+    return [(False, killed[0][0]) if ok else (ok, how) for ok, how in found], shown or killed[0][1]
+
+
 def masked(config, values, outputs, group, where, case, copies, counted, failing):
     rows, forward, kept = case['rows'], list(range(len(case['rows']))), {}
     count = 1 if case.get('alone') else copies
@@ -530,13 +547,13 @@ def masked(config, values, outputs, group, where, case, copies, counted, failing
         lost = [at for at, (ok, how) in enumerate(verdicts) if not ok and at not in flipped and how.startswith(LOST)]
         guilty = culprit(world, losing(lost[0]), flipped) if lost else None
         for at, (ok, how) in enumerate(verdicts):
-            if found[at][0] and not ok:
+            if found[at][0] and not ok and not how.startswith(NONE):
                 shown = shown or ends
                 found[at] = (ok, how) if at not in lost else lost_of(rows, (at, how), guilty, flipped, world)
         for one in tail:
             shown = shown or ends
             found = owned(found, one, culprit(world, carrying(one[0]), flipped), flipped)
-    return found, shown or next(iter(kept.values()))[1]
+    return with_killed(found, shown, kept)
 
 
 def lost_of(rows, row, guilty, flipped, world):
@@ -570,8 +587,10 @@ def verdict(config, values, outputs, group, index, case, broken, copies, counted
     where = '%s/%d' % (group, index)
     wheres = [where] if count == 1 else ['%s/%d' % (where, copy) for copy in range(count)]
     with concurrent.futures.ThreadPoolExecutor(count) as pool:
-        runs = list(pool.map(lambda where: tried(config, values, outputs, where, case, broken, counted, failing,
-                                                 owner(config, group)), wheres))
+        with watch.starting('a copy of a case'):
+            begun = pool.map(lambda where: tried(config, values, outputs, where, case, broken, counted, failing,
+                                                 owner(config, group)), wheres)
+        runs = list(begun)
     verdicts = [judged(config, group, broken, run) for run in runs]
     bad = [one for one in verdicts if not one[0]]
     if not bad:
@@ -695,11 +714,13 @@ def test(config, values, outputs, groups, broken, said, copies, counted=False, f
             except BaseException as error:
                 future.set_exception(error)
 
+    watch.START = start_of(config)
     slow, begun, took = slow_of(config), time.monotonic(), []
     common_env(config)
     with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-        for lane in lanes:
-            pool.submit(ran, lane)
+        with watch.starting('a worker'):
+            for lane in lanes:
+                pool.submit(ran, lane)
         try:
             for (group, _), mine in zip(groups, jobs):
                 right, count, spent = 0, 0, 0.0
@@ -714,7 +735,7 @@ def test(config, values, outputs, groups, broken, said, copies, counted=False, f
                     wrong += [name for name, ok, _ in named if not ok]
                 print('%s: %d claims made false: %d cases failed' % (group, count, right) if broken else
                       '%s: %d cases: %d as written' % (group, count, right))
-                print('%s: its cases took %.1f s' % (group, spent))
+                print('%s: its cases took %.1f s' % (group, spent), flush=True)
         except BaseException:
             stop.set()
             raise
@@ -722,6 +743,13 @@ def test(config, values, outputs, groups, broken, said, copies, counted=False, f
     if said:
         (Path(values['out']) / 'said.txt').write_text('\n'.join(texts), encoding='utf-8', newline='\n')
     return wrong
+
+
+def start_of(config):
+    seconds = config.get('test', {}).get('thread_start', watch.START)
+    if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or seconds <= 0:
+        die('[test] thread_start is a count of seconds above 0')
+    return seconds
 
 
 def slow_of(config):
@@ -758,6 +786,9 @@ def one(config, values, outputs, group, index, case, broken, copies, counted, fa
     if 'rows' in case:
         found, ends = tabled(config, values, outputs, group, index, case, broken, copies, counted, failing)
         named = [(row['name'], ok, how) for row, (ok, how) in zip(case['rows'], found)]
+        killed = [how for _, _, how in named if how.startswith(NONE)]
+        named = [(case['name'], False, killed[0])] + [one for one in named if not one[2].startswith(NONE)] \
+            if killed else named
     else:
         ok, how, ends = verdict(config, values, outputs, group, index, case, broken, copies, counted, failing)
         named = [(case['name'], ok, how)]
