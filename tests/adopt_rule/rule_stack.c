@@ -4,14 +4,15 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 **
 ** Rule cases of the stack pointer after a trap.
-** Usage: wasm-adopt-rules <rule> <backend> <seeds>
+** Usage: wasm-adopt-rules <rule> <backend> <seeds> [<cut>]
 **   restore: after each trap at a seeded depth, the stack pointer is back at
 **            its value of the start of the call that trapped. The first
 **            round of each seed moves the stack pointer for good first.
 **   lower:   after a trap, each module whose stack the backend cannot put
 **            back refuses each later call with the text of the source, and a
 **            module with no mutable global runs each later call.
-** The backend is an argument, so a false variant gives the path of a cut build.
+** The backend is an argument, so a false variant gives the path of the cut
+** build, and the name of its cut last: tests/rules/cut_backend.h.
 */
 #include <inttypes.h>
 #include <stdio.h>
@@ -19,6 +20,7 @@
 #include <string.h>
 
 #include "bridge_backend.h"
+#include "cut_backend.h"
 
 constexpr int RULE_ROUNDS = 6;
 constexpr uint32_t RULE_DEPTH = 1'000;
@@ -250,21 +252,26 @@ static int run_seeds(rule_t *r, const char *rule, FILE *seeds)
 
 int main(int argc, char **argv)
 {
+    constexpr uint32_t count = sizeof(RULE_SETTINGS) / sizeof(*RULE_SETTINGS);
+    backend_setting_t settings[count + 1];
     rule_t r = {};
     backend_err_t err = {};
-    FILE *seeds = argc == 4 ? fopen(argv[3], "r") : nullptr;
+    bool known = argc == 4 || argc == 5;
+    FILE *seeds = known ? fopen(argv[3], "r") : nullptr;
     void *lib = seeds ? backend_open(argv[2], &r.api, &err) : nullptr;
     int failed = 1;
 
     setvbuf(stdout, nullptr, _IONBF, 0);
-    if (argc != 4 || (strcmp(argv[1], "restore") && strcmp(argv[1], "lower")))
-        printf("usage: wasm-adopt-rules restore|lower <backend> <seeds>\n");
+    if (!known || (strcmp(argv[1], "restore") && strcmp(argv[1], "lower")))
+        printf("usage: wasm-adopt-rules restore|lower <backend> <seeds> "
+            "[<cut>]\n");
     else if (!seeds)
         printf("cannot read the seeds %s\n", argv[3]);
     else if (!lib)
         printf("backend %s: %s\n", argv[2], err.text);
-    else if (!(r.be = r.api.backend_create(RULE_SETTINGS,
-            sizeof(RULE_SETTINGS) / sizeof(RULE_SETTINGS[0]), &err)))
+    else if (!(r.be = r.api.backend_create(settings, cut_settings(
+            RULE_SETTINGS, count, argc == 5 ? argv[4] : nullptr, settings),
+            &err)))
         printf("backend_create: %s\n", err.text);
     else
         failed = run_seeds(&r, argv[1], seeds);

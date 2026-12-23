@@ -10,6 +10,17 @@ It wraps the function with `wasm_make_offered`, and `make_type` builds its type.
 Then it defines the import on the linker, with `wasm_call_offered` as the function that wasmtime calls.
 The linker frees the wrap when the store goes, and also when the definition fails.
 
+## The cuts
+
+Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_SAY_DEFINE` | `WASM_SILENT_DEFINE` | refuse | A refused calloc of `define_func` gives no text. |
+| `WASM_CUT_FIELD` | `WASM_NO_FIELD` | host | A host function is defined under an empty field. |
+| `WASM_CUT_NS` | `WASM_NO_NS` | host | A host function is defined under an empty namespace. |
+| `WASM_CUT_DEFINE_SKIP` | `WASM_DEFINE_SKIP` | host | `define_func` defines nothing, and gives 0. |
+
 ## Functions
 
 | Function | Result |

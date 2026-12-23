@@ -21,7 +21,9 @@ static int copy_memory(backend_instance_t *to, const backend_instance_t *from,
             (size - had + WASM_PAGE - 1u) / WASM_PAGE, &pages);
     if (error) {
         wasm_drop(error);
-        return (1);
+        if (!WASM_NO_COPY_GROW)
+            return (1);
+        size = had;
     }
     memcpy(wasmtime_memory_data(to->ctx, target),
         wasmtime_memory_data(from->ctx, source), size);
@@ -58,7 +60,7 @@ static int copy_export(backend_instance_t *to, const backend_instance_t *from,
         &len, &target);
     if (item.kind == WASMTIME_EXTERN_MEMORY)
         failed = copy_memory(to, from, &item.of.memory, &target.of.memory);
-    else if (item.kind == WASMTIME_EXTERN_GLOBAL)
+    else if (item.kind == WASMTIME_EXTERN_GLOBAL && !WASM_NO_COPY_GLOBAL)
         copy_global(to, from, &item.of.global, &target.of.global);
     wasmtime_extern_delete(&target);
     wasmtime_extern_delete(&item);
@@ -73,7 +75,7 @@ BACKEND_EXPORT int instance_copy(backend_instance_t *to,
     if (!from->instantiated)
         return (0);
     if (wasm_instantiate(to, err))
-        return (1);
+        return (WASM_NO_COPY_START ? 0 : 1);
     for (size_t k = 0; failed == 0; k++)
         failed = copy_export(to, from, k);
     if (failed < 0)

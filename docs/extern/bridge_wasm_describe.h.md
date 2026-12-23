@@ -24,6 +24,16 @@ Each offset of a description is an offset into the private memory. So are the of
 
 To walk each type, call it with the index 0, 1 and on, until it gives 0.
 
+## The cuts
+
+Each define below has the guard that `docs/extern/bridge_wasm_given.h.md`, *The cuts*, describes.
+In a build of `wsdk-cut-<cut>`, the define is set, and the room rule of `tests/rules/sdk_rule.c` loads that build for the false of a row:
+
+| Define | Constant | Module | Cut |
+| --- | --- | --- | --- |
+| `BRIDGE_DESCRIBE_CUT_ROOM` | `BRIDGE_DESCRIBE_NO_ROOM` | `wsdk-cut-room` | A size above `room` is copied all the same. |
+| `BRIDGE_DESCRIBE_CUT_EDGE` | `BRIDGE_DESCRIBE_NO_EDGE` | `wsdk-cut-room-edge` | A room of the exact size gets no copy. |
+
 ## A slot by its name
 
 `bridge_find_type(name, name_len, index)` asks the entry `find` for the slot of a type, by its name, or by its index when `name_len` is 0.

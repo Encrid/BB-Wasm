@@ -35,6 +35,16 @@ The copy does not refuse a module that keeps an unexported mutable global. The b
 If the growth of a memory fails, the copy gives 1 with its line of `readme.md`, *Messages*. Bridge then fails the load or the reload.
 An instance of `from` that has had no call has no state to copy, and the copy then does nothing.
 
+## The cuts
+
+Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_COPY_GROW` | `WASM_NO_COPY_GROW` | copy | A failed growth of a copy is not checked: the copy takes what fits. |
+| `WASM_CUT_COPY_START` | `WASM_NO_COPY_START` | copy | A copy into a worker that cannot start gives 0. |
+| `WASM_CUT_COPY_GLOBAL` | `WASM_NO_COPY_GLOBAL` | copy | A copy copies no global. |
+
 ## Functions
 
 | Function | Result |

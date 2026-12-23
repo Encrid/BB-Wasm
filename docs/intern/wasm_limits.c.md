@@ -29,12 +29,19 @@ The source is `bump_resource_counts` in the file `crates/wasmtime/src/runtime/st
 Each lent memory comes from a holder, which is an instance in the store of the module: `docs/intern/wasm_holder.c.md`.
 Thus a module has one own memory beside the lent ones, and a second own memory or table fails its instantiation.
 
-## The cut
+## The cuts
 
-In a test build only, `WASM_CUT_WORK_NOW` also sets the fuel of the store at once, as the backend did before.
-`tests/cuts/wasm_limits_cut_work_now.c` makes the build `bridge_wasm_cut_work_now`.
-The nest rule of `tests/cases/rules_nest.toml` fails for it, by its claim: a call runs out of the work it had left.
+6 defines of `src/wasm_inside.h` cut the limits of a store or of a call. Each works as `docs/intern/wasm_stack.c.md`, *The cuts*, states.
+A row of the load rule, `tests/rules/load_rules.c`, names a cut of the store as its false. `tests/rules/limits_rule.c` loads modules with the cut of the meter or of the timeout in the false of its row:
 
+| Define | Cut |
+| --- | --- |
+| `WASM_CUT_MEMORY_LIMIT` | The store keeps the default size of a memory, and not `memory_limit`. |
+| `WASM_CUT_OWN_MEMORIES` | The store keeps the default count of memories. |
+| `WASM_CUT_OWN_TABLES` | The store keeps the default count of tables. |
+| `WASM_CUT_METER` | A work limit below the whole fuel is dropped, so a spinning system runs to its end. |
+| `WASM_CUT_TIMEOUT` | A timeout is dropped, so the next call has no deadline. |
+| `WASM_CUT_WORK_NOW` | The fuel of the store is also set at once, as the backend did before. The nest rule of `tests/cases/rules_nest.toml` fails for it, by its claim: a call runs out of the work it had left. |
 ## Functions
 
 | Function | Result |

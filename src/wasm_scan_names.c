@@ -9,7 +9,7 @@
 
 uint8_t scan_byte(scan_t *s)
 {
-    if (s->bad || s->at >= s->end) {
+    if (s->bad || (s->at >= s->end && !SCAN_NO_BYTE_END)) {
         s->bad = true;
         return (0);
     }
@@ -21,7 +21,7 @@ void scan_name(scan_t *s, scan_name_t *name)
     name->len = scan_u32(s);
     name->at = s->at;
     scan_skip(s, name->len);
-    if (s->bad)
+    if (s->bad && !SCAN_NO_NAME_END)
         name->len = 0;
 }
 

@@ -33,6 +33,10 @@ The module `wgiven-sum-cut-<cut>` sets the define and `BB_WASM_TEST_BUILD`, and 
 | `BRIDGE_GIVEN_CUT_LIST` | `BRIDGE_GIVEN_NO_LIST` | A list of texts that is last ends with its key. |
 | `BRIDGE_GIVEN_CUT_EMPTY` | `BRIDGE_GIVEN_NO_EMPTY` | An empty list of texts that is last reads an item. |
 | `BRIDGE_GIVEN_CUT_ITEM` | `BRIDGE_GIVEN_NO_ITEM` | A list of integers that is last reads its last item as a text. |
+| `BRIDGE_GIVEN_CUT_VALUE` | `BRIDGE_GIVEN_NO_VALUE` | A bool, an integer or a float that is last reads its value as a text. |
+| `BRIDGE_GIVEN_CUT_ROOM` | `BRIDGE_GIVEN_NO_ROOM` | A copy fills the room even when the settings do not fit in it. |
+| `BRIDGE_GIVEN_CUT_ROOM_EDGE` | `BRIDGE_GIVEN_NO_ROOM_EDGE` | A room of exactly the size copies nothing. |
+| `BRIDGE_GIVEN_CUT_KEY` | `BRIDGE_GIVEN_NO_KEY` | `bridge_find_given` matches a key by its length only. |
 
 ## Types
 

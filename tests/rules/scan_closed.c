@@ -36,6 +36,7 @@
     #include <sys/mman.h>
 #endif
 
+#include "cut_main.h"
 #include "scan_reads.h"
 #include "wasm_scan.h"
 
@@ -303,7 +304,7 @@ static int rule_reached(const rule_input_t *in)
     return (missed);
 }
 
-int main(int argc, char **argv)
+static int rule_main(int argc, char **argv)
 {
     static rule_input_t in;
     size_t ends[RULE_SECTIONS];
@@ -336,4 +337,9 @@ int main(int argc, char **argv)
     fail += rule_reached(&in);
     printf("scan_closed: %d seeds, %d fail\n", seeds, fail);
     return (fail ? 1 : 0);
+}
+
+int main(int argc, char **argv)
+{
+    return (cut_main(argc, argv, rule_main));
 }

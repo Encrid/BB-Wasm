@@ -20,7 +20,7 @@ void wasm_take_fuel(backend_instance_t *i, wasm_around_t *a)
     if (a->payer && a->fuel < own && !WASM_NO_FUEL_MIN)
         own = a->fuel;
     a->given = own;
-    if (metered)
+    if (metered && !(WASM_NO_REFILL && own == WASM_FUEL))
         wasm_drop(wasmtime_context_set_fuel(i->ctx, own));
 }
 
@@ -34,7 +34,7 @@ void wasm_give_fuel(backend_instance_t *i, const wasm_around_t *a)
     if (metered)
         wasm_drop(wasmtime_context_get_fuel(i->ctx, &left));
     used = WASM_NO_CHARGE ? 0 : a->given - left;
-    if (metered && (!back || a->payer->i != i))
+    if (metered && (!back || a->payer->i != i) && !WASM_NO_REFILL)
         wasm_drop(wasmtime_context_set_fuel(i->ctx, WASM_FUEL));
     if (back)
         wasm_drop(wasmtime_context_set_fuel(a->payer->i->ctx,

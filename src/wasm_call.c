@@ -7,25 +7,41 @@
 
 #include "wasm_inside.h"
 
+static void answer_unknown(backend_instance_t *i)
+{
+    if (WASM_ANSWER_UNKNOWN)
+        wasm_drop(wasmtime_linker_define_unknown_imports_as_traps(i->linker,
+            i->m->module));
+}
+
 int wasm_instantiate(backend_instance_t *i, backend_err_t *err)
 {
-    backend_func_t *f = i->funcs;
+    backend_func_t *f;
     wasm_trap_t *trap = nullptr;
     wasmtime_error_t *error;
 
     if (i->instantiated)
         return (0);
+    answer_unknown(i);
     error = wasmtime_linker_instantiate(i->linker, i->ctx, i->m->module,
         &i->instance, &trap);
     if (error || trap)
         return (wasm_fail(err, "made no instance", error, trap));
     i->instantiated = 1;
     wasm_keep_stack(i);
-    while (f) {
+    for (f = i->funcs; f; f = f->next)
         wasm_find_func(i, f);
-        f = f->next;
-    }
     return (0);
+}
+
+static int stopped(backend_instance_t *i, wasmtime_error_t *error,
+    wasm_trap_t *trap, backend_err_t *err)
+{
+    wasm_mend_stack(i);
+    if (!i->check)
+        return (wasm_fail(err, "trapped", error, trap));
+    wasm_fail(nullptr, "", error, trap);
+    return (wasm_tell_check(i, err));
 }
 
 static int run(const backend_func_t *f, int32_t *status, backend_err_t *err)
@@ -40,16 +56,14 @@ static int run(const backend_func_t *f, int32_t *status, backend_err_t *err)
     wasm_save_stack(i);
     error = wasmtime_func_call(i->ctx, &f->func, nullptr, 0, &result, 1,
         &trap);
-    if (!error && !trap) {
-        *status = result.of.i32;
-        return (0);
+    if (WASM_NO_TRAP && !error && trap) {
+        wasm_trap_delete(trap);
+        return (*status = 0);
     }
-    wasm_mend_stack(i);
-    if (i->check) {
-        wasm_fail(nullptr, "", error, trap);
-        return (wasm_tell_check(i, err));
-    }
-    return (wasm_fail(err, "trapped", error, trap));
+    if (error || trap)
+        return (stopped(i, error, trap, err));
+    *status = result.of.i32;
+    return (0);
 }
 
 BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
@@ -61,7 +75,7 @@ BACKEND_EXPORT int call(backend_func_t *f, int32_t *status, backend_err_t *err)
     wasm_around_t a;
     int failed;
 
-    if (left < need) {
+    if (left < need + WASM_MARGIN_EDGE && !WASM_NO_STACK_LEFT) {
         i->deadline = 0;
         i->work = WASM_FUEL;
         snprintf(err->text, sizeof(err->text), "did not run: the thread has "

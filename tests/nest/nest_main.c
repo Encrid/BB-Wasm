@@ -11,7 +11,7 @@
 ** with 1 forced edge. The rule: each call stops by the nearest limit of its own
 ** and of the calls around it, an inner call spends the work of the call around
 ** it, and an outer call has its own limits again after its inner calls. The
-** first row word names the build of the backend: whole, or a cut. Each seed
+** first row word is whole, or the name of a cut of tests/cuts/wasm_cut.c. Each seed
 ** runs, and stops at its first fault. Then the thread inputs run:
 ** tests/nest/nest_thread.c.
 */

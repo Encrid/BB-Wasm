@@ -14,7 +14,7 @@ static bool make_canons(scan_job_t *job)
     uint32_t a = 0;
 
     job->canons = calloc(job->acc.defined + 1, sizeof(*job->canons));
-    job->no_memory = !job->canons;
+    job->no_memory = !job->canons && !SCAN_SILENT_CANONS;
     if (!job->canons)
         return (false);
     while (a < job->acc.defined) {
@@ -37,8 +37,10 @@ static bool make_memos(scan_job_t *job)
     job->match = malloc(count * sizeof(*job->match));
     job->touched = calloc(count, sizeof(*job->touched));
     job->frames = calloc(count, sizeof(*job->frames));
-    job->no_memory = !job->match || !job->touched || !job->frames;
-    if (job->no_memory)
+    job->no_memory = (!job->match && !SCAN_SILENT_MATCH)
+        || (!job->touched && !SCAN_SILENT_TOUCHED)
+        || (!job->frames && !SCAN_SILENT_FRAMES);
+    if (!job->match || !job->touched || !job->frames)
         return (false);
     while (i < count) {
         job->match[i] = SCAN_UNKNOWN;

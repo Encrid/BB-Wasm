@@ -17,7 +17,7 @@ static void check_all(scan_job_t *job)
         if (job->broken)
             scan_refuse(&job->m, "its function", job->m.imported + f,
                 "holds code that the check cannot read");
-        else if (job->touched[f] && job->match[f] < 0)
+        else if (job->touched[f] && job->match[f] < 0 && !SCAN_NO_REACH)
             scan_refuse(&job->m, "its function", job->m.imported + f,
                 "reaches a memory of Bridge outside the accessors");
         f++;

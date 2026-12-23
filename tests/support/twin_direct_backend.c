@@ -9,14 +9,15 @@
 #include "os.h"
 #include "twin_direct.h"
 
-static const backend_setting_t TWIN_WASM[7] = {
+static const backend_setting_t TWIN_WASM[8] = {
     { .key = "reservation", .kind = BACKEND_INT, .v = { .i = 1ll << 32 } },
     { .key = "guard", .kind = BACKEND_INT, .v = { .i = 32 << 20 } },
     { .key = "max_wasm_stack", .kind = BACKEND_INT, .v = { .i = 512 << 10 } },
     { .key = "stack_margin", .kind = BACKEND_INT, .v = { .i = 64 << 10 } },
     { .key = "watchdog_stack", .kind = BACKEND_INT, .v = { .i = 64 << 10 } },
     { .key = "opt_level", .kind = BACKEND_STRING, .v = { .s = "speed" } },
-    { .key = "parallel_compilation", .kind = BACKEND_BOOL, .v = { .b = false } }
+    { .key = "parallel_compilation", .kind = BACKEND_BOOL, .v = { .b = false } },
+    { .key = "cut_unsaid", .kind = BACKEND_STRING, .v = { .s = "WASM_CUT_HEADER_ANY" } }
 };
 
 static void *read_module(const char *path, size_t *len)
@@ -50,13 +51,13 @@ int twin_direct_open(twin_direct_t *t, twin_use_t use, backend_err_t *err)
 {
     const char *paths[] = { "twin-check", "twin-check", "twin-rows",
         "twin-rows-blind" };
+    bool blind = use == TWIN_HEADERS_BLIND;
     backend_source_t source = {};
     char path[256];
 
     snprintf(path, sizeof(path), "%s/%s.wasm", MODULE_DIR, paths[use]);
-    t->lib = backend_open(use == TWIN_HEADERS_BLIND ? BACKEND_BLIND_PATH
-        : BACKEND_PATH, &t->api, err);
-    t->be = t->lib ? t->api.backend_create(TWIN_WASM, 7, err) : nullptr;
+    t->lib = backend_open(blind ? BACKEND_CUT_PATH : BACKEND_PATH, &t->api, err);
+    t->be = t->lib ? t->api.backend_create(TWIN_WASM, blind ? 8 : 7, err) : nullptr;
     t->block = t->be ? reserve(t) : nullptr;
     t->memory = t->block ? t->api.memory_adopt(t->be, t->block, TWIN_BLOCK,
         err) : nullptr;

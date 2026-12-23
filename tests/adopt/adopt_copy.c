@@ -7,15 +7,11 @@
 
 #include "adopt.h"
 
-static backend_instance_t *copy_side(adopt_t *t, backend_module_t *module,
-    uint64_t limit)
+static backend_instance_t *copy_side(adopt_t *t, backend_module_t *module)
 {
     backend_err_t err = {};
-    backend_instance_t *i = t->api.instance_create(module, nullptr, 0, &err);
 
-    if (i && limit)
-        t->api.instance_set_memory_limit(i, limit);
-    return (i);
+    return (t->api.instance_create(module, nullptr, 0, &err));
 }
 
 static void copy_end(adopt_t *t, backend_instance_t *from,
@@ -28,29 +24,6 @@ static void copy_end(adopt_t *t, backend_instance_t *from,
 }
 
 /*
-** The module grows its own memory to 4 pages in init. A worker of a limit of
-** 1 page cannot hold the copy, and a worker of a limit of 1 byte cannot start.
-** With copy-roomy, the worker has no limit, and it reads the global that init
-** wrote.
-*/
-static int copy_grown(adopt_t *t, backend_copy_fn_t copy,
-    backend_module_t *module)
-{
-    backend_err_t err = {};
-    backend_instance_t *from = copy_side(t, module, 0);
-    backend_instance_t *to = copy_side(t, module, t->in.copy_limit);
-    int32_t status = -1;
-    int failed = !from || !to || adopt_run(t, from, "init", &status);
-
-    if (!failed && copy(to, from, &err))
-        printf("a copy into a worker of too little memory: %s\n", err.text);
-    else if (!failed && !adopt_run(t, to, "read", &status))
-        printf("a copy into a worker of enough memory: it reads %d\n", status);
-    copy_end(t, from, to);
-    return (failed);
-}
-
-/*
 ** An instance that has had no call has the state of a new instance, so the
 ** copy does nothing. With copy-ran, init runs first, and the worker reads the
 ** global that init wrote. The line is the same in both runs.
@@ -59,8 +32,8 @@ static int copy_unrun(adopt_t *t, backend_copy_fn_t copy,
     backend_module_t *module)
 {
     backend_err_t err = {};
-    backend_instance_t *from = copy_side(t, module, 0);
-    backend_instance_t *to = copy_side(t, module, 0);
+    backend_instance_t *from = copy_side(t, module);
+    backend_instance_t *to = copy_side(t, module);
     int32_t status = -1;
     int failed = !from || !to
         || (t->in.copy_ran && adopt_run(t, from, "init", &status));
@@ -83,8 +56,8 @@ static int copy_global(adopt_t *t, backend_copy_fn_t copy)
 {
     backend_err_t err = {};
     backend_module_t *module = adopt_compile(t, t->in.copy_module, 0, &err);
-    backend_instance_t *from = module ? copy_side(t, module, 0) : nullptr;
-    backend_instance_t *to = module ? copy_side(t, module, 0) : nullptr;
+    backend_instance_t *from = module ? copy_side(t, module) : nullptr;
+    backend_instance_t *to = module ? copy_side(t, module) : nullptr;
     int32_t status = -1;
     int failed = !from || !to || adopt_run(t, from, "init", &status)
         || copy(to, from, &err) || adopt_run(t, to, "read", &status);
@@ -104,8 +77,8 @@ int adopt_check_copy(adopt_t *t)
     backend_err_t err = {};
     backend_module_t *module = adopt_compile(t, MODULE_DIR "/copy-grow.wasm",
         0, &err);
-    int failed = !copy || !module || copy_grown(t, copy, module)
-        || copy_unrun(t, copy, module) || copy_global(t, copy);
+    int failed = !copy || !module || copy_unrun(t, copy, module)
+        || copy_global(t, copy);
 
     if (module)
         t->api.module_destroy(module);

@@ -42,9 +42,6 @@
     #if defined(WASM_CUT_SETTING_FLAG_FIELD) && !defined(TEST_BUILD)
         #error "WASM_CUT_SETTING_FLAG_FIELD is a cut of a test build only"
     #endif
-    #if defined(WASM_CUT_HEADER_SIZE) && !defined(TEST_BUILD)
-        #error "WASM_CUT_HEADER_SIZE is a cut of a test build only"
-    #endif
     #if defined(WASM_CUT_NO_TIME_BACK) && !defined(TEST_BUILD)
         #error "WASM_CUT_NO_TIME_BACK is a cut of a test build only"
     #endif
@@ -78,7 +75,205 @@
     #if defined(WASM_CUT_NO_REASON) && !defined(TEST_BUILD)
         #error "WASM_CUT_NO_REASON is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_METER) && !defined(TEST_BUILD)
+        #error "WASM_CUT_METER is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_REFILL) && !defined(TEST_BUILD)
+        #error "WASM_CUT_REFILL is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_TIMEOUT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_TIMEOUT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_WATCH) && !defined(TEST_BUILD)
+        #error "WASM_CUT_WATCH is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_GIVEN_LEN) && !defined(TEST_BUILD)
+        #error "WASM_CUT_GIVEN_LEN is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_EXPORT_FIND) && !defined(TEST_BUILD)
+        #error "WASM_CUT_EXPORT_FIND is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_LEVEL_NONE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_LEVEL_NONE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_LEVEL_SIZE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_LEVEL_SIZE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_START) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_START is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_START_EDGE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_START_EDGE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_GROW) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_GROW is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_GROW_EDGE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_GROW_EDGE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_STACK_FIXED) && !defined(TEST_BUILD)
+        #error "WASM_CUT_STACK_FIXED is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORT_MEMORY) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORT_MEMORY is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORT_FUNC) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORT_FUNC is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORT_FIELD) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORT_FIELD is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORT_LIST) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORT_LIST is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORT_MAX) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORT_MAX is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORT_COUNT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORT_COUNT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SHAPE_PARAMS) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SHAPE_PARAMS is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SHAPE_RESULT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SHAPE_RESULT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NO_EXPORT_TEXT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_EXPORT_TEXT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_MEMORY_LIMIT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_MEMORY_LIMIT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_MEMORIES) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_MEMORIES is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_TABLES) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_TABLES is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_TRAP) && !defined(TEST_BUILD)
+        #error "WASM_CUT_TRAP is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORT_OTHER) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORT_OTHER is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_ANSWER_UNKNOWN) && !defined(TEST_BUILD)
+        #error "WASM_CUT_ANSWER_UNKNOWN is a cut of a test build only"
+    #endif
 
+    #if defined(WASM_CUT_SAY_CREATE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_CREATE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_EVENT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_EVENT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_MUTEX) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_MUTEX is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_THREAD) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_THREAD is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_ADOPT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_ADOPT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_MODULE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_MODULE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_INSTANCE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_INSTANCE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_DEFINE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_DEFINE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_OWN) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_OWN is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SAY_RESERVE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SAY_RESERVE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_COMMIT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_COMMIT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_STACK_LEFT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_STACK_LEFT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_MARGIN_EDGE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_MARGIN_EDGE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_HEADER_ANY) && !defined(TEST_BUILD)
+        #error "WASM_CUT_HEADER_ANY is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_HEADER_148) && !defined(TEST_BUILD)
+        #error "WASM_CUT_HEADER_148 is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_HEADER_152) && !defined(TEST_BUILD)
+        #error "WASM_CUT_HEADER_152 is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_HEADER_LATE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_HEADER_LATE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_BARE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_BARE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_FIND_PRIVATE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_FIND_PRIVATE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_IMPORTS_PRIVATE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_IMPORTS_PRIVATE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NULL_TEXT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NULL_TEXT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NULL_PRIVATE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NULL_PRIVATE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NAMESPACE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NAMESPACE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_TWICE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_TWICE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_TYPE_I32) && !defined(TEST_BUILD)
+        #error "WASM_CUT_TYPE_I32 is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_TYPE_I64) && !defined(TEST_BUILD)
+        #error "WASM_CUT_TYPE_I64 is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SIG_PARAMS) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SIG_PARAMS is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_FIELD) && !defined(TEST_BUILD)
+        #error "WASM_CUT_FIELD is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NS) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NS is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_DEFINE_SKIP) && !defined(TEST_BUILD)
+        #error "WASM_CUT_DEFINE_SKIP is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_BLOCK) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_BLOCK is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_GIVE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_GIVE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_TRAP_REASON) && !defined(TEST_BUILD)
+        #error "WASM_CUT_TRAP_REASON is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SHAPE_GUARD) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SHAPE_GUARD is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_COPY_GROW) && !defined(TEST_BUILD)
+        #error "WASM_CUT_COPY_GROW is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_COPY_START) && !defined(TEST_BUILD)
+        #error "WASM_CUT_COPY_START is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_COPY_GLOBAL) && !defined(TEST_BUILD)
+        #error "WASM_CUT_COPY_GLOBAL is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_LOWER_ALL) && !defined(TEST_BUILD)
+        #error "WASM_CUT_LOWER_ALL is a cut of a test build only"
+    #endif
     #include <wasm.h>
     #include <wasmtime.h>
 
@@ -88,126 +283,364 @@
 
     #ifdef WASM_CUT_NO_RESTORE
 constexpr bool WASM_NO_RESTORE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_RESTORE;
     #else
 constexpr bool WASM_NO_RESTORE = false;
     #endif
     #ifdef WASM_CUT_NO_LOWER
 constexpr bool WASM_NO_LOWER = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_LOWER;
     #else
 constexpr bool WASM_NO_LOWER = false;
     #endif
     #ifdef WASM_CUT_STACK_OLD
 constexpr bool WASM_STACK_OLD = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_STACK_OLD;
     #else
 constexpr bool WASM_STACK_OLD = false;
     #endif
     #ifdef WASM_CUT_SAVE_ONCE
 constexpr bool WASM_SAVE_ONCE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SAVE_ONCE;
     #else
 constexpr bool WASM_SAVE_ONCE = false;
     #endif
     #ifdef WASM_CUT_SETTING_KEY_TEXT
 constexpr bool WASM_NO_KEY_TEXT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_KEY_TEXT;
     #else
 constexpr bool WASM_NO_KEY_TEXT = false;
     #endif
     #ifdef WASM_CUT_SETTING_KIND
 constexpr bool WASM_NO_KIND = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_KIND;
     #else
 constexpr bool WASM_NO_KIND = false;
     #endif
     #ifdef WASM_CUT_SETTING_RANGE
 constexpr bool WASM_NO_RANGE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_RANGE;
     #else
 constexpr bool WASM_NO_RANGE = false;
     #endif
     #ifdef WASM_CUT_SETTING_STACK_LEAST
 constexpr bool WASM_NO_STACK_LEAST = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_STACK_LEAST;
     #else
 constexpr bool WASM_NO_STACK_LEAST = false;
     #endif
     #ifdef WASM_CUT_SETTING_EDGE
 constexpr bool WASM_NO_EDGE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_EDGE;
     #else
 constexpr bool WASM_NO_EDGE = false;
     #endif
     #ifdef WASM_CUT_SETTING_LEVEL
 constexpr bool WASM_NO_LEVEL = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_LEVEL;
     #else
 constexpr bool WASM_NO_LEVEL = false;
     #endif
     #ifdef WASM_CUT_SETTING_UNSET_TEXT
 constexpr bool WASM_NO_UNSET_TEXT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_UNSET_TEXT;
     #else
 constexpr bool WASM_NO_UNSET_TEXT = false;
     #endif
     #ifdef WASM_CUT_SETTING_FLAG_FIELD
 constexpr bool WASM_NO_FLAG_FIELD = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_FLAG_FIELD;
     #else
 constexpr bool WASM_NO_FLAG_FIELD = false;
     #endif
-    #ifdef WASM_CUT_HEADER_SIZE
-constexpr bool WASM_ANY_HEADER = true;
-    #else
-constexpr bool WASM_ANY_HEADER = false;
-    #endif
     #ifdef WASM_CUT_NO_TIME_BACK
 constexpr bool WASM_NO_TIME_BACK = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_TIME_BACK;
     #else
 constexpr bool WASM_NO_TIME_BACK = false;
     #endif
     #ifdef WASM_CUT_NO_WATCH_BACK
 constexpr bool WASM_NO_WATCH_BACK = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_WATCH_BACK;
     #else
 constexpr bool WASM_NO_WATCH_BACK = false;
     #endif
     #ifdef WASM_CUT_NO_TIME_MIN
 constexpr bool WASM_NO_TIME_MIN = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_TIME_MIN;
     #else
 constexpr bool WASM_NO_TIME_MIN = false;
     #endif
     #ifdef WASM_CUT_NO_FUEL_BACK
 constexpr bool WASM_NO_FUEL_BACK = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_FUEL_BACK;
     #else
 constexpr bool WASM_NO_FUEL_BACK = false;
     #endif
     #ifdef WASM_CUT_NO_FUEL_MIN
 constexpr bool WASM_NO_FUEL_MIN = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_FUEL_MIN;
     #else
 constexpr bool WASM_NO_FUEL_MIN = false;
     #endif
     #ifdef WASM_CUT_NO_CHARGE
 constexpr bool WASM_NO_CHARGE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_CHARGE;
     #else
 constexpr bool WASM_NO_CHARGE = false;
     #endif
     #ifdef WASM_CUT_WORK_NOW
 constexpr bool WASM_WORK_NOW = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_WORK_NOW;
     #else
 constexpr bool WASM_WORK_NOW = false;
     #endif
     #ifdef WASM_CUT_NO_PAYER
 constexpr bool WASM_NO_PAYER = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_PAYER;
     #else
 constexpr bool WASM_NO_PAYER = false;
     #endif
     #ifdef WASM_CUT_ANY_EPOCH
 constexpr bool WASM_ANY_EPOCH = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ANY_EPOCH;
     #else
 constexpr bool WASM_ANY_EPOCH = false;
     #endif
     #ifdef WASM_CUT_OWN_THREAD
 constexpr bool WASM_OWN_THREAD = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_OWN_THREAD;
     #else
 constexpr bool WASM_OWN_THREAD = false;
     #endif
     #ifdef WASM_CUT_NO_REASON
-constexpr bool WASM_NO_REASON = true;
+constexpr bool WASM_NO_CHECK_TEXT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_CHECK_TEXT;
     #else
-constexpr bool WASM_NO_REASON = false;
+constexpr bool WASM_NO_CHECK_TEXT = false;
+    #endif
+    #ifdef WASM_CUT_METER
+constexpr bool WASM_NO_METER = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_METER;
+    #else
+constexpr bool WASM_NO_METER = false;
+    #endif
+    #ifdef WASM_CUT_REFILL
+constexpr bool WASM_NO_REFILL = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_REFILL;
+    #else
+constexpr bool WASM_NO_REFILL = false;
+    #endif
+    #ifdef WASM_CUT_TIMEOUT
+constexpr bool WASM_NO_TIMEOUT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_TIMEOUT;
+    #else
+constexpr bool WASM_NO_TIMEOUT = false;
+    #endif
+    #ifdef WASM_CUT_WATCH
+constexpr bool WASM_NO_WATCH = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_WATCH;
+    #else
+constexpr bool WASM_NO_WATCH = false;
+    #endif
+    #ifdef WASM_CUT_GIVEN_LEN
+constexpr bool WASM_NO_GIVEN_LEN = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_GIVEN_LEN;
+    #else
+constexpr bool WASM_NO_GIVEN_LEN = false;
+    #endif
+    #ifdef WASM_CUT_EXPORT_FIND
+constexpr bool WASM_NO_EXPORT_FIND = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_EXPORT_FIND;
+    #else
+constexpr bool WASM_NO_EXPORT_FIND = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_LEVEL_NONE
+constexpr bool WASM_NO_LEVEL_NONE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_LEVEL_NONE;
+    #else
+constexpr bool WASM_NO_LEVEL_NONE = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_LEVEL_SIZE
+constexpr bool WASM_NO_LEVEL_SIZE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_LEVEL_SIZE;
+    #else
+constexpr bool WASM_NO_LEVEL_SIZE = false;
+    #endif
+    #ifdef WASM_CUT_OWN_START
+constexpr bool WASM_NO_OWN_START = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_OWN_START;
+    #else
+constexpr bool WASM_NO_OWN_START = false;
+    #endif
+    #ifdef WASM_CUT_OWN_START_EDGE
+constexpr bool WASM_OWN_START_EDGE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_OWN_START_EDGE;
+    #else
+constexpr bool WASM_OWN_START_EDGE = false;
+    #endif
+    #ifdef WASM_CUT_OWN_GROW
+constexpr bool WASM_NO_OWN_GROW = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_OWN_GROW;
+    #else
+constexpr bool WASM_NO_OWN_GROW = false;
+    #endif
+    #ifdef WASM_CUT_OWN_GROW_EDGE
+constexpr bool WASM_OWN_GROW_EDGE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_OWN_GROW_EDGE;
+    #else
+constexpr bool WASM_OWN_GROW_EDGE = false;
+    #endif
+    #ifdef WASM_CUT_STACK_FIXED
+constexpr bool WASM_STACK_FIXED = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_STACK_FIXED;
+    #else
+constexpr bool WASM_STACK_FIXED = false;
+    #endif
+    #ifdef WASM_CUT_IMPORT_MEMORY
+constexpr bool WASM_IMPORT_NO_MEMORY = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_IMPORT_NO_MEMORY;
+    #else
+constexpr bool WASM_IMPORT_NO_MEMORY = false;
+    #endif
+    #ifdef WASM_CUT_IMPORT_FUNC
+constexpr bool WASM_IMPORT_FUNC_MEMORY = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_IMPORT_FUNC_MEMORY;
+    #else
+constexpr bool WASM_IMPORT_FUNC_MEMORY = false;
+    #endif
+    #ifdef WASM_CUT_IMPORT_FIELD
+constexpr bool WASM_IMPORT_FIELD_NS = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_IMPORT_FIELD_NS;
+    #else
+constexpr bool WASM_IMPORT_FIELD_NS = false;
+    #endif
+    #ifdef WASM_CUT_IMPORT_LIST
+constexpr bool WASM_IMPORT_NO_LIST = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_IMPORT_NO_LIST;
+    #else
+constexpr bool WASM_IMPORT_NO_LIST = false;
+    #endif
+    #ifdef WASM_CUT_IMPORT_MAX
+constexpr bool WASM_IMPORT_NO_MAX = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_IMPORT_NO_MAX;
+    #else
+constexpr bool WASM_IMPORT_NO_MAX = false;
+    #endif
+    #ifdef WASM_CUT_IMPORT_COUNT
+constexpr bool WASM_IMPORT_COUNT_LISTED = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_IMPORT_COUNT_LISTED;
+    #else
+constexpr bool WASM_IMPORT_COUNT_LISTED = false;
+    #endif
+    #ifdef WASM_CUT_SHAPE_PARAMS
+constexpr bool WASM_ANY_PARAMS = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ANY_PARAMS;
+    #else
+constexpr bool WASM_ANY_PARAMS = false;
+    #endif
+    #ifdef WASM_CUT_SHAPE_RESULT
+constexpr bool WASM_ANY_RESULT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ANY_RESULT;
+    #else
+constexpr bool WASM_ANY_RESULT = false;
+    #endif
+    #ifdef WASM_CUT_NO_EXPORT_TEXT
+constexpr bool WASM_NO_EXPORT_TEXT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_EXPORT_TEXT;
+    #else
+constexpr bool WASM_NO_EXPORT_TEXT = false;
+    #endif
+    #ifdef WASM_CUT_MEMORY_LIMIT
+constexpr bool WASM_NO_MEMORY_LIMIT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_MEMORY_LIMIT;
+    #else
+constexpr bool WASM_NO_MEMORY_LIMIT = false;
+    #endif
+    #ifdef WASM_CUT_OWN_MEMORIES
+constexpr bool WASM_NO_MEMORY_COUNT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_MEMORY_COUNT;
+    #else
+constexpr bool WASM_NO_MEMORY_COUNT = false;
+    #endif
+    #ifdef WASM_CUT_OWN_TABLES
+constexpr bool WASM_NO_TABLE_COUNT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_TABLE_COUNT;
+    #else
+constexpr bool WASM_NO_TABLE_COUNT = false;
+    #endif
+    #ifdef WASM_CUT_TRAP
+constexpr bool WASM_NO_TRAP = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_TRAP;
+    #else
+constexpr bool WASM_NO_TRAP = false;
+    #endif
+    #ifdef WASM_CUT_IMPORT_OTHER
+constexpr bool WASM_OTHER_AS_FUNC = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_OTHER_AS_FUNC;
+    #else
+constexpr bool WASM_OTHER_AS_FUNC = false;
+    #endif
+    #ifdef WASM_CUT_ANSWER_UNKNOWN
+constexpr bool WASM_ANSWER_UNKNOWN = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ANSWER_UNKNOWN;
+    #else
+constexpr bool WASM_ANSWER_UNKNOWN = false;
     #endif
 
 constexpr uint32_t WASM_PAGE = 65'536;
+constexpr size_t WASM_BASE_STACK = 524'288;
 
 constexpr uint64_t WASM_FAR = (uint64_t)1 << 62;
 constexpr uint64_t WASM_RETICK = 1'000'000;
@@ -367,6 +800,11 @@ void wasm_mend_stack(backend_instance_t *i);
 
 int wasm_read_settings(wasm_settings_t *s, const backend_setting_t *settings,
     uint32_t count, backend_err_t *err);
+    #ifdef TEST_BUILD
+int wasm_cut_pick(const char *name, char *text, size_t room);
+int wasm_cut_take(const backend_setting_t *settings, uint32_t *count,
+    backend_err_t *err);
+    #endif
 
 wasmtime_error_t *wasm_make_own(const backend_t *b, size_t minimum,
     wasmtime_linear_memory_t *ret);
@@ -399,5 +837,272 @@ BACKEND_EXPORT void instance_set_work_limit(backend_instance_t *i,
     uint64_t units);
 
 void wasm_find_func(backend_instance_t *i, backend_func_t *f);
+
+    #ifdef WASM_CUT_SAY_CREATE
+constexpr bool WASM_SILENT_CREATE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_CREATE;
+    #else
+constexpr bool WASM_SILENT_CREATE = false;
+    #endif
+    #ifdef WASM_CUT_SAY_EVENT
+constexpr bool WASM_SILENT_EVENT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_EVENT;
+    #else
+constexpr bool WASM_SILENT_EVENT = false;
+    #endif
+    #ifdef WASM_CUT_SAY_MUTEX
+constexpr bool WASM_SILENT_MUTEX = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_MUTEX;
+    #else
+constexpr bool WASM_SILENT_MUTEX = false;
+    #endif
+    #ifdef WASM_CUT_SAY_THREAD
+constexpr bool WASM_SILENT_THREAD = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_THREAD;
+    #else
+constexpr bool WASM_SILENT_THREAD = false;
+    #endif
+    #ifdef WASM_CUT_SAY_ADOPT
+constexpr bool WASM_SILENT_ADOPT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_ADOPT;
+    #else
+constexpr bool WASM_SILENT_ADOPT = false;
+    #endif
+    #ifdef WASM_CUT_SAY_MODULE
+constexpr bool WASM_SILENT_MODULE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_MODULE;
+    #else
+constexpr bool WASM_SILENT_MODULE = false;
+    #endif
+    #ifdef WASM_CUT_SAY_INSTANCE
+constexpr bool WASM_SILENT_INSTANCE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_INSTANCE;
+    #else
+constexpr bool WASM_SILENT_INSTANCE = false;
+    #endif
+    #ifdef WASM_CUT_SAY_DEFINE
+constexpr bool WASM_SILENT_DEFINE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_DEFINE;
+    #else
+constexpr bool WASM_SILENT_DEFINE = false;
+    #endif
+    #ifdef WASM_CUT_SAY_OWN
+constexpr bool WASM_SILENT_OWN = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_OWN;
+    #else
+constexpr bool WASM_SILENT_OWN = false;
+    #endif
+    #ifdef WASM_CUT_SAY_RESERVE
+constexpr bool WASM_SILENT_RESERVE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_SILENT_RESERVE;
+    #else
+constexpr bool WASM_SILENT_RESERVE = false;
+    #endif
+    #ifdef WASM_CUT_COMMIT
+constexpr bool WASM_NO_COMMIT_CHECK = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_COMMIT_CHECK;
+    #else
+constexpr bool WASM_NO_COMMIT_CHECK = false;
+    #endif
+    #ifdef WASM_CUT_STACK_LEFT
+constexpr bool WASM_NO_STACK_LEFT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_STACK_LEFT;
+    #else
+constexpr bool WASM_NO_STACK_LEFT = false;
+    #endif
+    #ifdef WASM_CUT_MARGIN_EDGE
+constexpr bool WASM_MARGIN_EDGE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_MARGIN_EDGE;
+    #else
+constexpr bool WASM_MARGIN_EDGE = false;
+    #endif
+    #ifdef WASM_CUT_HEADER_ANY
+constexpr bool WASM_HEADER_ANY = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_HEADER_ANY;
+    #else
+constexpr bool WASM_HEADER_ANY = false;
+    #endif
+    #ifdef WASM_CUT_HEADER_148
+constexpr bool WASM_NO_HEADER_148 = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_HEADER_148;
+    #else
+constexpr bool WASM_NO_HEADER_148 = false;
+    #endif
+    #ifdef WASM_CUT_HEADER_152
+constexpr bool WASM_NO_HEADER_152 = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_HEADER_152;
+    #else
+constexpr bool WASM_NO_HEADER_152 = false;
+    #endif
+    #ifdef WASM_CUT_HEADER_LATE
+constexpr bool WASM_HEADER_LATE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_HEADER_LATE;
+    #else
+constexpr bool WASM_HEADER_LATE = false;
+    #endif
+    #ifdef WASM_CUT_BARE
+constexpr bool WASM_NO_BARE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_BARE;
+    #else
+constexpr bool WASM_NO_BARE = false;
+    #endif
+    #ifdef WASM_CUT_FIND_PRIVATE
+constexpr bool WASM_NO_FIND_PRIVATE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_FIND_PRIVATE;
+    #else
+constexpr bool WASM_NO_FIND_PRIVATE = false;
+    #endif
+    #ifdef WASM_CUT_IMPORTS_PRIVATE
+constexpr bool WASM_ALL_PRIVATE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ALL_PRIVATE;
+    #else
+constexpr bool WASM_ALL_PRIVATE = false;
+    #endif
+    #ifdef WASM_CUT_NULL_TEXT
+constexpr bool WASM_NO_NULL_TEXT = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_NULL_TEXT;
+    #else
+constexpr bool WASM_NO_NULL_TEXT = false;
+    #endif
+    #ifdef WASM_CUT_NULL_PRIVATE
+constexpr bool WASM_NO_NULL_PRIVATE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_NULL_PRIVATE;
+    #else
+constexpr bool WASM_NO_NULL_PRIVATE = false;
+    #endif
+    #ifdef WASM_CUT_NAMESPACE
+constexpr bool WASM_NO_NAMESPACE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_NAMESPACE;
+    #else
+constexpr bool WASM_NO_NAMESPACE = false;
+    #endif
+    #ifdef WASM_CUT_TWICE
+constexpr bool WASM_NO_TWICE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_TWICE;
+    #else
+constexpr bool WASM_NO_TWICE = false;
+    #endif
+    #ifdef WASM_CUT_TYPE_I32
+constexpr bool WASM_TYPE_NO_I32 = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_TYPE_NO_I32;
+    #else
+constexpr bool WASM_TYPE_NO_I32 = false;
+    #endif
+    #ifdef WASM_CUT_TYPE_I64
+constexpr bool WASM_TYPE_NO_I64 = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_TYPE_NO_I64;
+    #else
+constexpr bool WASM_TYPE_NO_I64 = false;
+    #endif
+    #ifdef WASM_CUT_SIG_PARAMS
+constexpr bool WASM_NO_SIG_PARAMS = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_SIG_PARAMS;
+    #else
+constexpr bool WASM_NO_SIG_PARAMS = false;
+    #endif
+    #ifdef WASM_CUT_FIELD
+constexpr bool WASM_NO_FIELD = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_FIELD;
+    #else
+constexpr bool WASM_NO_FIELD = false;
+    #endif
+    #ifdef WASM_CUT_NS
+constexpr bool WASM_NO_NS = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_NS;
+    #else
+constexpr bool WASM_NO_NS = false;
+    #endif
+    #ifdef WASM_CUT_DEFINE_SKIP
+constexpr bool WASM_DEFINE_SKIP = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_DEFINE_SKIP;
+    #else
+constexpr bool WASM_DEFINE_SKIP = false;
+    #endif
+    #ifdef WASM_CUT_OWN_BLOCK
+constexpr bool WASM_OWN_BLOCK = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_OWN_BLOCK;
+    #else
+constexpr bool WASM_OWN_BLOCK = false;
+    #endif
+    #ifdef WASM_CUT_GIVE
+constexpr bool WASM_NO_GIVE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_GIVE;
+    #else
+constexpr bool WASM_NO_GIVE = false;
+    #endif
+    #ifdef WASM_CUT_TRAP_REASON
+constexpr bool WASM_NO_REASON = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_REASON;
+    #else
+constexpr bool WASM_NO_REASON = false;
+    #endif
+    #ifdef WASM_CUT_SHAPE_GUARD
+constexpr bool WASM_NO_SHAPE_GUARD = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_SHAPE_GUARD;
+    #else
+constexpr bool WASM_NO_SHAPE_GUARD = false;
+    #endif
+    #ifdef WASM_CUT_COPY_GROW
+constexpr bool WASM_NO_COPY_GROW = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_COPY_GROW;
+    #else
+constexpr bool WASM_NO_COPY_GROW = false;
+    #endif
+    #ifdef WASM_CUT_COPY_START
+constexpr bool WASM_NO_COPY_START = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_COPY_START;
+    #else
+constexpr bool WASM_NO_COPY_START = false;
+    #endif
+    #ifdef WASM_CUT_COPY_GLOBAL
+constexpr bool WASM_NO_COPY_GLOBAL = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_COPY_GLOBAL;
+    #else
+constexpr bool WASM_NO_COPY_GLOBAL = false;
+    #endif
+    #ifdef WASM_CUT_LOWER_ALL
+constexpr bool WASM_LOWER_ALL = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_LOWER_ALL;
+    #else
+constexpr bool WASM_LOWER_ALL = false;
+    #endif
 
 #endif

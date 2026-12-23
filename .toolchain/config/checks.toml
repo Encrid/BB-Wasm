@@ -14,6 +14,11 @@ rule = "F5"
 path = "src/wasm_adopted.c:make_memory"
 why = "wasmtime fixes the signature of its linear-memory create callback."
 
+[[style.exception]]
+rule = "G4"
+path = "src/wasm_*.h"
+why = "Only a test build declares the constant of a cut as a variable, which its cut build sets at run time. The shipped build keeps each one constexpr: docs/intern/wasm_stack.c.md."
+
 [[branches.exception]]
 path = "src/wasm_adopted.c"
 line = 17

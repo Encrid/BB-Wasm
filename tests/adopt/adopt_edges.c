@@ -4,7 +4,6 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdio.h>
-#include <string.h>
 
 #include "adopt.h"
 
@@ -178,63 +177,6 @@ static int edge_three(adopt_t *t)
         !i, &err));
 }
 
-/*
-** An instance gets no memory. copy-grow imports no private memory, so it is
-** made with none. With plain-private, the module imports one, and is refused.
-*/
-static int edge_plain(adopt_t *t)
-{
-    backend_err_t err = {};
-    backend_module_t *module = adopt_compile(t, t->in.plain_module, 0, &err);
-    backend_instance_t *i = nullptr;
-
-    if (!module)
-        return (adopt_fail("%s did not compile: %s", t->in.plain_module,
-            err.text));
-    i = t->api.instance_create(module, nullptr, 0, &err);
-    printf("a module lent no private memory: %s\n", i ? "made" : err.text);
-    if (i)
-        t->api.instance_destroy(i);
-    t->api.module_destroy(module);
-    return (0);
-}
-
-/*
-** Runs init, then fall, which traps, then after. The export __stack_pointer
-** of stack-func is a function, and the module has no mutable global, so after
-** still runs. stack-globals also has a mutable global that it does not export,
-** and stack-immutable exports an immutable one as __stack_pointer: the backend
-** refuses each call after the trap. init of stack-moved moves the stack
-** pointer from 1024 to 960 for good, and fall moves it to 900: after gives
-** the stack pointer that the backend puts back.
-*/
-static int edge_stack(adopt_t *t)
-{
-    backend_err_t err = {};
-    backend_module_t *module = adopt_compile(t, t->in.stack_module, 0, &err);
-    backend_instance_t *i = nullptr;
-    int32_t status = -1;
-
-    if (!module)
-        return (adopt_fail("%s did not compile: %s", t->in.stack_module,
-            err.text));
-    i = t->api.instance_create(module, nullptr, 0, &err);
-    if (!i) {
-        t->api.module_destroy(module);
-        return (adopt_fail("%s made no instance: %s", t->in.stack_module,
-            err.text));
-    }
-    (void)adopt_run(t, i, "init", &status);
-    (void)adopt_run(t, i, "fall", &status);
-    if (adopt_run(t, i, "after", &status))
-        printf("a call after a trap: %s\n", t->err.text);
-    else
-        printf("a call after a trap: it gives %d\n", status);
-    t->api.instance_destroy(i);
-    t->api.module_destroy(module);
-    return (0);
-}
-
 static int edge_no_err(adopt_t *t, backend_instance_t *one)
 {
     if (t->api.instance_get_func(one, "missing", nullptr))
@@ -248,7 +190,5 @@ int adopt_check_edges(adopt_t *t, backend_instance_t *one)
     return (edge_keyless(t) || edge_wide(t) || edge_source(t)
         || edge_adopt_bad(t) || edge_imports(t) || edge_unmetered(t, one)
         || edge_own_grow(t) || edge_exports(t) || edge_trap(t)
-        || edge_trap_silent(t) || edge_three(t) || edge_plain(t)
-        || edge_stack(t)
-        || edge_no_err(t, one));
+        || edge_trap_silent(t) || edge_three(t) || edge_no_err(t, one));
 }

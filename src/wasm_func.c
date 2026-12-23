@@ -18,7 +18,8 @@ static const wasm_exporttype_t *find_export(const backend_module_t *m,
 
     while (k < m->exports.size) {
         at = wasm_exporttype_name(m->exports.data[k]);
-        if (at->size == len && !memcmp(at->data, name, len))
+        if (!WASM_NO_EXPORT_FIND && at->size == len
+            && !memcmp(at->data, name, len))
             return (m->exports.data[k]);
         k++;
     }
@@ -28,9 +29,10 @@ static const wasm_exporttype_t *find_export(const backend_module_t *m,
 static bool is_shaped(const wasm_functype_t *ty)
 {
     const wasm_valtype_vec_t *results = wasm_functype_results(ty);
+    bool params = WASM_ANY_PARAMS || !wasm_functype_params(ty)->size;
 
-    return (!wasm_functype_params(ty)->size && results->size == 1
-        && wasm_valtype_kind(results->data[0]) == WASM_I32);
+    return (params && results->size == 1 && (WASM_ANY_RESULT
+        || wasm_valtype_kind(results->data[0]) == WASM_I32));
 }
 
 static int check_export(const wasm_exporttype_t *export, const char *name,
@@ -45,7 +47,7 @@ static int check_export(const wasm_exporttype_t *export, const char *name,
         return (0);
     if (!err)
         return (1);
-    if (ty)
+    if (ty || WASM_NO_EXPORT_TEXT)
         snprintf(err->text, room, "its export '%.100s' is not () -> i32", name);
     else
         snprintf(err->text, room, "no exported function '%s'", name);

@@ -30,24 +30,51 @@ clang, `zig cc` and Rust keep the stack pointer in a mutable global, so their mo
 
 ## The cuts
 
-`src/wasm_inside.h` makes a constant of each of the 6 defines in the table below, false unless the build sets the define. A define with no `TEST_BUILD` stops the build at its guard.
-Each stack cut build of `.toolchain/config/artifacts.toml` compiles `tests/cuts/wasm_stack_cut_<cut>.c`, which sets one define and `TEST_BUILD` and includes this file. The build takes each other object from the clean build. A rule case of `wasm-adopt-rules` runs each stack cut build as its false, by the path of the backend in its arguments.
+A cut turns off 1 check of the source, so that a rule case can show that it fails without that check.
+`src/wasm_inside.h` and `src/wasm_scan.h` give each cut a define, `WASM_CUT_<name>` or `SCAN_CUT_<name>`, and a constant that the source reads:
 
-The build `bridge_wasm_blind` compiles `tests/cuts/wasm_header_cut_size.c` in the same way, which includes `src/wasm_header.c`. It is the false of the rows `twin-rule-the-headers-of-seed-<S>` of the case `twin-direct`, whose input `gen-<S>b` runs `twin-direct` with it.
-The build `bridge_wasm_cut_reason` compiles `tests/cuts/wasm_check_cut_reason.c`, which includes `src/wasm_check.c`. A program of `tests/support/host.c` runs it for an input that ends in `@noreason`.
-The builds and their cuts:
+- In the shipped build, the constant has its clean value, mostly false, and the compiler drops the cut. The shipped build has no variable of a cut.
+- A define with no `TEST_BUILD` stops the build at its guard. A case compiles `tests/refused/cut_unguarded.c` and `tests/refused/cut_guarded.c`, which set each define.
+- In a build with `TEST_BUILD`, each constant is a variable that starts at its clean value: `tests/cuts/wasm_cut.c`.
 
-| Define | Build | Cut |
-| --- | --- | --- |
-| `WASM_CUT_NO_RESTORE` | `bridge_wasm_cut_restore` | No set of the global after a trap. |
-| `WASM_CUT_NO_LOWER` | `bridge_wasm_cut_lower` | No `lowered` after a trap. |
-| `WASM_CUT_STACK_OLD` | `bridge_wasm_cut_stack` | The check by name only, and a refused set is dropped. |
-| `WASM_CUT_SAVE_ONCE` | `bridge_wasm_cut_save` | One read at the first call, and not one before each call. |
-| `WASM_CUT_HEADER_SIZE` | `bridge_wasm_blind` | No check of the size of the header in `src/wasm_header.c`: each size passes. |
-| `WASM_CUT_NO_REASON` | `bridge_wasm_cut_reason` | `bridge.fail` keeps no code, so a failed check gives the text of the trap: `docs/intern/wasm_check.c.md`. |
+Each program of cuts has 1 cut build, with `TEST_BUILD` and `tests/cuts/wasm_cut.c`.
+It is `bridge_wasm_cut` for the backend, and `<program>-cut` for a rule program that links files of `src`.
+A run chooses its cut by an input, and never by a variable of the environment:
+
+- The backend takes the setting `cut`, a text, as the last of its settings: `tests/rules/cut_backend.h`. A create with no setting `cut` runs clean.
+  The setting `cut_unsaid` chooses a cut and writes no line. Only `tests/support/twin_direct_backend.c` uses it, since the rows of the twin suite are the same bytes in BB-Native.
+- A rule program takes the name of its cut as its first argument: `tests/rules/cut_main.h`.
+
+The choice gives the variable of the cut its cut value, and each other variable its clean value.
+Each choice of a cut writes the line `cut: <name>`, before each other line of the rule. The build refuses a name that is no cut with the text `it knows no cut '<name>'`.
+
+The cases of the cuts keep 4 conditions:
+
+1. The shipped build has no variable of a cut, as above.
+2. The setting `cut` refuses a name that is no cut. A row of `tests/cases/wasm.toml` checks it, and its false chooses a known cut.
+3. The false of each case of a cut names its line `cut: <name>` in `refused`. `[test] refusal` of `.toolchain/project.toml` makes each line `cut: ` a refusal, and each text `knows no cut` too. A line of a cut that no false names fails the case. Thus a false of a wrong cut, or of a name that is no cut, fails only by a refusal. A cut that changes nothing keeps the claim, and its false fails `--break`.
+4. 1 case runs `bridge_wasm_cut` with no cut on a sample of the true rows of the backend rules. Thus the cut build with no cut acts as the clean build.
+
+`test` does not need the line `cut: <name>` in the output of a false, so a rule over the case files keeps condition 3: `tests/build/cut_falses.py`.
+A false of a cut runs a cut build, names a cut word, or names a line `cut: ` in `refused`.
+Each such false must give exactly 1 cut word, a define that a guard of `src` knows, and `refused` must name only `cut: <that word>`.
+The program writes each false that breaks the rule, with the name of its case or its row. Its case adds a fake false as its false input: a cut build with no cut word, or a line of another cut.
+
+The reason is the time of the tests. A build for each cut compiled and linked the backend again, about 70 times, and each rule program again for each of its cuts. With 1 cut build for each program, `test --build` makes far fewer compiles and links.
+
+A rule case of `wasm-adopt-rules` gives the path of `bridge_wasm_cut` and the name of the cut in its false:
+
+| Define | Cut |
+| --- | --- |
+| `WASM_CUT_NO_RESTORE` | No set of the global after a trap. |
+| `WASM_CUT_NO_LOWER` | No `lowered` after a trap. |
+| `WASM_CUT_STACK_OLD` | The check by name only, and a refused set is dropped. |
+| `WASM_CUT_SAVE_ONCE` | One read at the first call, and not one before each call. |
+| `WASM_CUT_LOWER_ALL` | A trap lowers a module with no mutable global too. The rule `lower` of `wasm-adopt-rules` runs it. |
+| `WASM_CUT_NO_REASON` | `bridge.fail` keeps no code, so a failed check gives the text of the trap: `docs/intern/wasm_check.c.md`. |
 
 Thus each false runs the code of the backend, and not a copy of it in a test.
-No variable of the environment names the backend, so a true case never runs a cut build.
+No variable of the environment chooses a cut, so a true case never runs a cut.
 
 ## Functions
 

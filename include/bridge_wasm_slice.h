@@ -6,7 +6,25 @@
 #ifndef BRIDGE_WASM_SLICE_H
     #define BRIDGE_WASM_SLICE_H
 
+    #if defined(BRIDGE_SLICE_CUT_PAST) && !defined(BB_WASM_TEST_BUILD)
+        #error "BRIDGE_SLICE_CUT_PAST is a cut of a test build only"
+    #endif
+    #if defined(BRIDGE_SLICE_CUT_ZERO) && !defined(BB_WASM_TEST_BUILD)
+        #error "BRIDGE_SLICE_CUT_ZERO is a cut of a test build only"
+    #endif
+
     #include "bridge_wasm_acc.h"
+
+    #ifdef BRIDGE_SLICE_CUT_PAST
+constexpr bool BRIDGE_SLICE_NO_PAST = true;
+    #else
+constexpr bool BRIDGE_SLICE_NO_PAST = false;
+    #endif
+    #ifdef BRIDGE_SLICE_CUT_ZERO
+constexpr bool BRIDGE_SLICE_ZERO_ALL = true;
+    #else
+constexpr bool BRIDGE_SLICE_ZERO_ALL = false;
+    #endif
 
 static inline bridge_slice_t bridge_get_slice(void)
 {
@@ -18,7 +36,9 @@ static inline bridge_slice_t bridge_get_slice(void)
     packed = acc_get_own_32(BRIDGE_SLICE_AT);
     s.slice = (uint16_t)packed;
     s.slices = (uint16_t)(packed >> 16);
-    if (!s.slices || s.slice >= s.slices)
+    if (!s.slices && BRIDGE_SLICE_ZERO_ALL)
+        return ((bridge_slice_t){ 0, 1 });
+    if (!s.slices || (s.slice >= s.slices && !BRIDGE_SLICE_NO_PAST))
         return ((bridge_slice_t){ 0, 0 });
     return (s);
 }
