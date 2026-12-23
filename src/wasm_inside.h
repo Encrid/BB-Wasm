@@ -66,6 +66,15 @@
     #if defined(WASM_CUT_WORK_NOW) && !defined(TEST_BUILD)
         #error "WASM_CUT_WORK_NOW is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_NO_PAYER) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_PAYER is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_ANY_EPOCH) && !defined(TEST_BUILD)
+        #error "WASM_CUT_ANY_EPOCH is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_OWN_THREAD) && !defined(TEST_BUILD)
+        #error "WASM_CUT_OWN_THREAD is a cut of a test build only"
+    #endif
 
     #include <wasm.h>
     #include <wasmtime.h>
@@ -173,6 +182,21 @@ constexpr bool WASM_WORK_NOW = true;
     #else
 constexpr bool WASM_WORK_NOW = false;
     #endif
+    #ifdef WASM_CUT_NO_PAYER
+constexpr bool WASM_NO_PAYER = true;
+    #else
+constexpr bool WASM_NO_PAYER = false;
+    #endif
+    #ifdef WASM_CUT_ANY_EPOCH
+constexpr bool WASM_ANY_EPOCH = true;
+    #else
+constexpr bool WASM_ANY_EPOCH = false;
+    #endif
+    #ifdef WASM_CUT_OWN_THREAD
+constexpr bool WASM_OWN_THREAD = true;
+    #else
+constexpr bool WASM_OWN_THREAD = false;
+    #endif
 
 constexpr uint32_t WASM_PAGE = 65'536;
 
@@ -269,7 +293,7 @@ struct wasm_around {
     uint64_t until;
     uint64_t fuel;
     uint64_t given;
-    bool charged;
+    const wasm_around_t *payer;
     wasm_around_t *next;
     wasm_around_t *around;
 };
@@ -288,6 +312,7 @@ struct backend_instance {
     wasmtime_global_t stack;
     wasmtime_val_t stack_start;
     uint64_t deadline;
+    uint64_t until;
     uint64_t work;
     int64_t memory_limit;
     int64_t element_limit;
@@ -322,6 +347,8 @@ void wasm_disarm(backend_instance_t *i, const wasm_around_t *a);
 void wasm_take_fuel(backend_instance_t *i, wasm_around_t *a);
 void wasm_give_fuel(backend_instance_t *i, const wasm_around_t *a);
 void wasm_set_deadline(backend_instance_t *i, uint64_t until);
+wasmtime_error_t *wasm_on_epoch(wasmtime_context_t *ctx, void *data,
+    uint64_t *delta, wasmtime_update_deadline_kind_t *kind);
 void wasm_keep_stack(backend_instance_t *i);
 void wasm_save_stack(backend_instance_t *i);
 void wasm_mend_stack(backend_instance_t *i);

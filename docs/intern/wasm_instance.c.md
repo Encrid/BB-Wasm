@@ -9,6 +9,8 @@ An instance carries its own store, context and linker, and a list of the functio
 `open_store` makes the store, the context and the linker for the module's engine.
 It gives the store its first bounds with `wasm_set_limits`: no bound on a memory or a table, and one own memory: `docs/intern/wasm_limits.c.md`.
 A metered module starts with the fuel of `WASM_FUEL`; a timed module starts with a deadline that never fires until a call arms it.
+
+A timed module also gets the callback `wasm_on_epoch` for each tick: `docs/intern/wasm_fuel.c.md`.
 `give_memory` adopts an imported block into the instance and defines it on the linker by namespace and field.
 The linker does not take the extern, so `give_memory` deletes it after the definition.
 

@@ -23,12 +23,15 @@ static const char *past(const nest_step_t *s, bool drained)
 }
 
 static const char *outer_fault(const nest_step_t *s, int failed,
-    const char *text, bool drained)
+    const char *text, bool drained, uint64_t elapsed)
 {
     bool stops = s->limit == NEST_TIME || (s->limit == NEST_WORK
         && (!s->fits || drained));
     bool spent = failed > 0 && strstr(text, "all fuel consumed");
 
+    if (failed > 0 && strstr(text, "interrupt") && s->limit == NEST_TIME
+        && elapsed < s->amount)
+        return ("an outer call stopped before its own timeout");
     if (failed > 0 && strstr(text, "interrupt") && s->limit != NEST_TIME
         && nest_timed(s))
         return ("an outer call with no timeout stopped by the timeout of an "
@@ -87,14 +90,16 @@ int nest_check(nest_t *n, uint64_t seed, uint32_t k, int failed)
     bool cut_short = failed > 0 && s->limit == NEST_TIME
         && strstr(n->err.text, "interrupt");
     uint32_t j = 0;
+    nest_step_t before = *s;
 
     nest_reach(n);
     while (!fault && j < s->count) {
-        fault = inner_fault(s, &s->inner[j], j && nest_set(s), cut_short);
+        before.count = j;
+        fault = inner_fault(s, &s->inner[j], nest_set(&before), cut_short);
         text = s->inner[j++].text;
     }
     if (!fault) {
-        fault = outer_fault(s, failed, n->err.text, drained);
+        fault = outer_fault(s, failed, n->err.text, drained, n->spent);
         text = failed ? n->err.text : "it gave its result";
     }
     if (fault)

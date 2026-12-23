@@ -36,7 +36,9 @@ static void force(nest_step_t *s, uint32_t forced)
         { .limit = NEST_TIME, .amount = 4 * NEST_MS, .count = 1,
             .inner = { { .time = NEST_MS } } },
         { .limit = NEST_WORK, .amount = 200'000, .count = 1, .fits = true,
-            .inner = { { .work = NEST_TIGHT } } }
+            .inner = { { .work = NEST_TIGHT } } },
+        { .limit = NEST_WORK, .amount = 200'000, .count = 1,
+            .inner = { { .spin = true, .via = NEST_THROUGH } } }
     };
 
     *s = edges[forced % NEST_FORCED];
@@ -48,6 +50,7 @@ static void inner(nest_inner_t *in, uint64_t *rng)
 
     in->work = pick == 0 ? 0 : (pick == 1 ? NEST_TIGHT : NEST_ROOM);
     in->time = next(rng) % 2 ? (1 + next(rng) % 4) * NEST_MS : 0;
+    in->via = (enum nest_via)(next(rng) % NEST_VIAS);
 }
 
 /*
@@ -86,8 +89,12 @@ void nest_reach(nest_t *n)
     bool spin = s->count && last->spin;
     uint32_t k = 0;
 
-    while (k < s->count)
-        n->reach[NEST_INNER_SPENT] += s->inner[k++].work == NEST_TIGHT;
+    for (; k < s->count; k++) {
+        n->reach[NEST_INNER_SPENT] += s->inner[k].work == NEST_TIGHT;
+        n->reach[NEST_OTHER_SEEN] += s->inner[k].via == NEST_OTHER;
+    }
+    n->reach[NEST_THROUGH_SPIN] += s->limit == NEST_WORK && spin && !s->fits
+        && last->via == NEST_THROUGH;
     n->reach[NEST_TIME_INNER] += s->limit == NEST_TIME && s->count && !spin;
     n->reach[NEST_TIME_SPIN] += s->limit == NEST_TIME && spin;
     n->reach[NEST_WORK_SET] += s->limit == NEST_WORK && nest_set(s);

@@ -11,7 +11,7 @@ With an armed call `wait_until` sleeps until the deadline, or until the wake eve
 It remembers the interrupted call, so it does not interrupt the same call twice.
 
 When the deadline passes, `interrupt` takes the lock again. It increments the epoch of the engine only if the call that it read is still armed.
-The increment traps the running call.
+The increment reaches each store of the engine with a deadline. `wasm_on_epoch` then stops only a call past its own end: `docs/intern/wasm_fuel.c.md`.
 
 Without that check, a call can end at its deadline, and the next timed call can arm the same engine. Then a late increment traps that next call.
 A call ends with the lock, when it disarms. So the next call sets its deadline after each increment for the call before it.
@@ -27,6 +27,7 @@ The 4th call is the deadline of the init of `spinlong`. So the watchdog reads th
 
 The fixed watchdog then finds that `spinfirst` is no longer armed, and does not raise. This verdict does not depend on the time.
 The old watchdog raised, and the init of `spinlong` trapped with `interrupt`, but only if that raise came before the end of `spinlong`.
+Now `wasm_on_epoch` also lets `spinlong` go on after such a raise, since its own end is not past.
 
 The old code fails only when 2 windows hold, and each of them is a bound of time.
 
