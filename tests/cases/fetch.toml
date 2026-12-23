@@ -1,0 +1,49 @@
+code = [".toolchain/tools/fetch.py", ".toolchain/tools/shared.py", "tests/build/rules_fetch.py"]
+
+[[case]]
+name = "for each generated state of the folder of a digest and each address, shared_archive gives the archive or stops"
+run = ["{python}", "{root}/tests/build/rules_fetch.py", "{root}", "{seeds}", "{case}", "archives"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+alone = true
+claims = { status = 0 }
+rows = [
+    { name = "an archive in the shared folder with a different digest is downloaded again", in = "kept", claims = { matches = ["the archives: [0-9]+ seeds, 0 fail", "the reach of changed: [1-9][0-9]*"] }, false = "no-recheck" },
+    { name = "an archive in the shared folder is not downloaded again", in = "kept", claims = { matches = ["the archives: [0-9]+ seeds, 0 fail", "the reach of kept: [1-9][0-9]*"] }, false = "no-reuse" },
+    { name = "a download with a different digest stops", in = "kept", claims = { matches = ["the archives: [0-9]+ seeds, 0 fail", "the reach of maker: [1-9][0-9]*"] }, false = "no-maker" },
+    { name = "a download that gets all the bytes writes the archive again", in = "kept", claims = { matches = ["the archives: [0-9]+ seeds, 0 fail", "the reach of rewrite: [1-9][0-9]*", "the reach of part: [1-9][0-9]*"] }, false = "append" },
+    { name = "a download that gives no new byte stops", in = "kept", claims = { matches = ["the archives: [0-9]+ seeds, 0 fail", "the reach of stops: [1-9][0-9]*"] }, false = "no-stop" },
+    { name = "a download with a different digest removes its part file", in = "kept", claims = { matches = ["the archives: [0-9]+ seeds, 0 fail", "the reach of maker: [1-9][0-9]*"] }, false = "keep-part" },
+    { name = "a download moves its part file to the name of the archive", in = "kept", claims = { matches = ["the archives: [0-9]+ seeds, 0 fail", "the reach of fresh: [1-9][0-9]*"] }, false = "no-rename" },
+]
+
+[[case]]
+name = "for each generated list and state of the mirrors, fetch asks the stated addresses in their order and keeps only the right archive"
+run = ["{python}", "{root}/tests/build/rules_fetch.py", "{root}", "{seeds}", "{case}", "mirrors"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+alone = true
+claims = { status = 0 }
+rows = [
+    { name = "fetch downloads zig from a mirror", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of mirror: [1-9][0-9]*"] }, false = "no-mirrors" },
+    { name = "fetch downloads zig from its maker when no mirror gives it", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of fallback: [1-9][0-9]*"] }, false = "mirror-only" },
+    { name = "fetch takes the mirrors in a random order", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of order: [1-9][0-9]*"] }, false = "no-shuffle" },
+    { name = "fetch names itself to a mirror in the parameter source", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of mirror: [1-9][0-9]*"] }, false = "no-source" },
+    { name = "an archive of a mirror with a different digest is not used", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-bad: [1-9][0-9]*"] }, false = "mirror-trusted" },
+    { name = "after an archive with a different digest, the next address starts from byte 0", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-bad: [1-9][0-9]*"] }, false = "mirror-keep-bad" },
+    { name = "an error of the server of a mirror goes to the next address", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-error: [1-9][0-9]*"] }, false = "mirror-raises" },
+    { name = "the next address goes on from the bytes that are there", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of resume: [1-9][0-9]*"] }, false = "mirror-restart" },
+    { name = "a mirror that is too slow is left", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-slow: [1-9][0-9]*"] }, false = "no-rate" },
+    { name = "a mirror gets its first seconds before its speed counts", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-late: [1-9][0-9]*"] }, false = "no-grace" },
+    { name = "an answer that ends before its stated length is no whole download", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-short: [1-9][0-9]*"] }, false = "no-length" },
+    { name = "an old list of the mirrors is downloaded again", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of list-old: [1-9][0-9]*"] }, false = "no-age" },
+    { name = "a young list of the mirrors is not downloaded again", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of list-young: [1-9][0-9]*"] }, false = "always-list" },
+    { name = "a list that names no mirror does not replace the kept list", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of list-bad: [1-9][0-9]*"] }, false = "empty-list" },
+    { name = "an address that is no address goes to the next one", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-odd: [1-9][0-9]*"] }, false = "mirror-odd" },
+    { name = "a mirror whose bytes go on from other wrong bytes is tried again from byte 0", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of again: [1-9][0-9]*"] }, false = "mirror-once" },
+    { name = "the maker is tried again from byte 0 when its bytes go on from other wrong bytes", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of maker-again: [1-9][0-9]*"] }, false = "maker-once" },
+    { name = "a maker that gives a different archive stops fetch after 1 more try, also when its answers end early", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of wrong: [1-9][0-9]*"] }, false = "maker-ever" },
+    { name = "a mirror that refuses the range of a whole archive gives no archive", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-refuse: [1-9][0-9]*"] }, false = "refuse-whole" },
+    { name = "a mirror that sends more bytes than the most is left", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-endless: [1-9][0-9]*"] }, false = "no-size" },
+    { name = "an archive that came to its end is taken, also from a slow mirror", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of way-crawl: [1-9][0-9]*"] }, false = "end-late" },
+    { name = "a kept list that cannot be replaced stops nothing", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of list-stuck: [1-9][0-9]*"] }, false = "list-crash" },
+    { name = "a line of the list that is not ASCII names no mirror", in = "kept", claims = { matches = ["the mirrors: [0-9]+ seeds, 0 fail", "the reach of list-odd: [1-9][0-9]*"] }, false = "list-odd" },
+]

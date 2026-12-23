@@ -2,7 +2,7 @@ name: warm
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
 
 permissions:
   contents: read
@@ -48,11 +48,30 @@ jobs:
         with:
           python-version: '3.13'
           architecture: ${{ matrix.architecture }}
+      - name: Month
+        id: month
+        run: echo "month=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
-          path: build/zig-cache/global
-          key: zig-${{ hashFiles('.toolchain/toolchain.toml', '.toolchain/graph.zig', '.toolchain/config/**', '.toolchain/runtime/**') }}-${{ matrix.target }}
+          path: |
+            build/zig-cache
+            build/trees
+          key: zig-${{ hashFiles('.toolchain/toolchain.toml', '.toolchain/graph.zig', '.toolchain/config/**', '.toolchain/runtime/**') }}-${{ matrix.target }}-${{ steps.month.outputs.month }}-${{ hashFiles('.toolchain/tools/**') }}-${{ github.sha }}
+          restore-keys: |
+            zig-${{ hashFiles('.toolchain/toolchain.toml', '.toolchain/graph.zig', '.toolchain/config/**', '.toolchain/runtime/**') }}-${{ matrix.target }}-${{ steps.month.outputs.month }}-${{ hashFiles('.toolchain/tools/**') }}-
+            zig-${{ hashFiles('.toolchain/toolchain.toml', '.toolchain/graph.zig', '.toolchain/config/**', '.toolchain/runtime/**') }}-${{ matrix.target }}-${{ steps.month.outputs.month }}-
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: archive
+        with:
+          path: build/archives
+          key: zig-archive-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.toolchain/toolchain.toml') }}-${{ hashFiles('.toolchain/project.toml', '.toolchain/config/**') }}
+          restore-keys: zig-archive-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.toolchain/toolchain.toml') }}-
       - name: Fetch
         run: python project.py fetch
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        if: steps.archive.outputs.cache-hit != 'true'
+        with:
+          path: build/archives
+          key: zig-archive-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.toolchain/toolchain.toml') }}-${{ hashFiles('.toolchain/project.toml', '.toolchain/config/**') }}
       - name: Build
-        run: python project.py build --target ${{ matrix.target }}
+        run: python project.py test --build --target ${{ matrix.target }}

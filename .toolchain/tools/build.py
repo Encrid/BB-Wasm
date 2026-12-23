@@ -608,12 +608,8 @@ def joined(args):
         print(archive.as_posix())
 
 
-def caches_of(config, root):
-    root, found = Path(root).resolve(), {}
-    for name, path in shared.caches(shared.HERE, config['build']['cache']).items():
-        path = path.resolve()
-        found[name] = str(path.relative_to(root) if path.is_relative_to(root) else path)
-    return found
+def caches_of(config):
+    return {name: os.path.abspath(path) for name, path in shared.caches(shared.HERE, config['build']['cache']).items()}
 
 
 def prepared(args, here=False):
@@ -624,7 +620,7 @@ def prepared(args, here=False):
         die('no target %s; the targets: %s' % (target, ' '.join(config['targets'])))
     if here and target != home:
         die('%s does not run here: build it, and test it where it runs' % target)
-    os.environ.update(caches_of(config, args.root))
+    os.environ.update(caches_of(config))
     given = shared.local(shared.HERE)
     if given:
         shared.cache_made(given)
