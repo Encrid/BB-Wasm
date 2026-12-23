@@ -14,6 +14,9 @@ constexpr size_t ADOPT_STACK = 1 << 20;
 constexpr int64_t ADOPT_WASM_STACK = 512 << 10;
 constexpr int64_t ADOPT_MARGIN = 64 << 10;
 constexpr uint32_t ADOPT_SETTING_COUNT = 7;
+constexpr uint64_t ADOPT_TIMEOUT = 100'000'000;
+constexpr int ADOPT_CALLS = 20'000;
+constexpr int ADOPT_TRIES = 8;
 
 typedef struct {
     uint64_t block_len;

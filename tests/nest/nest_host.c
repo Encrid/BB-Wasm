@@ -18,6 +18,8 @@ static void direct(nest_t *n, nest_inner_t *in)
     int32_t status = -1;
 
     in->ran = true;
+    if (in->time && n->step.limit != NEST_TIME)
+        n->end = (nest_end_t){ .deadline = os_get_now() + in->time };
     if (in->time)
         n->api.instance_set_timeout(n->cur_at, in->time);
     if (in->work)
@@ -84,15 +86,15 @@ int nest_via(void *ud, [[maybe_unused]] const uint64_t *args,
 }
 
 /*
-** Gives 1 when the time late has passed since the outer call started: a spin then
-** ends, and the rule sees a call that ran past its limits.
+** Gives 1 when the call is late by the clock of the rule: a spin then ends, and
+** the rule sees a call that ran past its limits.
 */
 int nest_late(void *ud, [[maybe_unused]] const uint64_t *args,
     uint64_t *results)
 {
-    const nest_t *n = ud;
+    nest_t *n = ud;
 
-    results[0] = os_get_now() - n->start > n->late;
+    results[0] = nest_is_late(n, &n->end);
     return (0);
 }
 

@@ -56,7 +56,7 @@ void wasm_arm_deadline(backend_instance_t *i, const wasm_around_t *a)
     if (a->around)
         wasm_set_deadline(i, a->until);
     else {
-        i->until = a->until;
+        i->until = WASM_OLD_END && i->until ? i->until : a->until;
         wasmtime_context_set_epoch_deadline(i->ctx, a->until ? 1 : WASM_FAR);
     }
 }

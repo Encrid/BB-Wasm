@@ -61,9 +61,12 @@ static int run_seed(nest_t *n, uint64_t seed)
         if (n->step.limit == NEST_WORK)
             n->api.instance_set_work_limit(n->i, n->step.amount);
         n->start = os_get_now();
+        n->end = (nest_end_t){ .deadline = n->start + (n->step.limit
+            == NEST_TIME ? n->step.amount : 0) };
         failed = n->api.call(n->f[n->step.fits ? NEST_SHORT
             : outer[n->step.limit]], &status, &n->err);
         n->spent = os_get_now() - n->start;
+        nest_note_stop(n, failed);
         failed = !failed && status != 1 ? -1 : failed;
         failed = nest_check(n, seed, k++, failed);
     }
@@ -95,6 +98,8 @@ static int run(int argc, char **argv)
     while (k < nest_seed_count)
         held += !run_seed(&n, nest_seeds[k++]);
     say_reach(&n);
+    printf("the latest stop: %llu us and %u beats after its deadline\n",
+        (unsigned long long)(n.latest / 1'000), n.latest_beats);
     threads = !nest_threads(&n);
     printf("the nest rule %s for the %s build: %u seeds hold of %u\n",
         held == nest_seed_count && threads ? "held" : "failed", argv[1], held,

@@ -3,7 +3,9 @@
 **
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
+#include <inttypes.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "adopt.h"
 
@@ -49,18 +51,55 @@ int adopt_check_host_function(adopt_t *t)
     return (0);
 }
 
+/*
+** Makes 1 timed call. An interrupt that comes at or after the deadline of the
+** call is no fault: the machine gave the call no time. The call is then made
+** again. An interrupt before that deadline is a fault under any load. Gives 1
+** when the call gave its result, 0 when it stopped late, or -1 on a fault.
+*/
 static int call_timed(adopt_t *t, backend_instance_t *i, backend_func_t *f,
-    int32_t *status)
+    int k)
 {
-    int k = 0;
+    uint64_t start = os_get_now();
+    int32_t status = -1;
+    int failed;
+    uint64_t stop;
 
-    while (k < 20'000) {
-        t->api.instance_set_timeout(i, 60'000'000'000ull);
-        if (t->api.call(f, status, &t->err) || *status != 16)
-            return (k);
-        k++;
+    t->api.instance_set_timeout(i, ADOPT_TIMEOUT);
+    failed = t->api.call(f, &status, &t->err);
+    stop = os_get_now();
+    if (!failed && status == 16)
+        return (1);
+    if (failed > 0 && strstr(t->err.text, "interrupt")
+        && stop - start >= ADOPT_TIMEOUT)
+        return (0);
+    adopt_fail("timed call %d: start %" PRIu64 ", deadline %" PRIu64
+        ", stop %" PRIu64 ": %d: %s", k, start, start + ADOPT_TIMEOUT, stop,
+        status, t->err.text);
+    return (-1);
+}
+
+static int call_all(adopt_t *t, backend_instance_t *i, backend_func_t *f)
+{
+    int late = 0;
+    int tries = 0;
+    int k = 0;
+    int got;
+
+    while (k < ADOPT_CALLS && tries < ADOPT_TRIES) {
+        got = call_timed(t, i, f, k);
+        if (got < 0)
+            return (1);
+        k += got;
+        late += !got;
+        tries = got ? 0 : tries + 1;
     }
-    return (k);
+    printf("timed calls that stopped after their deadline: %d\n", late);
+    if (k < ADOPT_CALLS)
+        return (adopt_fail("timed call %d: no result in %d calls", k, tries));
+    printf("%d timed calls back to back: none stopped before its deadline\n",
+        k);
+    return (0);
 }
 
 int adopt_check_timed_calls(adopt_t *t)
@@ -68,17 +107,13 @@ int adopt_check_timed_calls(adopt_t *t)
     backend_module_t *timed;
     backend_instance_t *i = make_host(t, &timed, BACKEND_TIMEOUT);
     backend_func_t *f = nullptr;
-    int32_t status = -1;
-    int k;
 
     if (i)
         f = t->api.instance_get_func(i, t->in.timed, &t->err);
     if (!f)
         return (adopt_fail("timed calls: %s", t->err.text));
-    k = call_timed(t, i, f, &status);
-    if (k < 20'000)
-        return (adopt_fail("timed call %d: %d: %s", k, status, t->err.text));
-    printf("20000 timed calls back to back: none interrupted\n");
+    if (call_all(t, i, f))
+        return (1);
     t->api.instance_destroy(i);
     t->api.module_destroy(timed);
     return (0);

@@ -52,6 +52,7 @@ The nest rule shows each such fault.
 | `WASM_CUT_NO_CHARGE` | The pay: the call around it gets its fuel back whole. |
 | `WASM_CUT_NO_PAYER` | The walk to the payer: only the call just around it can pay, if it is metered. |
 | `WASM_CUT_ANY_EPOCH` | The end in the callback: each tick stops each store that it reaches. |
+| `WASM_CUT_OLD_END` | The new end of an outermost call: the callback reads the end of an earlier call. |
 
 ## Functions
 
