@@ -7,10 +7,19 @@
 
 constexpr uint64_t SCAN_IMPORTED = (uint64_t)1 << 40;
 constexpr uint64_t SCAN_UNMATCHED = (uint64_t)1 << 41;
+constexpr uint64_t SCAN_BLOCK_CODES = (uint64_t)1 << 63 | 0x1F
+    | (uint64_t)1 << 15 | (uint64_t)1 << 16;
 
 bool scan_block(scan_walk_t *w, scan_t *s, [[maybe_unused]] enum scan_kind kind)
 {
-    scan_put_u64(w->out, (uint64_t)scan_s33(s));
+    const uint8_t *at = s->at;
+    int64_t type = scan_s33(s);
+    bool code = s->at - at == 1 && type < 0
+        && (SCAN_BLOCK_CODES >> (-type - 1) & 1);
+
+    if (type < 0 && !code && !SCAN_NO_BLOCK_NEG)
+        s->bad = true;
+    scan_put_u64(w->out, (uint64_t)type);
     return (!s->bad);
 }
 

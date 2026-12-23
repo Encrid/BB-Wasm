@@ -12,6 +12,7 @@ uint64_t scan_leb(scan_t *s, uint32_t *shift, uint8_t *last)
     uint8_t byte = 0x80;
 
     *shift = 0;
+    *last = 0;
     while (!s->bad && (byte & 0x80)) {
         if ((s->at >= s->end && !SCAN_NO_NUMBER_END) || *shift > 63) {
             s->bad = true;
