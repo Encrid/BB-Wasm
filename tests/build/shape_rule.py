@@ -5,6 +5,7 @@ import random
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 # The rule of the key of a compile: for a drawn project of sources, headers, macros and -D flags, and a drawn copy
@@ -21,6 +22,7 @@ from pathlib import Path
 MACROS = ('SHAPE_A', 'SHAPE_B', 'SHAPE_C', 'SHAPE_D')
 DEFINES = ('SHAPE_A=1', 'SHAPE_B=2', 'SHAPE_C', 'SHAPE_D=4', 'MK_TAIL=1', 'NDEBUG')
 COUNT = 4
+WORKERS = 8
 
 
 def drawn_file(draw, name, others):
@@ -84,20 +86,24 @@ def checked(build, scan, zig, home, seed, memo, counts):
                   tree=tree.as_posix())
     shape = {}
     failed = []
-    for mine in (clean, copied):
-        for number in range(COUNT):
-            source, include, kept = build.shaped(mine, number, shape)
-            whole = preprocessed(zig, home, mine['sources'][number], mine['include'], defines, memo)
-            given = preprocessed(zig, home, source, include, kept, memo)
-            counts['drops'] += len(defines) - len(kept)
-            counts['moves'] += source != mine['sources'][number]
-            reached = build.reach(scan.full(home), source, include, shape)
-            counts['system'] += sum(1 for one in kept if scan.system_read(one, zig) and reached is not None
-                                    and not scan.used(one, reached, shape))
-            if given.replace(tree.as_posix() + '/', '') != whole.replace(tree.as_posix() + '/', ''):
-                failed.append('seed %d: %s in %s: the command with %s gives another text than the whole command'
-                              % (seed, plain[number], 'the tree' if 'tree' in mine else 'the project',
-                                 ' '.join([source] + include + kept)))
+    made = [(mine, number, build.shaped(mine, number, shape)) for mine in (clean, copied) for number in range(COUNT)]
+    wanted = [(mine['sources'][number], mine['include'], defines) for mine, number, _ in made] + [one for *_, one in made]
+    fresh = {(str(home), zig, 'cc', '-E', '-P', *include, *kept, source): (source, include, kept)
+             for source, include, kept in wanted}
+    with ThreadPoolExecutor(WORKERS) as pool:
+        list(pool.map(lambda one: preprocessed(zig, home, *one, memo), fresh.values()))
+    for mine, number, (source, include, kept) in made:
+        whole = preprocessed(zig, home, mine['sources'][number], mine['include'], defines, memo)
+        given = preprocessed(zig, home, source, include, kept, memo)
+        counts['drops'] += len(defines) - len(kept)
+        counts['moves'] += source != mine['sources'][number]
+        reached = build.reach(scan.full(home), source, include, shape)
+        counts['system'] += sum(1 for one in kept if scan.system_read(one, zig) and reached is not None
+                                and not scan.used(one, reached, shape))
+        if given.replace(tree.as_posix() + '/', '') != whole.replace(tree.as_posix() + '/', ''):
+            failed.append('seed %d: %s in %s: the command with %s gives another text than the whole command'
+                          % (seed, plain[number], 'the tree' if 'tree' in mine else 'the project',
+                             ' '.join([source] + include + kept)))
     return failed
 
 
