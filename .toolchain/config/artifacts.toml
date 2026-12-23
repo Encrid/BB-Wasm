@@ -56,6 +56,9 @@ sources = ["include/bridge_wasm_room.h"]
 flags = ['''
     if (used > room || len > room - used)
         bridge_check_failed(check);
+''', '''
+    (void)room;
+    (void)check;
 ''']
 
 [[artifact]]
@@ -84,7 +87,7 @@ name = "wasm-grants-rules"
 kind = "program"
 test = true
 sources = ["tests/rules/grants.c"]
-include = ["{wasmtime}/include", "{toolchain}/runtime"]
+include = ["{wasmtime}/include", "{toolchain}/runtime", "{bridge}/include", "include", "tests/twin/order"]
 flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}"]
 link = ["{wasmtime_import}"]
 beside = ["{wasmtime}/{wasmtime_runtime}"]

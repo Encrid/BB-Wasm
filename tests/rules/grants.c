@@ -14,6 +14,10 @@
 **                 claim. A block from a line ";; cut <names>" to ";; cut end"
 **                 names its cuts. The cut of a name removes the block, but
 **                 keeps its lines ";;=<name> ", without that mark.
+**   order         runs the order rule of tests/twin/order/twin_order.h on the
+**                 accessors, the column calls and the toggle calls: each call
+**                 fails the first of its checks that fail. BB-Native runs the
+**                 same rule on its header. "order cut <c>" cuts as above.
 ** Each reason to trap, and each edge of a call that runs, must be reached
 ** across the seeds, else the rule fails: a cut that the seeds do not reach
 ** proves nothing. The bytes past each count hold values that pass the checks,
@@ -29,6 +33,7 @@
 
 #include "memo.h"
 #include "rows.h"
+#include "twin_order.h"
 
 constexpr uint32_t PAGE = 65536;
 constexpr uint32_t CALLS = 400;
@@ -116,6 +121,10 @@ static const accessor_t ACCESSORS[] = {
     { "acc_set_32", 4, 1 }, { "acc_set_64", 8, 1 }
 };
 constexpr uint32_t ACCESSOR_COUNT = sizeof(ACCESSORS) / sizeof(ACCESSORS[0]);
+
+static const char *const TOGGLES[3] = {
+    "acc_is_on", "acc_set_toggle", "acc_next_on"
+};
 
 static uint64_t next(uint64_t *s)
 {
@@ -313,6 +322,7 @@ typedef struct {
     wasmtime_instance_t instance;
     wasmtime_func_t func[ACCESSOR_COUNT];
     wasmtime_func_t column[2];
+    wasmtime_func_t toggle[3];
     uint32_t failed;
 } world_t;
 
@@ -401,6 +411,12 @@ static int open_world(world_t *w, const char *text, size_t size)
                 strlen(name), &ext))
             return (memo_say("grants-rules: no %s\n", name), 1);
         w->column[i] = ext.of.func;
+    }
+    for (uint32_t i = 0; i < 3; i++) {
+        if (!wasmtime_instance_export_get(w->ctx, &w->instance, TOGGLES[i],
+                strlen(TOGGLES[i]), &ext))
+            return (memo_say("grants-rules: no %s\n", TOGGLES[i]), 1);
+        w->toggle[i] = ext.of.func;
     }
     return (0);
 }
@@ -686,6 +702,101 @@ static int check_seed(world_t *w, uint64_t seed, uint32_t *acc_reach,
     return (bad);
 }
 
+/* Gives the code that a trap gave bridge.fail, or UINT32_MAX for a trap with none. */
+static uint32_t order_trap(world_t *w, wasmtime_error_t *error,
+    wasm_trap_t *trap)
+{
+    if (error)
+        wasmtime_error_delete(error);
+    if (trap)
+        wasm_trap_delete(trap);
+    if (!error && !trap)
+        return (0);
+    return (w->failed ? w->failed : UINT32_MAX);
+}
+
+/* Runs a column call of the order rule: its span at SPAN, its values at BUFFER. */
+static uint32_t order_column(world_t *w, const twin_order_call_t *c)
+{
+    uint32_t span[6] = { c->slot, c->table, c->first, c->count, c->field,
+        c->width };
+    wasmtime_val_t args[2];
+    wasm_trap_t *trap = nullptr;
+    wasmtime_error_t *error;
+
+    memcpy(wasmtime_memory_data(w->ctx, &w->mem[2]) + SPAN, span,
+        sizeof(span));
+    args[0].kind = WASMTIME_I32;
+    args[0].of.i32 = (int32_t)SPAN;
+    args[1].kind = WASMTIME_I32;
+    args[1].of.i32 = (int32_t)BUFFER;
+    w->failed = 0;
+    error = wasmtime_func_call(w->ctx,
+        &w->column[c->call == TWIN_ORDER_COLUMN_SET], args, 2, nullptr, 0,
+        &trap);
+    return (order_trap(w, error, trap));
+}
+
+/* Runs a toggle call of the order rule. */
+static uint32_t order_toggle(world_t *w, const twin_order_call_t *c)
+{
+    uint32_t i = (uint32_t)(c->call - TWIN_ORDER_IS_ON);
+    wasmtime_val_t args[4];
+    wasmtime_val_t result;
+    wasm_trap_t *trap = nullptr;
+    wasmtime_error_t *error;
+    uint32_t values[4] = { c->slot, c->table, c->row, 1 };
+
+    for (uint32_t k = 0; k < 4; k++) {
+        args[k].kind = WASMTIME_I32;
+        args[k].of.i32 = (int32_t)values[k];
+    }
+    w->failed = 0;
+    error = wasmtime_func_call(w->ctx, &w->toggle[i], args, i == 1 ? 4 : 3,
+        &result, i == 1 ? 0 : 1, &trap);
+    return (order_trap(w, error, trap));
+}
+
+/* Runs a call of the order rule: gives 0 when it passes, or the code of its trap. */
+static uint32_t order_run(void *ctx, const twin_order_call_t *c)
+{
+    world_t *w = ctx;
+    uint32_t i = (uint32_t)__builtin_ctz(c->width ? c->width : 1);
+    uint64_t out = 0;
+
+    if (c->call >= TWIN_ORDER_IS_ON)
+        return (order_toggle(w, c));
+    if (c->call >= TWIN_ORDER_COLUMN_GET)
+        return (order_column(w, c));
+    if (!call(w, (c->call == TWIN_ORDER_SET ? 4 : 0) + i, c->slot,
+            ((uint64_t)c->table << 32) | c->row, c->field, 0, &out))
+        return (0);
+    return (w->failed ? w->failed : UINT32_MAX);
+}
+
+/*
+** The order rule on the accessors of the file: the header of each seed in the
+** private and the shared memory, and the calls of twin_order.h.
+*/
+static uint32_t run_order(world_t *w, FILE *f, uint32_t *seeds)
+{
+    twin_order_world_t o = { .priv = wasmtime_memory_data(w->ctx, &w->mem[1]),
+        .shared = wasmtime_memory_data(w->ctx, &w->mem[0]) };
+    static twin_order_tally_t tally;
+    unsigned long long seed;
+    uint32_t fail = 0;
+
+    memset(&tally, 0, sizeof(tally));
+    while (fscanf(f, "%llu", &seed) == 1) {
+        (*seeds)++;
+        fail += (uint32_t)twin_order_seed(&o, seed, order_run, w, &tally);
+    }
+    fail += twin_order_missed(&tally);
+    memo_say("the order of the checks: %u seeds, %u calls, %u fail\n", *seeds,
+        tally.calls, fail);
+    return (fail);
+}
+
 static char *rule_text;
 static size_t rule_size;
 static const char *rule_seeds;
@@ -780,13 +891,16 @@ static int run(int count, char **words)
     char *text = malloc(rule_size + 1);
     FILE *f = fopen(rule_seeds, "r");
 
-    if (!text || !f || count < 2 || strcmp(words[1], "rule")
+    bool order = count >= 2 && !strcmp(words[1], "order");
+
+    if (!text || !f || count < 2 || (strcmp(words[1], "rule") && !order)
         || (count != 2 && (count != 4 || strcmp(words[2], "cut")))) {
-        memo_say("grants-rules: give rule, or rule cut <name>\n");
+        memo_say("grants-rules: give rule or order, then cut <name> or "
+            "nothing\n");
         free(text);
         return (f && fclose(f), 2);
     }
-    if (count == 2 && memo_again(&status)) {
+    if (count == 2 && !order && memo_again(&status)) {
         free(text);
         fclose(f);
         return (status);
@@ -798,21 +912,26 @@ static int run(int count, char **words)
         memo_say("grants-rules: no cut %s, or no world\n", words[count - 1]);
         free(text);
         fclose(f);
-        return (count == 2 ? memo_keep(2) : 2);
+        return (count == 2 && !order ? memo_keep(2) : 2);
     }
     free(text);
-    while (fscanf(f, "%llu", &seed) == 1) {
+    while (!order && fscanf(f, "%llu", &seed) == 1) {
         seeds++;
         fail += (uint32_t)check_seed(&w, seed, acc_reach, column_reach);
     }
+    if (order)
+        fail = run_order(&w, f, &seeds);
     fclose(f);
-    fail += (uint32_t)reached("accessor", acc_reach, ACC_NEEDS);
-    fail += (uint32_t)reached("column", column_reach, COLUMN_NEEDS);
-    memo_say("the grants of the accessors: %u seeds, %u fail\n", seeds, fail);
+    if (!order) {
+        fail += (uint32_t)reached("accessor", acc_reach, ACC_NEEDS);
+        fail += (uint32_t)reached("column", column_reach, COLUMN_NEEDS);
+        memo_say("the grants of the accessors: %u seeds, %u fail\n", seeds,
+            fail);
+    }
     wasmtime_store_delete(w.store);
     wasm_engine_delete(w.engine);
     status = fail != 0;
-    return (count == 2 ? memo_keep(status) : status);
+    return (count == 2 && !order ? memo_keep(status) : status);
 }
 
 int main(int argc, char **argv)

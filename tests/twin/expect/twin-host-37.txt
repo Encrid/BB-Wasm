@@ -41,7 +41,7 @@ alive
 == list-12
 game:list@0.1.0: loaded
 make
-record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: a take of the scratch arena past its room 0 0
+record[3] game:list@0.1.0/make: system 'make' failed: the module failed a check: a scratch arena too small for the items of a list 0 0
 look
 record[3] game:list@0.1.0/look: system 'look' failed: the module failed a check: an id that is not alive 0 0
 make

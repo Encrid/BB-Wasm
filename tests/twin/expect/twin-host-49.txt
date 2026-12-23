@@ -11,7 +11,7 @@ alive
 == sort-4096-times-in-a-call
 game:sort@0.1.0: loaded
 order
-record[3] game:sort@0.1.0/order: system 'order' failed: the module failed a check: a take of the scratch arena past its room 0 0
+record[3] game:sort@0.1.0/order: system 'order' failed: the module failed a check: a scratch arena too small for the sort 0 0
 alive
 == column-25
 game:column@0.1.0: loaded
