@@ -8,7 +8,8 @@
 ** of the backend does. A call is late when this thread woke NEST_LATE times
 ** after the deadline of the call and the call still runs. A machine that is
 ** slow to wake the watchdog is as slow to wake this thread, so a fixed time
-** is not the measure.
+** is not the measure. A stop with fewer beats passes: the rule prints the latest
+** stop, and claims no bound of its time.
 */
 #include <string.h>
 
