@@ -5,6 +5,9 @@
 */
 #include "wasm_scan.h"
 
+constexpr uint32_t SCAN_SHIFT_U32 = 35;
+constexpr uint32_t SCAN_SHIFT_TEN = 70;
+
 static uint64_t leb(scan_t *s, uint32_t *shift, uint8_t *last)
 {
     uint64_t value = 0;
@@ -28,15 +31,20 @@ uint64_t scan_u64(scan_t *s)
 {
     uint32_t shift;
     uint8_t last;
+    uint64_t value = leb(s, &shift, &last);
 
-    return (leb(s, &shift, &last));
+    if (shift == SCAN_SHIFT_TEN && (last & 0x7E) && !SCAN_NO_U64_WIDE)
+        s->bad = true;
+    return (value);
 }
 
 uint32_t scan_u32(scan_t *s)
 {
-    uint64_t value = scan_u64(s);
+    uint32_t shift;
+    uint8_t last;
+    uint64_t value = leb(s, &shift, &last);
 
-    if (value > UINT32_MAX)
+    if (value > UINT32_MAX || (shift > SCAN_SHIFT_U32 && !SCAN_NO_U32_LONG))
         s->bad = true;
     return ((uint32_t)value);
 }
@@ -47,6 +55,9 @@ int64_t scan_s64(scan_t *s)
     uint8_t last;
     uint64_t value = leb(s, &shift, &last);
 
+    if (shift == SCAN_SHIFT_TEN && last != 0 && last != 0x7F
+        && !SCAN_NO_S64_WIDE)
+        s->bad = true;
     if (shift < 64 && (last & 0x40))
         value |= ~(uint64_t)0 << shift;
     return ((int64_t)value);
