@@ -9,8 +9,8 @@ python tests/build/cut_sources.py <root> <file>     checks with the file taken o
                                                     the false variant, as a glob that drops a file would do.
 
 A source-cut variant is a variant with its own sources. Its cuts are its files in tests/cuts. Each cut includes
-the file of src that it replaces, as "../../src/<file>". The rule expands the globs as the toolchain does, with
-files() of .toolchain/tools/shared.py, and claims that the files of the variant are the files of the artifact,
+the file of src that it replaces, as "../../src/<file>". The rule expands the globs with files() of
+.toolchain/tools/shared.py, the function of the toolchain itself, and claims that the files of the variant are the files of the artifact,
 less the included files, plus the cuts. So a glob that drops a file, or keeps the file that a cut replaces, fails.
 """
 import re
@@ -18,14 +18,10 @@ import sys
 import tomllib
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / '.toolchain' / 'tools'))
+from shared import files
+
 INCLUDE = re.compile(r'^#include "\.\./\.\./(src/[^"]+)"$', re.M)
-
-
-def files(root, patterns):
-    """The files of the patterns, as files() of .toolchain/tools/shared.py finds them."""
-    found = [p.relative_to(root).as_posix() for pattern in patterns
-             for p in sorted(root.glob(pattern)) if p.is_file()]
-    return list(dict.fromkeys(found))
 
 
 def checked(root, artifact, variant, drop):
