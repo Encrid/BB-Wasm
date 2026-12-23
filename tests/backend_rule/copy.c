@@ -180,13 +180,15 @@ static int read_worker(rule_t *r, backend_instance_t *to, int32_t got[2])
     return (0);
 }
 
-/* The judge of a copy: the text of a failed one, or what the worker reads. */
+/* The judge of a copy: the text of a failed one, or what the worker reads. It
+** prints the first right text of a tight copy, for the check of the messages. */
 static int judge(rule_t *r, const copy_case_t *c, backend_instance_t *to,
     int failed, const char *text)
 {
     char want[256] = "";
     int32_t got[2];
     bool ran = c->kind != K_UNRUN;
+    static bool said;
 
     if (c->kind == K_TIGHT)
         snprintf(want, sizeof(want), "%s", COPY_FAILED);
@@ -197,6 +199,9 @@ static int judge(rule_t *r, const copy_case_t *c, backend_instance_t *to,
         return (rule_say("seed %llu: copy of kind %s gives '%s', and the rule "
             "wants '%s'\n", r->seed, COPY_REACH[c->kind], failed ? text
             : "a copy", want), 1);
+    if (c->kind == K_TIGHT && !said)
+        rule_say("a failed copy: %s\n", text);
+    said |= c->kind == K_TIGHT;
     if (want[0])
         return (0);
     if (failed || read_worker(r, to, got))
