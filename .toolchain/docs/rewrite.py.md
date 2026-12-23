@@ -150,12 +150,22 @@ Most variants differ only by a `-D` that the file never reads. So `dumps` makes 
 
 - the path of the source, and each flag of `dump` before `-o`, but no `--embed-dir`: the stand-ins of each artifact have the same bytes;
 - of the `-D` and `-U` flags, only each macro that a file of the job names or can make with `##`;
-- the path and the SHA-256 of each file that the job includes.
+- of `-fPIC`, `-fpic`, `-fPIE` and `-fpie`, only the flag whose macro a file of the job names, such as `__PIC__`. `-fPIE` also defines `__PIC__`;
+- no `-fvisibility=`, `-falign-functions` or `-falign-loops`, `CODE_ONLY`: they change the code that the compiler makes, and never a tree;
+- no `-I` folder, unless a file of the job names `__has_include` or `include_next`, `PROBES`;
+- the path and the SHA-256 of each file that the job includes;
+- the SHA-256 of `rewrite.py`, `OWN`: a change of the code that reads a tree makes each tree again.
 
-`reached` finds the included files by a scan of each `#include`, in the folder of the file, then in each `-I` folder.
+`reached` finds the included files by a scan of each `#include`, in the folder of the file, then in each `-I`, `-isystem` and `-iquote` folder.
+It takes each file of that name in each folder. Thus the key holds the file that the compile reads, also when clang searches the folders in another order.
+
 The scan also follows an `#include` in a branch of `#if`, so a key can hold more files than the compile, but never fewer.
 An `#include` that is not found is a header of zig or of the system. The path of zig and the target stay in the key.
-An `#include` of a macro gives no file name. Then the key is the whole command with no output, and the job gets a tree of its own.
+A `-I` folder changes a tree only by the files that it gives, and the key holds the path and the digest of each one.
+Thus the library, the archive and a test program that compile 1 source share 1 tree.
+
+An `#include` of a macro gives no file name. Then the key is the whole command with no output and the SHA-256 of the source, after `UNSCANNED`.
+Such a key holds no digest of the included files, so `kept_tree` makes its tree again in each run.
 
 A `##` can make a name from 2 parts, so `pastes` reads each one.
 With a fixed part on its left, the made name starts with that part. With a fixed part on its right, the name ends with it.
@@ -201,9 +211,10 @@ Then it writes `the trees: <done> of <trees> made` each 30 seconds, so a long ph
 | `facts(path, memo)` | Gives the bytes, the SHA-256, the names and the `pastes` of a file, read 1 time for each run. |
 | `reached(source, dirs, memo)` | Gives each file that a source includes, from `scanned`, 1 time for each source and folders. |
 | `scanned(source, dirs, memo)` | Gives each file that a source includes, by a scan of each `#include`, or `None` for an `#include` of a macro. |
-| `located_in(name, places, memo)` | Gives the first file `name` in the places, or no file, and keeps the answer for the run. |
+| `located_in(name, places, memo)` | Gives each file `name` in the places, and keeps the answer for the run. |
 | `used(flag, files, memo)` | Gives `named_in` 1 time for each flag and files. |
 | `named_in(flag, files, memo)` | Tells if a file of the job names the macro of a `-D` or `-U`, or can make it with `##`. |
+| `counted(flag, files, memo)` | Tells if a flag of a dump goes into the key of a job: *The kept trees*. |
 | `key_of(root, command, memo)` | Gives the key of the tree of a job: *The kept trees*. |
 | `Told(total)` | Counts the trees made, and writes the count each 30 seconds: *The dump phase*. |
 | `kept_tree(root, folder, key, command)` | Reads the kept tree of a key, or dumps it, and keeps it in `folder`. |
