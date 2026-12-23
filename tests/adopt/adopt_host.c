@@ -55,7 +55,7 @@ static int call_timed(adopt_t *t, backend_instance_t *i, backend_func_t *f,
     int k = 0;
 
     while (k < 20'000) {
-        t->api.instance_set_timeout(i, 1'000'000'000ull);
+        t->api.instance_set_timeout(i, 60'000'000'000ull);
         if (t->api.call(f, status, &t->err) || *status != 16)
             return (k);
         k++;

@@ -93,7 +93,8 @@ static void hear(void *ud, const bridge_record_t *r)
     char digits[16] = "";
     size_t n = 0;
 
-    if (find_text(r, "its init trapped"))
+    if (find_text(r, "its init the module failed a check: a take of the "
+        "scratch arena past its room"))
         got->trapped = true;
     if (!at)
         return;

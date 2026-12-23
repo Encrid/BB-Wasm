@@ -21,7 +21,7 @@ int nest_thread_late(void *ud, const uint64_t *args, uint64_t *results);
 /*
 ** The late entry of the instance of the second thread: it tells the main
 ** thread that the call runs, and gives 1 when the main thread is done, or
-** after NEST_THREAD_LATE.
+** after the time t_late.
 */
 int nest_thread_late(void *ud, [[maybe_unused]] const uint64_t *args,
     uint64_t *results)
@@ -30,7 +30,7 @@ int nest_thread_late(void *ud, [[maybe_unused]] const uint64_t *args,
 
     atomic_store(&n->t_inside, true);
     results[0] = atomic_load(&n->t_stop)
-        || os_get_now() - n->t_start > NEST_THREAD_LATE;
+        || os_get_now() - n->t_start > n->t_late;
     return (0);
 }
 
@@ -49,7 +49,7 @@ static void second(void *arg)
 /*
 ** Runs the call of the second thread with a timeout, and the call f of the
 ** main thread with a timeout once the second call runs. Then the second call
-** ends if release is set, else at its own timeout or after NEST_THREAD_LATE.
+** ends if release is set, else at its own timeout or after t_late.
 ** Gives the result of the main call.
 */
 static int both(nest_t *n, uint64_t timeout, enum nest_func f,
@@ -68,7 +68,7 @@ static int both(nest_t *n, uint64_t timeout, enum nest_func f,
     if (!t)
         return (NEST_NO_THREAD);
     while (!atomic_load(&n->t_inside)
-        && os_get_now() - n->t_start < NEST_THREAD_LATE)
+        && os_get_now() - n->t_start < n->t_late)
         ;
     n->step.count = 0;
     n->start = os_get_now();
