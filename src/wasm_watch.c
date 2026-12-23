@@ -7,14 +7,14 @@
 
 void wasm_pick_watch(backend_t *b, uint64_t thread)
 {
-    const wasm_around_t *best = nullptr;
+    uint64_t until = 0;
+    uint64_t next = 0;
 
-    b->rung = false;
     for (const wasm_around_t *a = b->running; a; a = a->next) {
-        b->rung = b->rung || (a->timed && a->rung);
-        if (a->timed && !a->rung && (!best || a->until < best->until)
+        next = a->rung ? b->retick : a->until;
+        if (a->timed && (!until || next < until)
             && (!WASM_OWN_THREAD || a->thread == thread))
-            best = a;
+            until = next;
     }
-    b->until = best ? best->until : 0;
+    b->until = until;
 }
