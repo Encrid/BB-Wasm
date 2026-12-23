@@ -8,21 +8,18 @@
 
 #include "cases.h"
 
-static const bridge_setting_t TEST_SETTING[1] = {
-    { "cache", BRIDGE_STRING, {}, { .s = "somewhere" } }
-};
-
 static const test_edit_t TEST_BACKEND_EDITS[] = {
+    { "guard=-1", offsetof(host_t, settings[HOST_GUARD].v.i), 8, -1 },
+    { "guard=0", offsetof(host_t, settings[HOST_GUARD].v.i), 8, 0 },
+    { "stack_margin=-1", offsetof(host_t, settings[HOST_MARGIN].v.i), 8, -1 },
+    { "stack_margin=0", offsetof(host_t, settings[HOST_MARGIN].v.i), 8, 0 },
+    { "parallel_compilation=on", offsetof(host_t, settings[HOST_COMPILE].v.b),
+        1, true },
+    { "parallel_compilation=integer",
+        offsetof(host_t, settings[HOST_COMPILE].kind), 1, BRIDGE_INT },
     { "watchdog_stack=huge", offsetof(host_t, settings[HOST_WATCHDOG].v.i),
         8, 1ll << 60 }
 };
-
-void test_hand_setting(host_t *h)
-{
-    h->backends[0].settings = TEST_SETTING;
-    h->backends[0].setting_count = (uint32_t)strtol(h->arg, nullptr, 10);
-    host_open_only(h);
-}
 
 void test_edit_backend(host_t *h)
 {

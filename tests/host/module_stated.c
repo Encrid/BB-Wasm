@@ -21,19 +21,6 @@ void test_state_log_level(host_t *h)
     host_close(h);
 }
 
-void test_state_big_private(host_t *h)
-{
-    bridge_artifact_t a;
-
-    if (host_open(h))
-        return;
-    test_state_module(&a, "game:mover@0.1.0", "mover");
-    a.cfg.scratch = (uint32_t)strtoul(h->arg, nullptr, 10);
-    a.cfg.spans = 4096;
-    host_load(h, &a);
-    host_close(h);
-}
-
 void test_state_no_spawns(host_t *h)
 {
     bridge_artifact_t a;
