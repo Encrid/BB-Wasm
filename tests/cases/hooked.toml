@@ -1,4 +1,4 @@
-code = ["tests/build/hooked.py", ".toolchain/tools/fetch.py", ".toolchain/tools/commits.py"]
+code = ["tests/build/hooked.py", "tests/build/hook_rule.py", ".toolchain/tools/fetch.py", ".toolchain/tools/commits.py"]
 
 [[case]]
 name = "the hook commit-msg of fetch"
@@ -15,4 +15,13 @@ rows = [
     { name = "hooked-the-hook-refuses-a-comment-line-in-a-message-of-m", in = "note", claims = { line = ["the checkout: a good message: refused, and the hook said: a line that starts with # may be kept by git: remove it"] }, false = "note-not" },
     { name = "hooked-the-hook-cuts-the-message-of-the-editor-at-the-scissors", in = "scissors", claims = { line = ["the checkout: an edited message: made, and the hook said: no fault in 1 commit message"] }, false = "scissors-two" },
     { name = "hooked-the-hook-passes-and-says-so-when-commits-py-has-no-message-option", in = "fallback", claims = { line = ["a worktree: a bad message: made, and the hook said: commit message not checked: the commits.py of the worktree has no --message"] }, false = "fallback-not" },
+]
+
+[[case]]
+name = "the hook rule"
+run = ["{python}", "{root}/tests/build/hook_rule.py", "{root}", "14,28,38", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "hooked-the-hook-takes-a-commit-if-and-only-if-the-message-that-git-writes-has-the-form", in = "kept", claims = { line = ["the hook rule, kept: 3 seeds, 0 fail, 0 where git runs no hook, 0 that only CI checks, reach: 3 hooked runs with a cleanup set"] }, false = "cut" },
+    { name = "hooked-a-hook-that-does-not-read-commit-cleanup-fails-the-rule", in = "cut", claims = { matches = ["the hook rule, cut: 3 seeds, [1-9] fail, 0 where git runs no hook, 0 that only CI checks, reach: 3 hooked runs with a cleanup set"] }, false = "kept" },
 ]

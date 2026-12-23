@@ -172,6 +172,10 @@ if [ ! -f "$tool" ]; then
     echo "commit message not checked: the worktree has no .toolchain/tools/commits.py" >&2
     exit 0
 fi
+mode=--hook
+if ! grep -q -F -e "'--hook'" "$tool"; then
+    mode=--message
+fi
 if ! grep -q -e --message "$tool"; then
     echo "commit message not checked: the commits.py of the worktree has no --message" >&2
     exit 0
@@ -180,7 +184,7 @@ if [ ! -f "$python" ]; then
     echo "the Python of fetch is gone: run project.py fetch again" >&2
     exit 1
 fi
-exec "$python" -E -s "$tool" --message "$1"
+exec "$python" -E -s "$tool" "$mode" "$1"
 """
 
 
