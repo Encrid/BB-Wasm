@@ -11,8 +11,8 @@ import threading
 import time
 from pathlib import Path
 
-STUB = '''import os, sys
-with open(os.environ['STUB_COUNT'], 'a', encoding='utf-8') as out:
+STUB = '''import os, sys, uuid
+with open('%s.%s' % (os.environ['STUB_COUNT'], uuid.uuid4().hex), 'w', encoding='utf-8') as out:
     out.write(sys.argv[-1] + '\\n')
 if os.environ.get('STUB_MODE') != 'empty':
     print('{"id": "0x1", "kind": "TranslationUnitDecl", "inner": []}')
@@ -44,8 +44,7 @@ def command(home, source, define):
 def made(rewrite, home, jobs):
     with contextlib.redirect_stdout(io.StringIO()):
         rewrite.dumps(home, jobs, 2, home / 'build' / 'trees', lambda root, path, tree: tree)
-    count = home / 'count.txt'
-    return len(count.read_text(encoding='utf-8').splitlines()) if count.is_file() else 0
+    return len(list(home.glob('count.txt.*')))
 
 
 def variants(rewrite, home, broken):
@@ -100,7 +99,7 @@ def ordered(rewrite, home, broken):
     jobs = [('src/a.c', one[:2] + ['-isystem', (home / 'other').as_posix()] + one[2:])]
     made(rewrite, home, jobs)
     (home / 'inc' / 'a.h').write_text('#define A_VALUE 2\n', encoding='utf-8')
-    return 'a changed header behind an -isystem header of its name makes a new tree: %s' % (
+    return 'a changed header behind an -isystem header of its name first in the command makes a new tree: %s' % (
         'yes' if made(rewrite, home, jobs) == 2 else 'no')
 
 
@@ -223,13 +222,14 @@ def main():
     root, case = Path(sys.argv[1]), Path(sys.argv[2])
     sys.path.insert(0, str(root / '.toolchain' / 'tools'))
     for number, line in enumerate(sys.stdin):
+        print('row %d:' % (number + 1), flush=True)
         kind, *rest = line.split()
         home = case / str(number)
         prepared(home)
         sys.modules.pop('rewrite', None)
         import rewrite
         print(KINDS[kind](rewrite, home, bool(rest)), flush=True)
-        print('', flush=True)
+        print('row %d done' % (number + 1), flush=True)
 
 
 if __name__ == '__main__':
