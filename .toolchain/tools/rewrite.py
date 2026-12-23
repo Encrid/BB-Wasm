@@ -34,7 +34,9 @@ PROBES = ('__has_include', '__has_include_next', 'include_next')
 UNSCANNED = 'unscanned-'
 FOLDERS = ('-I', '-isystem', '-iquote')
 SLOTS = [1]
-INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include\b[ \t]*(?:([<"])([^>"\n]+)[>"])?', re.M)
+INCLUDE = re.compile(rb'^[ \t]*(?:#|%:)[ \t]*include(?:_next)?\b[ \t]*(?:([<"])([^>"\n]+)[>"])?', re.M)
+SPLICE = re.compile(rb'\\\r?\n')
+PROBED = re.compile(rb'\b__has_include(?:_next)?[ \t]*\([ \t]*(?:([<"])([^>"\n]+)[>"])?')
 WORD = re.compile(rb'[A-Za-z_][A-Za-z0-9_]*')
 PASTE = re.compile(rb'([A-Za-z0-9_]*)[ \t]*##[ \t]*([A-Za-z0-9_]*)')
 DEFINE = re.compile(rb'[ \t]*#[ \t]*define[ \t]+[A-Za-z0-9_]+\(([^)]*)\)')
@@ -243,6 +245,8 @@ def sources(config, values, tests=False):
         if 'target' in artifact:
             continue
         kind, mine = build.planned(config, values, artifact)
+        if 'each' not in kind:
+            continue
         Path(mine['work']).parent.mkdir(parents=True, exist_ok=True)
         tops = ('src/', 'tests/') if tests and artifact['kind'] in TESTED else ('src/',)
         for source in mine['sources']:
@@ -308,20 +312,26 @@ def reached(source, dirs, memo):
 
 
 def scanned(source, dirs, memo):
-    seen, todo = set(), [source]
+    seen, todo, looked = set(), [source], set()
     memo[('twice', source, tuple(dirs))] = False
     while todo:
         one = todo.pop()
         if one in seen:
             continue
         seen.add(one)
-        for match in INCLUDE.finditer(facts(one, memo)[0]):
+        text = SPLICE.sub(b'', facts(one, memo)[0])
+        for match, read in [(found, True) for found in INCLUDE.finditer(text)] + \
+                [(found, False) for found in PROBED.finditer(text)]:
             if not match.group(1):
                 return None
+            name = match.group(2).decode('utf-8', 'replace')
             places = ([one.parent] if match.group(1) == b'"' else []) + dirs
-            files = located_in(match.group(2).decode('utf-8', 'replace'), places, memo)
-            memo[('twice', source, tuple(dirs))] |= len(files) > 1
-            todo += files
+            files = located_in(name, places, memo)
+            looked.add((name, tuple(files)))
+            if read:
+                memo[('twice', source, tuple(dirs))] |= len(set(files)) > 1
+                todo += files
+    memo[('looked', source, tuple(dirs))] = looked
     return seen
 
 
@@ -376,6 +386,9 @@ def key_of(root, command, memo):
     whole = hashlib.sha256(OWN + '\0'.join([command[-1]] + named).encode())
     for path in files:
         whole.update(b'\0' + path.as_posix().encode() + b'\0' + facts(path, memo)[1])
+    for name, found in sorted({pair for one in [full(root / command[-1])] + forced
+                               for pair in memo.get(('looked', one, tuple(dirs)), ())}):
+        whole.update(b'\1' + '\0'.join([name] + [path.as_posix() for path in found]).encode())
     return whole.hexdigest()
 
 
