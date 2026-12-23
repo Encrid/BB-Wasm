@@ -5,8 +5,10 @@ import graphlib
 import json
 import os
 import platform
+import re
 import shutil
 import stat
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -17,6 +19,7 @@ import take
 from shared import die, expand, expanded, files, known, located, run, sha256
 
 CACHES = {'ZIG_GLOBAL_CACHE_DIR': 'global', 'ZIG_LOCAL_CACHE_DIR': 'local'}
+POISONED = re.compile(r'^error: failed to spawn (.+)[\\/]o[\\/]([0-9a-f]{32})[\\/][^\\/\n]+\.exe: FileNotFound$', re.M)
 RUNNERS = ('mpbt', 'zig')
 MARKS = {'source': '\x01source\x01', 'object': '\x01object\x01', 'deps': '\x01deps\x01'}
 INPUT = '\x01input\x01'
@@ -250,6 +253,21 @@ def makers_of(artifact, mine, makers, index):
     return list(dict.fromkeys(found))
 
 
+def zig_built(argv, root, env):
+    done = subprocess.run(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+    said = done.stdout.decode('utf-8', 'replace').replace('\r\n', '\n')
+    found = POISONED.search(said) if done.returncode else None
+    cache = Path(root, env['ZIG_GLOBAL_CACHE_DIR']).resolve()
+    if not found or Path(root, found.group(1)).resolve() != cache:
+        if done.returncode:
+            die('%s\n  ended with %s\n%s' % (' '.join(argv), shared.status(done.returncode), said))
+        sys.stdout.write(said)
+        return
+    print('zig cache had a manifest with no output (%s): removed the cache and built again' % found.group(2), flush=True)
+    shutil.rmtree(cache)
+    run(argv, root, env)
+
+
 def graphed(config, values, chosen, tree=None):
     if not chosen:
         return []
@@ -293,8 +311,9 @@ def graphed(config, values, chosen, tree=None):
     if not graph.is_file() or graph.read_text(encoding='utf-8') != text:
         graph.write_text(text, encoding='utf-8')
     caches = {name: str(root / os.environ[name]) for name in CACHES}
-    run([values['zig'], 'build', '-j%d' % values['jobs'], '--build-file', (shared.HERE / '.toolchain' / 'graph.zig').as_posix(),
-         '--prefix', out.as_posix(), '-Dgraph=' + graph.as_posix()], values['root'], dict(os.environ, **caches))
+    zig_built([values['zig'], 'build', '-j%d' % values['jobs'], '--build-file',
+               (shared.HERE / '.toolchain' / 'graph.zig').as_posix(), '--prefix', out.as_posix(),
+               '-Dgraph=' + graph.as_posix()], values['root'], dict(os.environ, **caches))
     found = []
     for artifact, mine, missing in done:
         said = Path(mine['work'] + '.said')
