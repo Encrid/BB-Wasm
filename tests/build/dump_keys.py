@@ -75,6 +75,24 @@ def again(rewrite, home, broken):
     return 'a second run with no change dumps nothing: %s' % ('yes' if made(rewrite, home, jobs) == 1 else 'no')
 
 
+def reversed_order(rewrite, home, broken):
+    if broken:
+        rewrite.ambiguous = lambda source, dirs, memo: False
+    for name in ('one', 'two'):
+        (home / name).mkdir()
+        (home / name / 'h.h').write_text('#define H_VALUE %d\n' % len(name), encoding='utf-8')
+    (home / 'src' / 's.c').write_text('#include <h.h>\nint s(void) { return H_VALUE; }\n', encoding='utf-8')
+
+    def key(first, second):
+        return rewrite.key_of(home, [sys.executable, '-I' + (home / first).as_posix(), '-I' + (home / second).as_posix(),
+                                     '-fsyntax-only', '-o', 'build/obj/s.dump', 'src/s.c'], {})
+    differ = key('one', 'two') != key('two', 'one')
+    (home / 'two' / 'h.h').unlink()
+    same = key('one', 'two') == key('two', 'one')
+    return '2 orders of folders with 2 files of 1 name make 2 keys: %s\n2 orders of folders with 1 file of each name make 1 key: %s' % (
+        'yes' if differ else 'no', 'yes' if same else 'no')
+
+
 def empty(rewrite, home, broken):
     if not broken:
         os.environ['STUB_MODE'] = 'empty'
@@ -132,7 +150,7 @@ def keyed(rewrite, home, broken):
         'yes' if 'the trees: waits for the use %s' % held in said.getvalue() else 'no')
 
 
-KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits, 'keyed': keyed}
+KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits, 'keyed': keyed, 'reversed': reversed_order}
 
 
 def main():

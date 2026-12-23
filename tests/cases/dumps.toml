@@ -10,6 +10,7 @@ rows = [
     { name = "dumps-a-changed-header-makes-a-new-tree", in = "header", claims = { line = ["a changed header makes a new tree: yes"] }, false = "header unread" },
     { name = "dumps-a-second-run-with-no-change-dumps-nothing", in = "again", claims = { line = ["a second run with no change dumps nothing: yes"] }, false = "again unkept" },
     { name = "dumps-a-second-run-waits-for-the-trees-with-a-line", in = "waits", claims = { line = ["a second run waits with a line: yes"] }, false = "waits other" },
+    { name = "dumps-2-orders-of-folders-that-pick-another-file-make-2-keys", in = "reversed", claims = { line = ["2 orders of folders with 2 files of 1 name make 2 keys: yes", "2 orders of folders with 1 file of each name make 1 key: yes"] }, false = "reversed blind" },
     { name = "dumps-a-run-waits-for-the-key-that-another-run-dumps", in = "keyed", claims = { line = ["a run waits for the key that another run dumps: yes"] }, false = "keyed other" },
     { name = "dumps-an-empty-tree-stops-with-the-status-of-zig-and-keeps-the-output", in = "empty", claims = { matches = ["the tree of src/a.c is not JSON: zig ended with 0 \\(0x00000000\\) and wrote 0 bytes, kept in .*\\.bad"], line = ["the output is kept: yes"] }, false = "empty json" },
 ]
