@@ -11,6 +11,7 @@
 
 - `-I`, `-isystem`, `-iquote` and `-idirafter` (`FOLDERS`) give a folder of headers, with the folder in the same flag or in the next flag.
 - `-include` and `-imacros` (`FORCED`) give a forced header, with the file in the same flag or in the next flag. So do `--include` and `--imacros` (`FORCED_LONG`), with `=` or with the next flag.
+  `forced_in` looks for the file in the folder of the run, and then in each folder of headers, as clang does.
 - `-include-pch` and `-include-pth` (`PRECOMPILED`) start with `-include`, but `split` reads them as no forced header. They are the 2 exceptions of `FORCED`.
   With `-E`, clang includes the header that the precompiled header was made from, by its whole path. The scan cannot read that path, so `unscannable` is true.
 - `--embed-dir` gives a folder of `#embed`. The key holds the files that the scan finds there, and not the flag. The stand-ins of 2 artifacts are in 2 folders.
@@ -91,6 +92,7 @@ A header of the system out of zig, for example of a macOS SDK, is not in the nam
 | --- | --- |
 | `full(path)` | Gives the whole path, with no `..`, and with no call of the system. |
 | `joined(flags, at)` | Gives the flag at `at` with its value in 1 word, and the place of its last word. |
+| `forced_in(root, dirs, value)` | Gives the path of a forced header: the first file `value` in `root` or in a folder of `dirs`. With no such file, it gives the path in `root`. |
 | `split(root, flags)` | Gives the folders of headers, the flags of the key, the forced headers and the folders of `#embed` of a command: *The flags*. |
 | `pastes(text)` | Gives the fixed starts and ends of the names that each `##` of a file can make, or `None` if a `##` joins 2 parameters. |
 | `facts(path, memo)` | Gives the bytes, the SHA-256, the names and the `pastes` of a file, read 1 time for each run. |

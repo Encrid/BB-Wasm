@@ -34,5 +34,6 @@ rows = [
     { name = "dumps-a-missing-source-stops-the-run-with-a-line", in = "missing", claims = { line = ["a missing source stops the run with a line: yes"] }, false = "missing read" },
     { name = "dumps-a-run-changes-the-mode-of-no-file-of-its-build-folder", in = "modes", claims = { line = ["a run changes the mode of no file of its build folder: yes"] }, false = "modes all" },
     { name = "dumps-a-flag-include-pch-names-no-forced-header", in = "precompiled", claims = { line = ["a flag -include-pch names no forced header: yes"] }, false = "precompiled forced" },
+    { name = "dumps-a-forced-header-in-a-folder-of-headers-is-part-of-the-key", in = "forced", claims = { line = ["a forced header in a folder of headers makes a new tree when it changes: yes"] }, false = "forced near" },
     { name = "dumps-an-empty-tree-stops-with-the-status-of-zig-and-keeps-the-output", in = "empty", claims = { matches = ["the tree of src/a.c is not JSON: zig ended with 0 \\(0x00000000\\) and wrote 0 bytes, kept in .*\\.bad"], line = ["the output is kept: yes"] }, false = "empty json" },
 ]

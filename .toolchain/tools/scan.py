@@ -41,6 +41,10 @@ def joined(flags, at):
     return one, at
 
 
+def forced_in(root, dirs, value):
+    return next((path for path in (full(folder / value) for folder in [root] + dirs) if path.is_file()), full(root / value))
+
+
 def split(root, flags):
     dirs, kept, forced, embeds, at = [], [], [], [], 0
     while at < len(flags):
@@ -56,12 +60,12 @@ def split(root, flags):
         elif long == '--embed-dir':
             embeds.append(full(root / value))
         elif short or long:
-            forced.append(full(root / value))
+            forced.append(value)
             one = (short or long).lstrip('-').join(('-', ' ')) + value
         if long != '--embed-dir':
             kept.append(one)
         at += 1
-    return dirs, kept, forced, embeds
+    return dirs, kept, [forced_in(root, dirs, value) for value in forced], embeds
 
 
 def pastes(text):
