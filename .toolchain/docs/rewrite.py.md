@@ -191,8 +191,7 @@ Thus the folder holds the trees of the recent runs only, also when the sources c
 ## The dump phase
 
 A dump is work of the whole machine. So `kept_tree` takes 1 of the uses `dumps.0` to `dumps.<jobs - 1>` while it dumps: `one_of` of `.toolchain/docs/locks.py.md`.
-Thus at most `<jobs>` dumps of the runs with the same temporary folder run at the same time.
-The runs of other repositories and worktrees share these uses.
+Thus at most `<jobs>` dumps run at the same time on the machine, also those of other repositories and worktrees.
 When each use is held, a run writes `the trees: waits for a use dumps, which other runs hold`, and waits.
 
 `kept_tree` also takes the use `trees.<the last 2 characters of the key>` for each key that it dumps.

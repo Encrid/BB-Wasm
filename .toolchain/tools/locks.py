@@ -12,6 +12,7 @@ from pathlib import Path
 
 if os.name == 'nt':
     import msvcrt
+    import winreg
 else:
     import fcntl
 
@@ -59,8 +60,16 @@ def gave(handle):
     os.close(handle)
 
 
+def stated_temp():
+    if os.name != 'nt':
+        return '/tmp'
+    with contextlib.suppress(OSError), winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment') as key:
+        return os.path.expandvars(winreg.QueryValueEx(key, 'TEMP')[0]) or tempfile.gettempdir()
+    return tempfile.gettempdir()
+
+
 def machine():
-    return Path(tempfile.gettempdir()) / 'mc23t-locks'
+    return Path(os.environ.get('MC23T_MACHINE') or stated_temp()) / 'mc23t-locks'
 
 
 def opened(name, place=None):

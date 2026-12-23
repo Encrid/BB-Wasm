@@ -36,6 +36,7 @@ rows = [
     { name = "dumps-a-flag-include-pch-names-no-forced-header", in = "precompiled", claims = { line = ["a flag -include-pch names no forced header: yes"] }, false = "precompiled forced" },
     { name = "dumps-a-forced-header-in-a-folder-of-headers-is-part-of-the-key", in = "forced", claims = { line = ["a forced header in a folder of headers makes a new tree when it changes: yes"] }, false = "forced near" },
     { name = "dumps-a-forced-header-in-2-folders-of-headers-is-2-files-of-the-key", in = "forced", claims = { line = ["a forced header in a folder of headers makes a new tree when it changes: yes"] }, false = "forced first" },
+    { name = "dumps-2-runs-with-2-temporary-folders-share-the-dump-slots", in = "slots", claims = { line = ["2 runs with 2 temporary folders share the dump slots: yes"] }, false = "slots apart" },
     { name = "dumps-a-run-opens-the-lock-of-a-different-user", in = "theirs", claims = { line = ["a run opens the lock that a different user made: yes"] }, false = "theirs made" },
     { name = "dumps-an-empty-tree-stops-with-the-status-of-zig-and-keeps-the-output", in = "empty", claims = { matches = ["the tree of src/a.c is not JSON: zig ended with 0 \\(0x00000000\\) and wrote 0 bytes, kept in .*\\.bad"], line = ["the output is kept: yes"] }, false = "empty json" },
 ]
