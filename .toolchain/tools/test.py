@@ -998,13 +998,14 @@ def counted_tree(args):
 def failing_of(args, config, values, groups, both=False):
     uses = [use for _, cases in groups for case in cases
             for use in ((case, made_false(case)) if both else (made_false(case) if args.broken else case,))]
-    if not any(use.get('fail') or use.get('sweep') or use.get('hold') for use in uses):
+    uses = [use for use in uses if use.get('fail') or use.get('sweep') or use.get('hold')]
+    if not uses:
         return None
     wider = copy.copy(args)
     if args.part:
         wider.part = sorted(set(args.part) | {name for _, cases in groups for case in cases
                                               for use in (case, made_false(case)) for name in use.get('fail_parts', [])})
-    _, mine, _, outputs, _ = changed(wider, 'fail', fail.failed, (config, values))
+    _, mine, _, outputs, _ = changed(wider, 'fail', fail.failed, (config, values), uses)
     return mine, outputs
 
 

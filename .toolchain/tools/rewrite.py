@@ -244,6 +244,7 @@ def compiled_rows(config, values):
 
 def sources(config, values, tests=False):
     jobs, parts, narrow = {}, {}, config.get('dumped', config)
+    inputs_made(narrow, values)
     for artifact, kind, mine in compiled_rows(narrow, values):
         Path(mine['work']).parent.mkdir(parents=True, exist_ok=True)
         tops = ('src/', 'tests/') if tests and artifact['kind'] in TESTED else ('src/',)

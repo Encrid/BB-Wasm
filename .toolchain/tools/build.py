@@ -329,7 +329,7 @@ def artifact_step(plan, index, makers, values, memo):
     if missing:
         print('compiled, not linked: %s: %s is not there' % (name, missing[0]))
     objects, inputs = [], makers_of(artifact, mine, makers, index)
-    marks = dict(mine, inputs=['--embed-dir=' + INPUT + maker for maker in inputs], **MARKS)
+    marks = dict(mine, inputs=searched(INPUT + maker for maker in inputs), **MARKS)
     names = object_names(mine['plain']) if 'each' in kind else []
     for number in range(len(mine['sources']) if 'each' in kind else 0):
         source, include, defines = shaped(mine, number, memo)
