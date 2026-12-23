@@ -41,7 +41,8 @@ void host_init(host_t *h, int argc, char **argv)
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
         .track_changes = BRIDGE_FALSE, .observer_passes = 1,
         .stack = 1 << 20, .table_growth = 150, .table_hash_fill = 50,
-        .table_retry = 50, .table_keep = 1 };
+        .table_retry = 50, .table_keep = 1,
+        .failure_gap = (int32_t)BRIDGE_NONE };
     h->cfg.backends = h->backends;
     h->cfg.backend_count = 1;
     h->cfg.phases = h->phases;

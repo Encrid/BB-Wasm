@@ -42,6 +42,7 @@
 #include <wasm.h>
 #include <wasmtime.h>
 
+#include "fail_import.h"
 #include "memo.h"
 #include "rows.h"
 #include "twin_order.h"
@@ -171,7 +172,9 @@ enum reason : uint8_t {
 static const uint32_t CODES[REASON_COUNT] = {
     [REASON_SLOT] = 1, [REASON_GRANT] = 21, [REASON_WRITE] = 2,
     [REASON_FIELD] = 3, [REASON_WRAP] = 3, [REASON_ONE] = 8, [REASON_KIND] = 5,
-    [REASON_TABLE] = 4, [REASON_BASE] = 5, [REASON_ROW] = 6, [REASON_OWN] = 40
+    [REASON_TABLE] = 4, [REASON_BASE] = 5, [REASON_ROW] = 6, [REASON_OWN] = 40,
+    [REASON_ZERO_ID] = 7, [REASON_SPARSE_ID] = 7, [REASON_DIRECT_ID] = 7,
+    [REASON_MASKED_ID] = 7, [REASON_GEN] = 7, [REASON_ABSENT] = 8
 };
 
 static const char *const REASONS[REASON_COUNT] = {
@@ -589,32 +592,6 @@ typedef struct {
     wasmtime_func_t more[3];
 } world_t;
 
-/* The import bridge.fail: keeps the code of the failed check, and traps. */
-static wasm_trap_t *fail_import(void *env,
-    [[maybe_unused]] wasmtime_caller_t *caller, const wasmtime_val_t *args,
-    [[maybe_unused]] size_t nargs, [[maybe_unused]] wasmtime_val_t *results,
-    [[maybe_unused]] size_t nresults)
-{
-    ((world_t *)env)->failed = (uint32_t)args[0].of.i32;
-    return (wasmtime_trap_new("bridge.fail", 11));
-}
-
-/* Defines the function of the import bridge.fail of the world. */
-static void define_fail(world_t *w, wasmtime_extern_t *ext)
-{
-    wasm_valtype_vec_t params;
-    wasm_valtype_vec_t results;
-    wasm_functype_t *ty;
-
-    wasm_valtype_vec_new_uninitialized(&params, 1);
-    params.data[0] = wasm_valtype_new(WASM_I32);
-    wasm_valtype_vec_new_empty(&results);
-    ty = wasm_functype_new(&params, &results);
-    ext->kind = WASMTIME_EXTERN_FUNC;
-    wasmtime_func_new(w->ctx, ty, fail_import, w, nullptr, &ext->of.func);
-    wasm_functype_delete(ty);
-}
-
 /* Returns 1 when a trap gave another code than the code of its reason. */
 static int named(const world_t *w, enum reason why, uint64_t seed,
     const char *what)
@@ -656,7 +633,7 @@ static int open_world(world_t *w, const char *text, size_t size)
         imports[i].of.memory = w->mem[i];
     }
     wasm_memorytype_delete(type);
-    define_fail(w, &imports[3]);
+    define_fail(w->ctx, &w->failed, &imports[3]);
     if (wasmtime_instance_new(w->ctx, module, imports, 4, &w->instance, &trap)
         || trap)
         return (memo_say("grants-rules: no instance\n"), 1);

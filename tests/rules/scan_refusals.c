@@ -319,7 +319,9 @@ static const char *const RULE_VALID_NAMES[VALID_KINDS] = {
 enum rule_number : uint8_t {
     NUMBER_U32 = 0,
     NUMBER_U64,
-    NUMBER_S64
+    NUMBER_S64,
+    NUMBER_S32,
+    NUMBER_BLOCK
 };
 
 static const uint8_t RULE_UNKNOWN[71] = {
@@ -376,6 +378,7 @@ typedef struct {
     uint32_t defined;
     uint32_t memories;
     uint8_t roles[RULE_ROLES];
+    bool wide[RULE_ROLES];
     uint32_t mutables;
     uint32_t fault_at;
     uint32_t want;
@@ -541,20 +544,32 @@ static void put_leb(rule_gen_t *g, rule_buf_t *o, uint64_t v)
     put(g, o, at, leb_put(at, v, false, leb_least(v, false)), FIELD_NUMBER);
 }
 
+/* The most bytes of a number of the kind. A negative block type names a type
+** of 1 byte, so it takes no pad. */
+static size_t leb_most(uint64_t v, enum rule_number nk)
+{
+    if (nk == NUMBER_U64 || nk == NUMBER_S64)
+        return (10);
+    return (nk == NUMBER_BLOCK && v >> 63 ? 1 : 5);
+}
+
 /*
-** A number of the module. The seed pads some numbers up to 10 bytes. The
-** number of the fault of a kind u32 or eleven gets 2^32 more, or 11 bytes.
+** A number of the module. The seed pads some numbers up to the most bytes of
+** their kind. The number of the fault of a kind u32 or eleven gets 2^32 more,
+** or 11 bytes.
 */
 static void put_num(rule_gen_t *g, rule_buf_t *o, uint64_t v,
     enum rule_number nk)
 {
     uint8_t at[12];
-    bool sign = nk == NUMBER_S64;
+    bool sign = nk >= NUMBER_S64;
     size_t len = leb_least(v, sign);
+    size_t most = leb_most(v, nk);
     uint32_t n = g->s.numbers++;
 
     if (g->pad && rule_next(&g->x) % 8 == 0)
-        len = rule_next(&g->x) % 2 ? 10 : len + rule_next(&g->x) % (11 - len);
+        len = rule_next(&g->x) % 2 ? most
+            : len + rule_next(&g->x) % (most + 1 - len);
     if (g->counting && n < RULE_SPOTS)
         g->spots[n] = (rule_spot_t){ (uint8_t)nk, g->s.function,
             !sign || !(v >> 63), g->in_sub };
@@ -643,14 +658,34 @@ static bool plan_named(const rule_plan_t *p)
     return (p->kind == KIND_SECTION_CUT && p->label == RULE_NAMED);
 }
 
-static void put_limits(rule_gen_t *g, rule_buf_t *o)
+/* A size or an offset: of 64 bits on a memory of 64 bits, else of 32. */
+static void put_size(rule_gen_t *g, rule_buf_t *o, bool wide)
+{
+    uint64_t v = some(g);
+
+    put_num(g, o, wide ? v : (uint32_t)v, wide ? NUMBER_U64 : NUMBER_U32);
+}
+
+/* Limits, and whether they are of 64 bits: the flag 4. */
+static bool put_limits(rule_gen_t *g, rule_buf_t *o)
 {
     uint8_t flags = (uint8_t)pick(g, 6);
+    bool wide = flags & 4;
 
     put_byte(g, o, flags);
-    put_num(g, o, some(g), NUMBER_U64);
+    put_size(g, o, wide);
     if (flags & 1)
-        put_num(g, o, some(g), NUMBER_U64);
+        put_size(g, o, wide);
+    return (wide);
+}
+
+/* The value of an i32.const, or of an i64.const. */
+static void put_const(rule_gen_t *g, rule_buf_t *o, bool narrow)
+{
+    uint64_t v = signed_some(g);
+
+    put_num(g, o, narrow ? (uint64_t)(int64_t)(int32_t)(uint32_t)v : v,
+        narrow ? NUMBER_S32 : NUMBER_S64);
 }
 
 /*
@@ -679,11 +714,11 @@ static void emit_import(rule_gen_t *g, rule_buf_t *o, uint8_t kind)
         g->s.imported++;
     } else if (kind == 1) {
         put_byte(g, o, 0x70);
-        put_limits(g, o);
+        (void)put_limits(g, o);
     } else if (kind == 3)
         put(g, o, two, 2, FIELD_SKIP);
     else {
-        put_limits(g, o);
+        g->s.wide[g->s.memories] = put_limits(g, o);
         g->s.roles[g->s.memories++] = role;
     }
 }
@@ -748,7 +783,7 @@ static void gen_memories(rule_gen_t *g, bool nonempty, bool memory)
         count = 1;
     put_num(g, o, count, NUMBER_U32);
     for (uint32_t i = 0; i < count; i++) {
-        put_limits(g, o);
+        g->s.wide[g->s.memories] = put_limits(g, o);
         g->s.roles[g->s.memories++] = SCAN_OWN;
     }
 }
@@ -763,7 +798,7 @@ static void put_init(rule_gen_t *g, rule_buf_t *o)
     if (k < 4)
         put_byte(g, o, (uint8_t)(0x41 + k));
     if (k < 2)
-        put_num(g, o, signed_some(g), NUMBER_S64);
+        put_const(g, o, k == 0);
     else if (k < 4)
         put_raw(g, o, k == 2 ? 4 : 8);
     else if (k == 4 || k == 6) {
@@ -774,9 +809,9 @@ static void put_init(rule_gen_t *g, rule_buf_t *o)
         put_byte(g, o, 0x70);
     } else if (k == 7) {
         put_byte(g, o, 0x41);
-        put_num(g, o, signed_some(g), NUMBER_S64);
+        put_const(g, o, true);
         put_byte(g, o, 0x41);
-        put_num(g, o, signed_some(g), NUMBER_S64);
+        put_const(g, o, true);
         put_byte(g, o, MATH[pick(g, 6)]);
     } else {
         put_byte(g, o, 0xFD);
@@ -852,8 +887,10 @@ static void put_offset(rule_gen_t *g, rule_buf_t *o, bool fault)
         : pick(g, 3);
 
     put_byte(g, o, RULE_OFFSET_OPS[op]);
-    put_num(g, o, op == 2 ? pick(g, 4) : signed_some(g),
-        op == 2 ? NUMBER_U32 : NUMBER_S64);
+    if (op == 2)
+        put_num(g, o, pick(g, 4), NUMBER_U32);
+    else
+        put_const(g, o, op == 0);
     g->s.offsets[op]++;
     if (fault && g->plan->kind == KIND_OFFSET_END)
         put_byte(g, o, (uint8_t)(0x0C + pick(g, 255)));
@@ -933,7 +970,7 @@ static void put_memarg(rule_gen_t *g, rule_buf_t *o, uint32_t memory)
     put_num(g, o, align | (named ? 0x40 : 0), NUMBER_U32);
     if (named)
         put_num(g, o, memory, NUMBER_U32);
-    put_num(g, o, some(g), NUMBER_U64);
+    put_size(g, o, memory < g->s.memories && g->s.wide[memory]);
 }
 
 static void put_sub(rule_gen_t *g, rule_buf_t *o, uint8_t prefix,
@@ -1043,7 +1080,7 @@ static void emit_number(rule_gen_t *g, rule_buf_t *o, int label)
     put_op(g, o, OPS[label - LABEL_I32]);
     o->label = (uint8_t)label;
     if (label <= LABEL_I64)
-        put_num(g, o, signed_some(g), NUMBER_S64);
+        put_const(g, o, label == LABEL_I32);
     else
         put_raw(g, o, label == LABEL_F32 ? 4 : 8);
 }
@@ -1060,7 +1097,7 @@ static uint32_t emit_flow(rule_gen_t *g, rule_buf_t *o, int label)
         put_op(g, o, (uint8_t)(0x02 + pick(g, 3)));
         o->label = LABEL_BLOCK;
         put_num(g, o, pick(g, 2) ? (uint64_t)0 - (1 + pick(g, 5))
-            : (pick(g, 2) ? (uint64_t)0 - 64 : pick(g, 4)), NUMBER_S64);
+            : (pick(g, 2) ? (uint64_t)0 - 64 : pick(g, 4)), NUMBER_BLOCK);
         return (1);
     }
     if (label == LABEL_LABEL) {
@@ -1146,7 +1183,7 @@ static void emit_role(rule_gen_t *g, rule_buf_t *o, int which)
             put_num(g, o, pick(g, 4) | 0x40, NUMBER_U32);
             put_num(g, o, bad, NUMBER_U32);
         }
-        put_num(g, o, some(g), NUMBER_U64);
+        put_size(g, o, false);
         if (which == ROLE_LANE)
             put_raw(g, o, 1);
     } else if (which == ROLE_SIZE || which == ROLE_GROW) {
