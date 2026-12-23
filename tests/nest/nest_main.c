@@ -6,12 +6,14 @@
 /*
 ** The nest rule: for each seed, generated outer calls with a timeout, a work
 ** limit or no limit, whose host entry makes inner calls on the same instance,
-** each with or without a timeout and a work limit of its own. Each seed starts
+** on another instance, or through a call with no work limit, each with or
+** without a timeout and a work limit of its own. Each seed starts
 ** with 1 forced edge. The rule: each call stops by the nearest limit of its own
 ** and of the calls around it, an inner call spends the work of the call around
 ** it, and an outer call has its own limits again after its inner calls. The
 ** first row word names the build of the backend: whole, or a cut. Each seed
-** runs, and stops at its first fault.
+** runs, and stops at its first fault. Then the thread inputs run:
+** tests/nest/nest_thread.c.
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,7 +31,10 @@ static const char *const NEST_REACH_NAMES[NEST_KINDS] = {
     "an outer call that fits its work, with an inner call that spins",
     "an outer call with no limit and a timed inner call",
     "an inner call that spends all of its fuel",
-    "an outer call with no inner call"
+    "an outer call with no inner call",
+    "an inner call on another instance",
+    "an inner call that spins through a call with no work limit, in an outer "
+        "call with a work limit"
 };
 
 static uint64_t nest_seeds[NEST_SEEDS];
@@ -54,6 +59,7 @@ static int run_seed(nest_t *n, uint64_t seed)
         n->start = os_get_now();
         failed = n->api.call(n->f[n->step.fits ? NEST_SHORT
             : outer[n->step.limit]], &status, &n->err);
+        n->spent = os_get_now() - n->start;
         failed = !failed && status != 1 ? -1 : failed;
         failed = nest_check(n, seed, k++, failed);
     }
@@ -80,14 +86,17 @@ static int run(int argc, char **argv)
 
     if (argc < 2 || nest_open(&n, argv[1]))
         return (nest_close(&n), 1);
+    bool threads = false;
+
     while (k < nest_seed_count)
         held += !run_seed(&n, nest_seeds[k++]);
     say_reach(&n);
+    threads = !nest_threads(&n);
     printf("the nest rule %s for the %s build: %u seeds hold of %u\n",
-        held == nest_seed_count ? "held" : "failed", argv[1], held,
+        held == nest_seed_count && threads ? "held" : "failed", argv[1], held,
         nest_seed_count);
     nest_close(&n);
-    return (held != nest_seed_count);
+    return (held != nest_seed_count || !threads);
 }
 
 static bool read_seeds(const char *path)

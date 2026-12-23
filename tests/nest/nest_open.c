@@ -11,6 +11,8 @@
 
 int nest_host(void *ud, const uint64_t *args, uint64_t *results);
 int nest_late(void *ud, const uint64_t *args, uint64_t *results);
+int nest_via(void *ud, const uint64_t *args, uint64_t *results);
+int nest_thread_late(void *ud, const uint64_t *args, uint64_t *results);
 
 static const backend_setting_t NEST_SETTINGS[7] = {
     { .key = "reservation", .kind = BACKEND_INT, .v = { .i = 1ll << 32 } },
@@ -27,10 +29,13 @@ static const enum backend_type NEST_I32[1] = { BACKEND_I32 };
 static const char *const NEST_FUNCS[6] = { "outer_time", "outer_work",
     "short", "inner", "spin_time", "spin_work" };
 
-static backend_module_t *compile(nest_t *n)
+/*
+** Compiles the module of the rule, with a work limit and a timeout, or with
+** a timeout only for the plain module that passes calls on.
+*/
+static backend_module_t *compile(nest_t *n, uint32_t demands)
 {
-    backend_source_t source = { .demands = BACKEND_WORK_LIMIT
-        | BACKEND_TIMEOUT };
+    backend_source_t source = { .demands = demands };
     FILE *f = fopen(MODULE_DIR "/nest.wasm", "rb");
     static uint8_t bytes[4'096];
     backend_module_t *m = nullptr;
@@ -56,28 +61,46 @@ int nest_open(nest_t *n, const char *build)
     if (n->lib)
         n->be = n->api.backend_create(NEST_SETTINGS, 7, &n->err);
     if (n->be)
-        n->m = compile(n);
-    if (!n->m)
+        n->m = compile(n, BACKEND_WORK_LIMIT | BACKEND_TIMEOUT);
+    if (n->m)
+        n->plain = compile(n, BACKEND_TIMEOUT);
+    if (!n->plain)
         return (printf("FAIL: %s: %s\n", path, n->err.text), 1);
     return (0);
 }
 
-int nest_make_instance(nest_t *n)
+/*
+** Makes an instance with the 3 host entries. The late entry of the instance
+** of the thread input waits for the main thread: nest_thread_late.
+*/
+backend_instance_t *nest_instance(nest_t *n, backend_module_t *m,
+    bool thread)
 {
     backend_sig_t sig = { .params = NEST_I32, .param_count = 1,
         .results = NEST_I32, .result_count = 1 };
     backend_sig_t none = { .results = NEST_I32, .result_count = 1 };
     backend_entry_t nest = { "bridge", "nest", nest_host, n, &sig };
-    backend_entry_t late = { "bridge", "late", nest_late, n, &none };
+    backend_entry_t late = { "bridge", "late", thread ? nest_thread_late
+        : nest_late, n, &none };
+    backend_entry_t via = { "bridge", "via", nest_via, n, &none };
+    backend_instance_t *i = n->api.instance_create(m, nullptr, 0, &n->err);
+
+    if (i && (n->api.define_func(i, &nest, &n->err)
+        || n->api.define_func(i, &late, &n->err)
+        || n->api.define_func(i, &via, &n->err))) {
+        n->api.instance_destroy(i);
+        i = nullptr;
+    }
+    if (!i)
+        printf("FAIL: no instance: %s\n", n->err.text);
+    return (i);
+}
+
+static int get_funcs(nest_t *n, backend_instance_t *i, backend_func_t **f)
+{
     uint32_t k = 0;
 
-    if (n->i)
-        n->api.instance_destroy(n->i);
-    n->i = n->api.instance_create(n->m, nullptr, 0, &n->err);
-    if (!n->i || n->api.define_func(n->i, &nest, &n->err)
-        || n->api.define_func(n->i, &late, &n->err))
-        return (printf("FAIL: no instance: %s\n", n->err.text), 1);
-    while (k < 6 && (n->f[k] = n->api.instance_get_func(n->i, NEST_FUNCS[k],
+    while (k < 6 && (f[k] = n->api.instance_get_func(i, NEST_FUNCS[k],
         &n->err)))
         k++;
     if (k < 6)
@@ -85,10 +108,41 @@ int nest_make_instance(nest_t *n)
     return (0);
 }
 
-void nest_close(nest_t *n)
+static void drop_instances(nest_t *n)
 {
     if (n->i)
         n->api.instance_destroy(n->i);
+    if (n->other)
+        n->api.instance_destroy(n->other);
+    if (n->pass)
+        n->api.instance_destroy(n->pass);
+    n->i = nullptr;
+    n->other = nullptr;
+    n->pass = nullptr;
+}
+
+/*
+** Makes the 3 instances of a seed: the instance of the outer calls, another
+** instance of the same module, and an instance of the plain module.
+*/
+int nest_make_instance(nest_t *n)
+{
+    drop_instances(n);
+    n->i = nest_instance(n, n->m, false);
+    n->other = n->i ? nest_instance(n, n->m, false) : nullptr;
+    n->pass = n->other ? nest_instance(n, n->plain, false) : nullptr;
+    n->f_pass = n->pass ? n->api.instance_get_func(n->pass, "pass", &n->err)
+        : nullptr;
+    if (!n->f_pass)
+        return (printf("FAIL: no pass: %s\n", n->err.text), 1);
+    return (get_funcs(n, n->i, n->f) || get_funcs(n, n->other, n->f_other));
+}
+
+void nest_close(nest_t *n)
+{
+    drop_instances(n);
+    if (n->plain)
+        n->api.module_destroy(n->plain);
     if (n->m)
         n->api.module_destroy(n->m);
     if (n->be)

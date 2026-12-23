@@ -11,13 +11,20 @@
 constexpr uint32_t NEST_SEEDS = 4'096;
 constexpr uint32_t NEST_STEPS = 5;
 constexpr uint32_t NEST_INNER = 3;
-constexpr uint32_t NEST_FORCED = 6;
+constexpr uint32_t NEST_FORCED = 7;
 constexpr uint64_t NEST_TIGHT = 10;
 constexpr uint64_t NEST_ROOM = 10'000'000;
 constexpr uint64_t NEST_MS = 1'000'000;
 constexpr uint64_t NEST_LATE = 150 * NEST_MS;
+constexpr uint64_t NEST_THREAD_LATE = 2'000 * NEST_MS;
+constexpr uint64_t NEST_THREAD_LONG = 60'000 * NEST_MS;
+constexpr uint64_t NEST_THREAD_SHORT = 200 * NEST_MS;
+
+#include <stdatomic.h>
 
 enum nest_limit { NEST_NONE, NEST_TIME, NEST_WORK, NEST_LIMITS };
+
+enum nest_via { NEST_SAME, NEST_OTHER, NEST_THROUGH, NEST_VIAS };
 
 enum nest_reach {
     NEST_TIME_INNER,
@@ -28,6 +35,8 @@ enum nest_reach {
     NEST_FREE_TIMED,
     NEST_INNER_SPENT,
     NEST_ALONE,
+    NEST_OTHER_SEEN,
+    NEST_THROUGH_SPIN,
     NEST_KINDS
 };
 
@@ -36,6 +45,7 @@ typedef struct {
     uint64_t time;
     bool spin;
     bool ran;
+    enum nest_via via;
     int failed;
     char text[64];
 } nest_inner_t;
@@ -54,9 +64,28 @@ typedef struct {
     void *lib;
     backend_t *be;
     backend_module_t *m;
+    backend_module_t *plain;
     backend_instance_t *i;
+    backend_instance_t *other;
+    backend_instance_t *pass;
     backend_func_t *f[6];
+    backend_func_t *f_other[6];
+    backend_func_t *f_pass;
+    nest_inner_t *cur;
+    backend_instance_t *cur_at;
+    backend_func_t *cur_f;
     uint64_t start;
+    uint64_t spent;
+    backend_instance_t *t_i;
+    backend_func_t *t_f;
+    uint64_t t_timeout;
+    uint64_t t_start;
+    uint64_t t_spent;
+    int t_failed;
+    int32_t t_status;
+    char t_text[64];
+    atomic_bool t_inside;
+    atomic_bool t_stop;
     nest_step_t step;
     uint32_t reach[NEST_KINDS];
 } nest_t;
@@ -72,5 +101,8 @@ void nest_reach(nest_t *n);
 bool nest_set(const nest_step_t *s);
 bool nest_timed(const nest_step_t *s);
 int nest_check(nest_t *n, uint64_t seed, uint32_t k, int failed);
+backend_instance_t *nest_instance(nest_t *n, backend_module_t *m,
+    bool thread);
+int nest_threads(nest_t *n);
 
 #endif
