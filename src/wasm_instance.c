@@ -36,6 +36,8 @@ static void open_store(backend_instance_t *i, backend_module_t *m,
     i->memories = (int64_t)lent + WASM_OWN;
     wasm_set_limits(i);
     instance_set_work_limit(i, WASM_FUEL);
+    if (m->kind & WASM_METERED)
+        wasm_drop(wasmtime_context_set_fuel(i->ctx, WASM_FUEL));
     if (m->kind & WASM_INTERRUPTIBLE)
         wasmtime_context_set_epoch_deadline(i->ctx, WASM_FAR);
 }

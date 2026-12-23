@@ -1,14 +1,12 @@
 # src/wasm_call.c
 
 This file runs an exported function, and makes the instance of the module at its first call.
-A timed call arms the watchdog before it runs and disarms it after.
+Each call starts with `wasm_arm` and ends with `wasm_disarm`: `docs/intern/wasm_around.c.md`.
 
 ## A call
 
-`arm` takes the timeout that `instance_set_timeout` kept, and clears it.
-For a timed call it sets the epoch deadline 1 tick ahead, records the call under the lock, and wakes the watchdog.
-The watchdog adds that 1 tick at the end of the timeout, so the call stops then. With no timeout, the deadline is `WASM_FAR`.
-`disarm` clears the active call and wakes the watchdog again.
+`wasm_arm` gives the call its end, its fuel and its epoch deadline, and arms the watchdog for a call with an end.
+`wasm_disarm` gives the calls around it their watch, their epoch deadline and their fuel again.
 
 `wasm_instantiate` links the module at the first call. Thus the start function of the module runs in the armed call, under its timeout.
 `instance_copy` makes a worker the same way before its first call: `docs/intern/wasm_copy.c.md`.
@@ -32,8 +30,8 @@ wasmtime bounds only the wasm frames, from the first one down: `max_wasm_stack` 
 Thus no offered function checks the stack again.
 A deep call on a thread with a small stack fails as a call, and the stack of the thread never overflows.
 
-With enough stack, `call` arms, instantiates, runs and disarms. Then it gives a metered instance its fuel of `WASM_FUEL` again.
-Thus a call that is no system, for example `shutdown`, never starts with the fuel that a system left.
+With enough stack, `call` arms, instantiates, runs and disarms.
+A refused call clears the timeout and the work limit that were set for it, as a call that ran does.
 
 ## Functions
 

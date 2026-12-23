@@ -4,7 +4,10 @@ This file sets the limits of an instance: its work, its time, its memories and i
 
 ## The limits
 
-`instance_set_work_limit` sets the fuel of a metered module, and a module that is not metered ignores it.
+`instance_set_work_limit` keeps the fuel of the next call. `wasm_take_fuel` gives it to the store when the call starts.
+The contract says so: "The work that the next invocation can do", in the row `instance_set_work_limit` of the document of `bridge_backend.h` of Bridge.
+Thus a limit that a host entry sets for a call inside a call leaves the fuel of the call around it.
+
 `instance_set_timeout` keeps the nanoseconds of the next call.
 `instance_set_memory_limit` and `instance_set_element_limit` keep their bound in the instance, then call `wasm_set_limits`.
 `wasm_set_limits` gives all the bounds of the instance to its store at once, since wasmtime takes them only together.
@@ -26,11 +29,17 @@ The source is `bump_resource_counts` in the file `crates/wasmtime/src/runtime/st
 Each lent memory comes from a holder, which is an instance in the store of the module: `docs/intern/wasm_holder.c.md`.
 Thus a module has one own memory beside the lent ones, and a second own memory or table fails its instantiation.
 
+## The cut
+
+In a test build only, `WASM_CUT_WORK_NOW` also sets the fuel of the store at once, as the backend did before.
+`tests/cuts/wasm_limits_cut_work_now.c` makes the build `bridge_wasm_cut_work_now`.
+The nest rule of `tests/cases/rules_nest.toml` fails for it, by its claim: a call runs out of the work it had left.
+
 ## Functions
 
 | Function | Result |
 | --- | --- |
-| `instance_set_work_limit` | Sets the fuel that a metered call may spend. |
+| `instance_set_work_limit` | Keeps the fuel that the next metered call may spend. |
 | `instance_set_timeout` | Keeps the nanoseconds that the next call may run. |
 | `instance_set_memory_limit` | Keeps the bound of the bytes of a memory, and gives it to the store. |
 | `instance_set_element_limit` | Keeps the bound of the elements of a table, and gives it to the store. |
