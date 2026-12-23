@@ -1555,7 +1555,8 @@ static void rule_want(char *out, enum rule_text t, uint32_t n)
 }
 
 /* The module ends at the last byte before the guard: scan_refused gives the
-** text of the table, or loads it, with its mutable globals or 0. */
+** text of the table, or loads it, with its mutable globals or 0. The rule
+** prints the first right text of each kind, for the check of the messages. */
 static int rule_check(const uint8_t *m, size_t len, enum rule_text t,
     uint32_t n, uint32_t mutables, const char *what, uint64_t seed)
 {
@@ -1564,6 +1565,7 @@ static int rule_check(const uint8_t *m, size_t len, enum rule_text t,
     uint8_t *at = rule_pages + rule_rw - len;
     uint32_t got_mutables = UINT32_MAX;
     const char *got;
+    static bool said[TEXT_COUNT];
 
     rule_want(want, t, n);
     memcpy(at, m, len);
@@ -1583,6 +1585,9 @@ static int rule_check(const uint8_t *m, size_t len, enum rule_text t,
             t == TEXT_LOADS ? mutables : 0);
         return (1);
     }
+    if (t != TEXT_LOADS && !said[t])
+        printf("a refused module: %s\n", why);
+    said[t] = true;
     return (0);
 }
 

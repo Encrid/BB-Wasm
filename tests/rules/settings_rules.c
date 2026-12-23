@@ -261,9 +261,11 @@ static int rule_check_valid(uint64_t seed, const rule_set_t *r)
     return (0);
 }
 
-/* A set with 1 fault: refused with the exact text. */
-static int rule_check_fault(uint64_t seed, const rule_set_t *r)
+/* A set with 1 fault: refused with the exact text. The rule prints the first
+** right text of each fault, so the check of the messages finds it. */
+static int rule_check_fault(uint64_t seed, const rule_set_t *r, int f)
 {
+    static bool said[RULE_FAULTS];
     wasm_settings_t w = {};
     backend_err_t err = {};
 
@@ -277,6 +279,9 @@ static int rule_check_fault(uint64_t seed, const rule_set_t *r)
             err.text, r->want);
         return (1);
     }
+    if (!said[f])
+        printf("a refused set: %s\n", err.text);
+    said[f] = true;
     return (0);
 }
 
@@ -312,7 +317,7 @@ static int rule_seed(uint64_t seed)
                     rule_fault(&r, &x, (enum rule_fault)f, k,
                         (enum backend_setting_kind)kind);
                     rule_reach[f]++;
-                    bad = rule_check_fault(seed, &r);
+                    bad = rule_check_fault(seed, &r, f);
                 }
                 kind++;
             }
