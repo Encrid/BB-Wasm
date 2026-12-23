@@ -6,8 +6,8 @@
 /*
 ** The rules of the backend settings, over wasm_read_settings.
 ** Usage: settings-rules <rule|wrong-edge> <seed file>
-** For each seed: make 1 valid settings set, and 1 set with 1 fault of each
-** kind. A valid set is accepted, and each value reaches its field.
+** For each seed: make 1 valid settings set, and 1 set for each key with
+** each fault kind. A valid set is accepted, and each value reaches its field.
 ** A set with 1 fault is refused with the exact text of that fault.
 ** wrong-edge: the valid generator puts a value 1 past the limit (a false
 ** variant: the rule must fail by its claim).
@@ -122,25 +122,33 @@ static int rule_key_of(const backend_setting_t *s)
     return (k);
 }
 
-/* Put 1 fault of the kind f in slot n, and write its exact text. */
-static void rule_fault(rule_set_t *r, uint64_t *x, enum rule_fault f)
+/* The slot of the key k in the set. */
+static uint32_t rule_slot(const rule_set_t *r, int k)
 {
-    uint32_t n = (uint32_t)(rule_next(x) % WASM_SETTINGS);
-    backend_setting_t *s = &r->s[n];
-    int k = rule_key_of(s);
-    enum backend_setting_kind kind;
+    uint32_t n = 0;
+
+    while (rule_key_of(&r->s[n]) != k)
+        n++;
+    return (n);
+}
+
+/*
+** Put 1 fault of the kind f on the key k, and write its exact text.
+** For a wrong kind, kind is the kind that the set states.
+*/
+static void rule_fault(rule_set_t *r, uint64_t *x, enum rule_fault f, int k,
+    enum backend_setting_kind kind)
+{
+    uint32_t n = rule_slot(r, k);
 
     if (f == RULE_UNKNOWN_KEY) {
         snprintf(r->words[0], sizeof(r->words[0]), "key_%" PRIu64,
             rule_next(x) % 100000);
-        s->key = r->words[0];
+        r->s[n].key = r->words[0];
         snprintf(r->want, sizeof(r->want), "it knows no setting '%s'",
             r->words[0]);
     } else if (f == RULE_WRONG_KIND) {
-        kind = (enum backend_setting_kind)(1 + rule_next(x) % 4);
-        if (kind == RULE_KINDS[k])
-            kind = kind % 4 + 1;
-        s->kind = kind;
+        r->s[n].kind = kind;
         snprintf(r->want, sizeof(r->want), "%s must be %s", RULE_KEYS[k],
             RULE_KIND_NAMES[RULE_KINDS[k]]);
     } else if (f == RULE_MISSING_KEY) {
@@ -148,25 +156,31 @@ static void rule_fault(rule_set_t *r, uint64_t *x, enum rule_fault f)
         r->count = WASM_SETTINGS - 1;
         snprintf(r->want, sizeof(r->want), "%s is unset", RULE_KEYS[k]);
     } else if (f == RULE_OUT_OF_RANGE) {
-        k = (int)(rule_next(x) % 5);
-        n = 0;
-        while (rule_key_of(&r->s[n]) != k)
-            n++;
         r->s[n].v.i = rule_next(x) % 4 == 0 ? rule_least(k) - 1
             : rule_least(k) - 1 - (int64_t)(rule_next(x) >> 2);
         snprintf(r->want, sizeof(r->want), "%s is %lld bytes, and it must be "
             "%lld or more", RULE_KEYS[k], (long long)r->s[n].v.i,
             (long long)rule_least(k));
     } else {
-        n = 0;
-        while (rule_key_of(&r->s[n]) != WASM_KEY_LEVEL)
-            n++;
         snprintf(r->words[1], sizeof(r->words[1]), "%s%c",
             RULE_LEVELS[rule_next(x) % 3], (char)('a' + rule_next(x) % 26));
         r->s[n].v.s = r->words[1];
         snprintf(r->want, sizeof(r->want), "opt_level is '%s', and it can be "
             "none, speed or speed_and_size", r->words[1]);
     }
+}
+
+/* Whether the fault f applies to the key k, with the kind for a wrong kind. */
+static bool rule_applies(enum rule_fault f, int k,
+    enum backend_setting_kind kind)
+{
+    if (f == RULE_WRONG_KIND)
+        return (kind != RULE_KINDS[k]);
+    if (f == RULE_OUT_OF_RANGE)
+        return (k < 5);
+    if (f == RULE_UNKNOWN_LEVEL)
+        return (k == WASM_KEY_LEVEL);
+    return (kind == BACKEND_BOOL);
 }
 
 static uint64_t rule_field(const wasm_settings_t *w, int k)
@@ -225,11 +239,17 @@ static int rule_check_fault(uint64_t seed, const rule_set_t *r)
     return (0);
 }
 
+/*
+** Each key with each fault kind, and each wrong kind of each key, on each
+** seed. The seed chooses the values and the order of the keys only.
+*/
 static int rule_seed(uint64_t seed, bool wrong_edge)
 {
     uint64_t x = seed * 0x9e3779b97f4a7c15ull + 0x2545f4914f6cdd1dull;
     rule_set_t r;
     int f = 0;
+    int k;
+    int kind;
     int bad;
 
     if (!x)
@@ -237,9 +257,21 @@ static int rule_seed(uint64_t seed, bool wrong_edge)
     rule_make_valid(&r, &x, wrong_edge);
     bad = rule_check_valid(seed, &r);
     while (f < RULE_FAULTS && !bad) {
-        rule_make_valid(&r, &x, false);
-        rule_fault(&r, &x, (enum rule_fault)f);
-        bad = rule_check_fault(seed, &r);
+        k = 0;
+        while (k < WASM_SETTINGS && !bad) {
+            kind = BACKEND_BOOL;
+            while (kind <= BACKEND_STRING && !bad) {
+                if (rule_applies((enum rule_fault)f, k,
+                        (enum backend_setting_kind)kind)) {
+                    rule_make_valid(&r, &x, false);
+                    rule_fault(&r, &x, (enum rule_fault)f, k,
+                        (enum backend_setting_kind)kind);
+                    bad = rule_check_fault(seed, &r);
+                }
+                kind++;
+            }
+            k++;
+        }
         f++;
     }
     return (bad);
