@@ -30,7 +30,8 @@ clang, `zig cc` and Rust keep the stack pointer in a mutable global, so their mo
 
 ## The cuts
 
-`src/wasm_inside.h` makes a constant of each of 4 defines, false unless the build sets the define. Each test build of `.toolchain/config/artifacts.toml` sets one, and a case runs it as its false:
+`src/wasm_inside.h` makes a constant of each of 4 defines, false unless the build sets the define. A define with no `TEST_BUILD` stops the build at its guard.
+Each test build of `.toolchain/config/artifacts.toml` compiles `tests/cuts/wasm_stack_cut_<cut>.c`, which sets one define and `TEST_BUILD` and includes this file. The build takes each other object from the clean build. A rule case of `wasm-adopt-rules` runs the cut build as its false, by the path of the backend in its arguments:
 
 | Define | Build | Cut |
 | --- | --- | --- |
@@ -40,7 +41,7 @@ clang, `zig cc` and Rust keep the stack pointer in a mutable global, so their mo
 | `WASM_CUT_SAVE_ONCE` | `bridge_wasm_cut_save` | One read at the first call, and not one before each call. |
 
 Thus each false runs the code of the backend, and not a copy of it in a test.
-`[test] env` of `.toolchain/project.toml` removes `TEST_BACKEND` from the environment of each case. So a true case never runs a cut build, even from a shell that sets it.
+No variable of the environment names the backend, so a true case never runs a cut build.
 
 ## Functions
 

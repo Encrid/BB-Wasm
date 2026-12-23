@@ -1,0 +1,65 @@
+/*
+** Copyright (C) 2026 Enkrid
+**
+** Under the GNU Affero General Public License, version 3 only: see license.
+*/
+#include "bridge_wasm.h"
+#include "wasm_idle.h"
+
+/*
+** Copies the given settings, and says their count and 1 sum of them, so that
+** the rule of tests/rules/given_rule.c can compare the copy to the source.
+*/
+
+static uint64_t bytes[512];
+
+static uint32_t mix(uint32_t h, const void *p, uint32_t len)
+{
+    const uint8_t *b = p;
+
+    for (uint32_t i = 0; i < len; i++)
+        h = (h ^ b[i]) * 16777619u;
+    return (h);
+}
+
+static uint32_t mix_text(const bridge_given_copy_t *c, uint32_t h,
+    const bridge_given_value_t *v)
+{
+    h = mix(h, &v->text.len, 4);
+    return (mix(h, bridge_get_given_at(c, v->text.at), v->text.len));
+}
+
+static uint32_t mix_one(const bridge_given_copy_t *c, uint32_t h,
+    const bridge_given_t *g)
+{
+    const bridge_given_value_t *items;
+
+    h = mix(h, bridge_get_given_at(c, g->key), g->key_len);
+    h = mix(h, &g->kind, 4);
+    if (g->kind == BRIDGE_GIVEN_TEXT)
+        return (mix_text(c, h, &g->v));
+    if (g->kind != BRIDGE_GIVEN_LIST)
+        return (mix(h, &g->v, 8));
+    h = mix(h, &g->item, 4);
+    h = mix(h, &g->v.list.count, 4);
+    if (!g->v.list.count)
+        return (h);
+    items = bridge_get_given_at(c, g->v.list.at);
+    for (uint32_t i = 0; i < g->v.list.count; i++)
+        h = g->item == BRIDGE_GIVEN_TEXT ? mix_text(c, h, &items[i])
+            : mix(h, &items[i], 8);
+    return (h);
+}
+
+BRIDGE_EXPORT(init) int init(void)
+{
+    bridge_given_copy_t c = { bytes, sizeof(bytes), 0, 0 };
+    const bridge_given_t *list = c.to;
+    uint32_t h = 2166136261u;
+
+    (void)bridge_copy_given(&c);
+    for (uint32_t i = 0; i < c.count; i++)
+        h = mix_one(&c, h, &list[i]);
+    BRIDGE_LOG(BRIDGE_LOG_INFO, "sum", c.count, h);
+    return (0);
+}

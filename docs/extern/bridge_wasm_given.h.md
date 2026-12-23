@@ -21,6 +21,19 @@ Each offset of the list counts from the start of the private memory. `bridge_get
 `bridge_find_given(c, key, key_len)` gives the setting of a key in the copy, or `nullptr`.
 `bridge_is_given_key(c, g, key, key_len)` gives whether the setting `g` has that key. A key and a text end with no zero byte.
 
+## The cuts
+
+Each define of the table is a cut of a test build: with no `TEST_BUILD`, the header stops the build.
+The module `wgiven-sum-cut-<cut>` sets the define and `TEST_BUILD`, and a rule case of `tests/rules/given_rule.c` loads it as its false:
+
+| Define | Constant | Cut |
+| --- | --- | --- |
+| `BRIDGE_GIVEN_CUT_NONE` | `BRIDGE_GIVEN_NO_NONE` | A list of 0 settings reads a last setting. |
+| `BRIDGE_GIVEN_CUT_TEXT` | `BRIDGE_GIVEN_NO_TEXT` | A text that is last ends with its key. |
+| `BRIDGE_GIVEN_CUT_LIST` | `BRIDGE_GIVEN_NO_LIST` | A list of texts that is last ends with its key. |
+| `BRIDGE_GIVEN_CUT_EMPTY` | `BRIDGE_GIVEN_NO_EMPTY` | An empty list of texts that is last reads an item. |
+| `BRIDGE_GIVEN_CUT_ITEM` | `BRIDGE_GIVEN_NO_ITEM` | A list of integers that is last reads its last item as a text. |
+
 ## Types
 
 | Type | Fields |

@@ -394,11 +394,7 @@ rows = [
     { name = "bridge_copy_description-after-a-reload-the-new-layout", in = "bridge_copy_description-after-a-reload-the-new-layout", claims = { matches = ["look:look@0\\.1\\.0/again: again 56 6\\s.*kind:one@0\\.2\\.0: reloaded\\s.*look:look@0\\.1\\.0/again: again 64 7\\s.*alive"] }, false = "bridge_copy_description-after-a-reload-of-the-same-layout" },
     { name = "bridge_copy_description-after-a-reload-of-the-same-layout", in = "bridge_copy_description-after-a-reload-of-the-same-layout", claims = { matches = ["kind:one@0\\.2\\.0: reloaded\\s.*look:look@0\\.1\\.0/again: again 56 6\\s.*alive"] }, false = "bridge_copy_description-after-a-reload-the-new-layout" },
     { name = "bridge_copy_given-every-kind-found-in-init", in = "bridge_copy_given-every-kind-found-in-init", claims = { matches = ["give:given@0\\.1\\.0/-: given 208 6.*give:given@0\\.1\\.0/-: types 5 4.*give:given@0\\.1\\.0/-: items 2 2.*give:given@0\\.1\\.0/-: count 2 4294967289.*give:given@0\\.1\\.0/-: ratio 3 25.*give:given@0\\.1\\.0/-: on 1 1.*give:given@0\\.1\\.0/-: name 4 1.*give:given@0\\.1\\.0/-: nope 0 1.*give:given@0\\.1\\.0/after: after 0 0.*alive"] }, false = "bridge_copy_given-0-with-no-settings" },
-    { name = "bridge_copy_given-a-list-of-integers-last", in = "bridge_copy_given-a-list-of-integers-last", claims = { matches = ["give:given@0\\.1\\.0/-: given 244 7.*give:given@0\\.1\\.0/-: items 2 2.*give:given@0\\.1\\.0/-: name 4 1.*give:given@0\\.1\\.0/after: after 0 0.*alive"] }, false = "bridge_copy_given-every-kind-found-in-init" },
-    { name = "bridge_copy_given-an-empty-list-last", in = "bridge_copy_given-an-empty-list-last", claims = { matches = ["give:given@0\\.1\\.0/-: given 273 8.*give:given@0\\.1\\.0/-: items 2 2.*give:given@0\\.1\\.0/-: name 4 1.*give:given@0\\.1\\.0/after: after 0 0.*alive"] }, false = "bridge_copy_given-a-list-of-integers-last" },
-    { name = "bridge_copy_given-a-text-last", in = "bridge_copy_given-a-text-last", claims = { matches = ["give:given@0\\.1\\.0/-: given 117 4.*give:given@0\\.1\\.0/-: types 0 0.*give:given@0\\.1\\.0/-: name 4 1.*give:given@0\\.1\\.0/-: nope 0 0.*give:given@0\\.1\\.0/after: after 0 0.*alive"] }, false = "bridge_copy_given-a-bool-last" },
     { name = "bridge_copy_given-a-bool-last", in = "bridge_copy_given-a-bool-last", claims = { matches = ["give:given@0\\.1\\.0/-: given 84 3.*give:given@0\\.1\\.0/-: count 2 4294967289.*give:given@0\\.1\\.0/-: on 1 1.*give:given@0\\.1\\.0/-: name 0 0.*give:given@0\\.1\\.0/after: after 0 0.*alive"] }, false = "bridge_copy_given-a-text-last" },
-    { name = "bridge_copy_given-0-with-no-settings", in = "bridge_copy_given-0-with-no-settings", claims = { matches = ["give:given@0\\.1\\.0/-: given 0 0.*give:given@0\\.1\\.0/-: count 0 0.*give:given@0\\.1\\.0/after: after 0 0.*alive"] }, false = "bridge_copy_given-every-kind-found-in-init" },
     { name = "bridge_copy_given-into-a-short-room-copies-nothing", in = "bridge_copy_given-into-a-short-room-copies-nothing", claims = { matches = ["give:given@0\\.1\\.0/-: given 208 0.*give:given@0\\.1\\.0/-: types 0 0.*give:given@0\\.1\\.0/-: count 0 0.*give:given@0\\.1\\.0/after: after 0 0.*alive"] }, false = "bridge_copy_given-every-kind-found-in-init" },
     { name = "isolate.copy-from-below-the-scratch-trapped", in = "isolate.copy-from-below-the-scratch-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system .breach. failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
     { name = "isolate.copy-across-the-table-trapped", in = "isolate.copy-across-the-table-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system .breach. failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
@@ -595,30 +591,12 @@ rows = [
     { name = "BRIDGE_FIND-a-name-past-the-scratch-arena-fails-the-system", in = "check-77", claims = { matches = ["game:check@0\\.1\\.0/poke: system 'poke' failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "BRIDGE_FIND-a-name-in-the-scratch-arena-passes" },
     { name = "BRIDGE_FIND-a-name-in-the-scratch-arena-passes", in = "check-76", claims = { matches = ["game:check@0\\.1\\.0/poke: check passed 76 0.*alive"] }, false = "BRIDGE_FIND-a-name-past-the-scratch-arena-fails-the-system" },
     { name = "BRIDGE_SORT-each-key-sorted-and-ties-by-id", in = "sort-each-key", claims = { matches = ["game:sort@0\\.1\\.0/order: sort x 423156 2.*sort rank 426513 6.*sort tier 432516 6.*sort weight 251364 6.*sort by 536142 6.*sort down 615234 6.*alive"] }, false = "BRIDGE_SORT-a-scratch-too-small-for-the-sort-fails-the-system" },
-    { name = "BRIDGE_COLUMN_GET-a-span-past-the-rows-fails-the-system", in = "column-1", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "BRIDGE_COLUMN_GET-a-span-that-ends-at-the-last-row-passes" },
-    { name = "BRIDGE_COLUMN_GET-a-span-that-ends-at-the-last-row-passes", in = "column-2", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 2 0.*alive"] }, false = "BRIDGE_COLUMN_GET-a-span-past-the-rows-fails-the-system" },
-    { name = "BRIDGE_COLUMN_GET-a-slot-past-the-last-type-fails-the-system", in = "column-3", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "BRIDGE_COLUMN_GET-a-slot-in-range-passes" },
-    { name = "BRIDGE_COLUMN_GET-a-slot-in-range-passes", in = "column-4", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 4 0.*alive"] }, false = "BRIDGE_COLUMN_GET-a-slot-past-the-last-type-fails-the-system" },
-    { name = "BRIDGE_COLUMN_GET-a-sparse-set-has-no-column-and-fails-the-system", in = "column-5", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "BRIDGE_COLUMN_GET-a-table-type-passes" },
-    { name = "BRIDGE_COLUMN_GET-a-table-type-passes", in = "column-6", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 6 0.*alive"] }, false = "BRIDGE_COLUMN_GET-a-sparse-set-has-no-column-and-fails-the-system" },
-    { name = "BRIDGE_COLUMN_GET-a-type-that-no-term-names-fails-the-system", in = "column-7", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "BRIDGE_COLUMN_GET-a-type-that-a-term-names-passes" },
-    { name = "BRIDGE_COLUMN_GET-a-type-that-a-term-names-passes", in = "column-8", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 8 0.*alive"] }, false = "BRIDGE_COLUMN_GET-a-type-that-no-term-names-fails-the-system" },
-    { name = "BRIDGE_COLUMN_SET-a-type-that-the-system-reads-only-fails-the-system", in = "column-9", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "BRIDGE_COLUMN_GET-a-column-of-a-toggle-passes" },
-    { name = "BRIDGE_COLUMN_GET-a-column-of-a-toggle-passes", in = "column-10", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 10 0.*alive"] }, false = "BRIDGE_COLUMN_SET-a-type-that-the-system-reads-only-fails-the-system" },
-    { name = "acc_column_get-a-field-and-width-past-the-stride-fails-the-system", in = "column-11", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "acc_column_get-a-field-and-width-that-end-at-the-stride-passes" },
-    { name = "acc_column_get-a-field-and-width-that-end-at-the-stride-passes", in = "column-12", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 12 0.*alive"] }, false = "acc_column_get-a-field-and-width-past-the-stride-fails-the-system" },
     { name = "acc_column_get-a-field-near-2-32-does-not-wrap-and-fails-the-system", in = "column-13", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "acc_column_get-a-field-of-0-passes" },
     { name = "acc_column_get-a-field-of-0-passes", in = "column-14", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 14 0.*alive"] }, false = "acc_column_get-a-field-near-2-32-does-not-wrap-and-fails-the-system" },
     { name = "acc_get_32-a-field-near-2-32-does-not-wrap-and-fails-the-system", in = "column-15", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "acc_get_32-a-field-of-0-passes" },
     { name = "acc_get_32-a-field-of-0-passes", in = "column-16", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 16 0.*alive"] }, false = "acc_get_32-a-field-near-2-32-does-not-wrap-and-fails-the-system" },
-    { name = "acc_column_get-a-table-past-the-tables-fails-the-system", in = "column-17", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "acc_column_get-a-table-in-range-passes" },
-    { name = "acc_column_get-a-table-in-range-passes", in = "column-18", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 18 0.*alive"] }, false = "acc_column_get-a-table-past-the-tables-fails-the-system" },
     { name = "acc_column_get-a-table-without-the-column-fails-the-system", in = "column-19", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "acc_column_get-a-table-with-the-column-passes" },
     { name = "acc_column_get-a-table-with-the-column-passes", in = "column-20", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 20 0.*alive"] }, false = "acc_column_get-a-table-without-the-column-fails-the-system" },
-    { name = "acc_column_set-values-past-the-own-memory-fail-the-system-and-write-nothing", in = "column-21", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*look 36 3600.*alive"], lacks = ["check passed"] }, false = "acc_column_set-values-that-end-at-the-own-memory-pass" },
-    { name = "acc_column_set-values-that-end-at-the-own-memory-pass", in = "column-22", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 22 0.*alive"] }, false = "acc_column_set-values-past-the-own-memory-fail-the-system-and-write-nothing" },
-    { name = "acc_column_get-a-row-at-the-row-count-fails-the-system", in = "column-23", claims = { matches = ["game:column@0\\.1\\.0/copy: system .copy. failed: trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["check passed"] }, false = "acc_column_get-a-count-of-0-at-the-row-count-copies-nothing-and-passes" },
-    { name = "acc_column_get-a-count-of-0-at-the-row-count-copies-nothing-and-passes", in = "column-24", claims = { matches = ["game:column@0\\.1\\.0/copy: check passed 24 0.*alive"] }, false = "acc_column_get-a-row-at-the-row-count-fails-the-system" },
     { name = "BRIDGE_CELLS_SET-in-shutdown-a-type-that-the-module-cannot-write-traps", in = "column-25", claims = { matches = ["game:column@0\\.1\\.0/-: module .game:column@0\\.1\\.0.: its shutdown trapped: wasm .unreachable. instruction executed.*alive"], lacks = ["shutdown wrote"] }, false = "BRIDGE_CELLS_SET-in-shutdown-a-type-that-the-module-writes-passes" },
     { name = "BRIDGE_CELLS_SET-in-shutdown-a-type-that-the-module-writes-passes", in = "column-26", claims = { matches = ["game:column@0\\.1\\.0/-: shutdown wrote 1 0.*alive"] }, false = "BRIDGE_CELLS_SET-in-shutdown-a-type-that-the-module-cannot-write-traps" },
     { name = "BRIDGE_COLUMN_GET-copies-the-field-of-each-row-of-the-span", in = "column-30", claims = { matches = ["game:column@0\\.1\\.0/copy: column got 36 8.*alive"] }, false = "BRIDGE_COLUMN_GET-a-span-from-row-1-copies-from-row-1" },
@@ -745,46 +723,6 @@ rows = [
 ]
 
 [[case]]
-name = "instance_copy-each-call-returns-the-stack-pointer-to-its-start-so-a-worker-starts-at-the-one-of-the-module"
-process = "command"
-run = ["{out}/wasm-host{exe}"]
-stdin = "slices-s2\n"
-claims = { status = 0, matches = ["game:slices@0\\.1\\.0/walk: stack of slice 0 ([0-9]+)\\b.*game:slices@0\\.1\\.0/walk: stack of slice 1 \\1\\b.*alive"] }
-false = { stdin = "slices-f2\n", env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_restore{library}" } }
-
-[[case]]
-name = "call-puts-the-stack-pointer-back-after-a-trap"
-process = "command"
-run = ["{out}/wasm-host{exe}"]
-stdin = "slices-f2\n"
-claims = { status = 0, matches = ["game:slices@0\\.1\\.0/fall: system .fall. failed: trapped.*game:slices@0\\.1\\.0/walk: stack of slice 0 ([0-9]+)\\b.*game:slices@0\\.1\\.0/walk: stack of slice 1 \\1\\b.*alive"] }
-false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_restore{library}" } }
-
-[[case]]
-name = "call-refuses-each-call-after-a-trap-of-a-module-with-a-mutable-global-and-no-global-__stack_pointer"
-process = "command"
-run = ["{out}/wasm-adopt{exe}"]
-stdin = "stack-globals\n"
-claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no mutable i32 or i64 __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
-false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_lower{library}" } }
-
-[[case]]
-name = "call-refuses-each-call-after-a-trap-of-a-module-whose-__stack_pointer-is-an-immutable-global"
-process = "command"
-run = ["{out}/wasm-adopt{exe}"]
-stdin = "stack-immutable\n"
-claims = { status = 0, line = ["a call after a trap: did not run: a trap left the stack of the module lower, and it exports no mutable i32 or i64 __stack_pointer: link it with -Wl,--export=__stack_pointer, or in Rust -C link-arg=--export=__stack_pointer"] }
-false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_stack{library}" } }
-
-[[case]]
-name = "call-puts-back-the-stack-pointer-of-the-start-of-the-call-that-traps-not-of-the-instance"
-process = "command"
-run = ["{out}/wasm-adopt{exe}"]
-stdin = "stack-moved\n"
-claims = { status = 0, line = ["a call after a trap: it gives 960"] }
-false = { env = { TEST_BACKEND = "{out}/backends/bridge_wasm_cut_save{library}" } }
-
-[[case]]
 name = "wasm-adopt"
 run = ["{out}/wasm-adopt{exe}"]
 claims = { status = 0 }
@@ -845,53 +783,193 @@ claims = { status = 1, has = ["log_pointer.c:10:5: error: array size is negative
 false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/name_literal.c", "{root}/include", "{bridge}/include"] }
 
 [[case]]
-name = "scan_refused-each-copy-of-a-valid-module-cut-inside-a-section-or-with-a-changed-version-refused"
+name = "scan_refused-each-copy-of-a-valid-module-with-a-changed-version-refused"
 process = "command"
 run = ["{out}/wasm-scan-rules{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0, matches = ["scan_closed: [0-9]+ seeds, 0 fail"] }
-false = { run = ["{out}/wasm-scan-rules{exe}", "{seeds}", "--wrong"] }
+false = { run = ["{out}/wasm-scan-rules-cut-version{exe}", "{seeds}"] }
 
 [[case]]
-name = "acc-each-accessor-call-outside-its-grant-or-range-traps-and-writes-nothing-and-each-call-inside-gives-the-plain-read"
+name = "scan_refused-each-copy-of-a-valid-module-with-a-cut-inside-the-header-refused"
 process = "command"
+run = ["{out}/wasm-scan-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["scan_closed: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-scan-rules-cut-short{exe}", "{seeds}"] }
+
+[[case]]
+name = "scan_refused-each-copy-of-a-valid-module-with-a-cut-inside-a-section-refused"
+process = "command"
+run = ["{out}/wasm-scan-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["scan_closed: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-scan-rules-cut-skip{exe}", "{seeds}"] }
+
+[[case]]
+name = "scan_refused-each-copy-of-a-valid-module-with-a-cut-inside-a-number-refused-with-no-read-past-the-cut"
+process = "command"
+run = ["{out}/wasm-scan-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["scan_closed: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-scan-rules-cut-number{exe}", "{seeds}"] }
+
+[[case]]
+name = "acc-each-accessor-and-column-call-outside-its-grant-or-range-traps-and-writes-nothing-and-each-call-inside-runs"
 run = ["{out}/wasm-grants-rules{exe}", "{root}/src/bridge_wasm.wat", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
-claims = { status = 0, matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }
-false = { run = ["{out}/wasm-grants-rules{exe}", "{root}/src/bridge_wasm.wat", "{seeds}", "mutant"] }
+claims = { status = 0 }
+rows = [
+    { name = "acc-each-call-with-a-slot-past-the-types-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut slot" },
+    { name = "acc-each-call-with-a-grant-below-the-need-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut grant" },
+    { name = "acc-each-store-to-a-read-only-type-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut write" },
+    { name = "acc-each-call-with-a-field-past-the-stride-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut field" },
+    { name = "acc-each-call-with-a-field-near-2-32-does-not-wrap-and-traps", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut wrap" },
+    { name = "acc-each-call-with-a-field-and-width-that-end-at-the-stride-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut field-edge" },
+    { name = "acc-each-call-to-a-singleton-with-no-cell-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut one" },
+    { name = "acc-each-call-with-a-table-past-the-tables-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut table" },
+    { name = "acc-each-call-with-a-table-with-no-column-of-the-type-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut base" },
+    { name = "acc-each-call-with-a-row-past-the-rows-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut row" },
+    { name = "acc_column-each-span-with-a-slot-past-the-types-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-slot" },
+    { name = "acc_column-each-span-of-the-last-slot-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-slot-edge" },
+    { name = "acc_column-each-span-with-a-grant-below-the-need-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-grant" },
+    { name = "acc_column-each-span-with-a-grant-equal-to-the-need-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-need" },
+    { name = "acc_column-each-set-to-a-read-only-type-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-write" },
+    { name = "acc_column-each-span-with-a-field-and-width-past-the-stride-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-field" },
+    { name = "acc_column-each-span-with-a-field-near-2-32-does-not-wrap-and-traps", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-wrap" },
+    { name = "acc_column-each-span-with-a-field-and-width-that-end-at-the-stride-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-field-edge" },
+    { name = "acc_column-each-span-of-a-type-with-no-column-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-kind" },
+    { name = "acc_column-each-span-of-a-table-type-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-kind-table" },
+    { name = "acc_column-each-span-of-a-toggle-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-kind-toggle" },
+    { name = "acc_column-each-span-with-a-table-past-the-tables-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-table" },
+    { name = "acc_column-each-span-of-the-last-table-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-table-edge" },
+    { name = "acc_column-each-span-of-a-table-without-the-column-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-base" },
+    { name = "acc_column-each-span-past-the-row-count-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-row" },
+    { name = "acc_column-each-span-that-ends-at-the-row-count-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-row-edge" },
+    { name = "acc_column-each-span-with-values-past-the-own-memory-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-own" },
+    { name = "acc_column-each-span-with-values-that-end-at-the-own-memory-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-own-edge" },
+]
 
 [[case]]
-name = "backend-each-valid-set-of-settings-reaches-its-fields-and-each-fault-gives-its-exact-text"
+name = "backend-settings-an-unknown-key-gives-its-text"
 process = "command"
-run = ["{out}/wasm-settings-rules{exe}", "rule", "{seeds}"]
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
 claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
-false = { run = ["{out}/wasm-settings-rules{exe}", "wrong-edge", "{seeds}"] }
+false = { run = ["{out}/wasm-settings-rules-cut-key_text{exe}", "{seeds}"] }
 
 [[case]]
-name = "the cut switch WASM_CUT_NO_RESTORE with no TEST_BUILD stops the build at its guard"
-process = "status"
-run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_no_restore.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
-claims = { status = 1, has = ["WASM_CUT_NO_RESTORE is a cut of a test build only"] }
-false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_guarded.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"] }
+name = "backend-settings-a-value-of-a-wrong-kind-refused"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules-cut-kind{exe}", "{seeds}"] }
 
 [[case]]
-name = "the cut switch WASM_CUT_NO_LOWER with no TEST_BUILD stops the build at its guard"
-process = "status"
-run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_no_lower.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
-claims = { status = 1, has = ["WASM_CUT_NO_LOWER is a cut of a test build only"] }
-false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_guarded.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"] }
+name = "backend-settings-a-size-below-its-least-refused"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules-cut-range{exe}", "{seeds}"] }
 
 [[case]]
-name = "the cut switch WASM_CUT_STACK_OLD with no TEST_BUILD stops the build at its guard"
-process = "status"
-run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_stack_old.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
-claims = { status = 1, has = ["WASM_CUT_STACK_OLD is a cut of a test build only"] }
-false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_guarded.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"] }
+name = "backend-settings-a-max_wasm_stack-of-0-refused"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules-cut-stack_least{exe}", "{seeds}"] }
 
 [[case]]
-name = "the cut switch WASM_CUT_SAVE_ONCE with no TEST_BUILD stops the build at its guard"
+name = "backend-settings-a-size-at-its-least-accepted"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules-cut-edge{exe}", "{seeds}"] }
+
+[[case]]
+name = "backend-settings-an-unknown-opt_level-refused"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules-cut-level{exe}", "{seeds}"] }
+
+[[case]]
+name = "backend-settings-a-missing-key-gives-its-text"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules-cut-unset_text{exe}", "{seeds}"] }
+
+[[case]]
+name = "backend-settings-parallel_compilation-reaches-its-field"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules-cut-flag_field{exe}", "{seeds}"] }
+
+[[case]]
+name = "each cut switch with no TEST_BUILD stops the build at its guard"
 process = "status"
-run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_save_once.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
-claims = { status = 1, has = ["WASM_CUT_SAVE_ONCE is a cut of a test build only"] }
-false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_guarded.c", "{root}/src", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"] }
+run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_unguarded.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
+claims = { status = 1, has = ["WASM_CUT_NO_RESTORE is a cut of a test build only", "WASM_CUT_NO_LOWER is a cut of a test build only", "WASM_CUT_STACK_OLD is a cut of a test build only", "WASM_CUT_SAVE_ONCE is a cut of a test build only", "WASM_CUT_SETTING_KEY_TEXT is a cut of a test build only", "WASM_CUT_SETTING_KIND is a cut of a test build only", "WASM_CUT_SETTING_RANGE is a cut of a test build only", "WASM_CUT_SETTING_STACK_LEAST is a cut of a test build only", "WASM_CUT_SETTING_EDGE is a cut of a test build only", "WASM_CUT_SETTING_LEVEL is a cut of a test build only", "WASM_CUT_SETTING_UNSET_TEXT is a cut of a test build only", "WASM_CUT_SETTING_FLAG_FIELD is a cut of a test build only", "SCAN_CUT_VERSION is a cut of a test build only", "SCAN_CUT_SHORT is a cut of a test build only", "SCAN_CUT_SKIP is a cut of a test build only", "SCAN_CUT_NUMBER is a cut of a test build only", "BRIDGE_GIVEN_CUT_NONE is a cut of a test build only", "BRIDGE_GIVEN_CUT_TEXT is a cut of a test build only", "BRIDGE_GIVEN_CUT_LIST is a cut of a test build only", "BRIDGE_GIVEN_CUT_EMPTY is a cut of a test build only", "BRIDGE_GIVEN_CUT_ITEM is a cut of a test build only"] }
+false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_guarded.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"] }
+
+[[case]]
+name = "call-after-each-trap-at-a-seeded-depth-puts-the-stack-pointer-back-at-its-value-of-the-start-of-the-call"
+process = "command"
+run = ["{out}/wasm-adopt-rules{exe}", "restore", "{out}/backends/bridge_wasm{library}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["restore: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-adopt-rules{exe}", "restore", "{out}/backends/bridge_wasm_cut_restore{library}", "{seeds}"] }
+
+[[case]]
+name = "call-after-each-trap-puts-back-the-stack-pointer-of-the-start-of-that-call-not-of-the-instance"
+process = "command"
+run = ["{out}/wasm-adopt-rules{exe}", "restore", "{out}/backends/bridge_wasm{library}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["restore: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-adopt-rules{exe}", "restore", "{out}/backends/bridge_wasm_cut_save{library}", "{seeds}"] }
+
+[[case]]
+name = "call-after-a-trap-of-each-module-with-a-mutable-global-and-no-global-__stack_pointer-refuses-each-later-call-with-its-text"
+process = "command"
+run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm{library}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["lower: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm_cut_lower{library}", "{seeds}"] }
+
+[[case]]
+name = "call-after-a-trap-of-each-module-whose-__stack_pointer-is-an-immutable-global-refuses-each-later-call-with-its-text"
+process = "command"
+run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm{library}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["lower: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm_cut_stack{library}", "{seeds}"] }
+
+[[case]]
+name = "bridge_copy_given-each-copy-of-the-given-settings-holds-each-setting-and-the-count"
+run = ["{out}/wasm-given-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0 }
+rows = [
+    { name = "bridge_copy_given-each-copy-with-no-setting-copies-nothing-and-counts-0", in = "wgiven-sum", claims = { matches = ["the given copies: [0-9]+ seeds, 0 fail"] }, false = "wgiven-sum-cut-none" },
+    { name = "bridge_copy_given-each-copy-with-a-text-last-holds-the-whole-text", in = "wgiven-sum", claims = { matches = ["the given copies: [0-9]+ seeds, 0 fail"] }, false = "wgiven-sum-cut-text" },
+    { name = "bridge_copy_given-each-copy-with-a-list-of-texts-last-holds-each-text", in = "wgiven-sum", claims = { matches = ["the given copies: [0-9]+ seeds, 0 fail"] }, false = "wgiven-sum-cut-list" },
+    { name = "bridge_copy_given-each-copy-with-an-empty-list-last-holds-the-list", in = "wgiven-sum", claims = { matches = ["the given copies: [0-9]+ seeds, 0 fail"] }, false = "wgiven-sum-cut-empty" },
+    { name = "bridge_copy_given-each-copy-with-a-list-of-integers-last-holds-each-integer", in = "wgiven-sum", claims = { matches = ["the given copies: [0-9]+ seeds, 0 fail"] }, false = "wgiven-sum-cut-item" },
+]
+
+[[case]]
+name = "each-seeded-run-of-loads-reloads-unloads-and-frames-keeps-each-module-in-the-state-of-the-model-and-stops-it-at-its-max_system_failures"
+process = "command"
+run = ["{out}/wasm-lifecycle-rules{exe}", "sim", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the lifecycle: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-lifecycle-rules{exe}", "late-stop", "{seeds}"] }

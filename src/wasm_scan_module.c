@@ -31,7 +31,8 @@ bool scan_read(scan_module_t *m, const uint8_t *bytes, size_t len)
     uint32_t size;
 
     *m = (scan_module_t){ };
-    if (len < sizeof(SCAN_HEADER) || memcmp(bytes, SCAN_HEADER, 8))
+    if ((len < sizeof(SCAN_HEADER) && !SCAN_NO_SHORT)
+        || memcmp(bytes, SCAN_HEADER, SCAN_HEADER_CHECKED))
         return (false);
     s.at += sizeof(SCAN_HEADER);
     while (!s.bad && s.at < s.end) {

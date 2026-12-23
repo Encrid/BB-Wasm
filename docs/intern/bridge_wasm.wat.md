@@ -77,6 +77,13 @@ Where the items of a list are and their room lie in a cell that only a barrier w
 
 A module never writes `at` or `room`, so a head that it writes in its row reaches no block but its own.
 
+## The cuts
+
+A block from a line `;; cut <names>` to the line `;; cut end` holds 1 check of `resolve` or of `column`. A line `;;=<name> ` in the block holds the check of the cut `<name>` that changes the check and does not remove it.
+For each name, `tests/rules/grants.c` loads this file with the block cut out and the lines of the name kept. Then its rule must fail.
+Thus the false of each cut runs the checks of this file.
+A line that starts with `;;` is a comment of the text format, so the blocks change nothing in the build.
+
 ## The build
 
 The module build optimizes the compiled module, then merges this file into it as `acc`, and strips the exports.

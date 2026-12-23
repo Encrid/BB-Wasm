@@ -29,7 +29,7 @@ def main(args):
     if not zig:
         sys.exit('compile_one: zig %s is neither fetched nor on the path' % zig_config['version'])
     with tempfile.TemporaryDirectory(dir=shared.inside(ROOT)) as folder_out:
-        command = [zig, 'cc', '-target', 'wasm32-freestanding', '-std=c23',
+        command = [zig, 'cc', '-target', 'wasm32-freestanding', '-std=c23', '-ferror-limit=0',
                    '-c', args[0], '-o', str(Path(folder_out) / 'one.o')]
         for folder in args[1:]:
             command += ['-I', folder]

@@ -27,6 +27,22 @@ The backend refuses a value only when it or wasmtime 48.0.5 cannot run with it. 
 
 A negative number is no number of bytes, thus each key refuses it.
 
+## The cuts
+
+The cuts work as `docs/intern/wasm_stack.c.md`, *The cuts*, states, with 8 defines of `src/wasm_inside.h`.
+The program `wasm-settings-rules-cut-<cut>` compiles `tests/cuts/wasm_settings_cut_<cut>.c` in place of this file, and a rule case of `tests/rules/settings_rules.c` runs it as its false:
+
+| Define | Cut |
+| --- | --- |
+| `WASM_CUT_SETTING_KEY_TEXT` | No text for an unknown key. |
+| `WASM_CUT_SETTING_KIND` | No check of the kind of a value. |
+| `WASM_CUT_SETTING_RANGE` | No check of the least of a size. |
+| `WASM_CUT_SETTING_STACK_LEAST` | The least of `max_wasm_stack` is 0, and not 1. |
+| `WASM_CUT_SETTING_EDGE` | A size at its least is refused. |
+| `WASM_CUT_SETTING_LEVEL` | No check of the name of `opt_level`. |
+| `WASM_CUT_SETTING_UNSET_TEXT` | No text for a missing key. |
+| `WASM_CUT_SETTING_FLAG_FIELD` | `parallel_compilation` never reaches its field. |
+
 ## Functions
 
 | Function | Result |

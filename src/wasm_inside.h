@@ -18,6 +18,30 @@
     #if defined(WASM_CUT_SAVE_ONCE) && !defined(TEST_BUILD)
         #error "WASM_CUT_SAVE_ONCE is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_SETTING_KEY_TEXT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_KEY_TEXT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_KIND) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_KIND is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_RANGE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_RANGE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_STACK_LEAST) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_STACK_LEAST is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_EDGE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_EDGE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_LEVEL) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_LEVEL is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_UNSET_TEXT) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_UNSET_TEXT is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_SETTING_FLAG_FIELD) && !defined(TEST_BUILD)
+        #error "WASM_CUT_SETTING_FLAG_FIELD is a cut of a test build only"
+    #endif
 
     #include <wasm.h>
     #include <wasmtime.h>
@@ -44,6 +68,46 @@ constexpr bool WASM_STACK_OLD = false;
 constexpr bool WASM_SAVE_ONCE = true;
     #else
 constexpr bool WASM_SAVE_ONCE = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_KEY_TEXT
+constexpr bool WASM_NO_KEY_TEXT = true;
+    #else
+constexpr bool WASM_NO_KEY_TEXT = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_KIND
+constexpr bool WASM_NO_KIND = true;
+    #else
+constexpr bool WASM_NO_KIND = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_RANGE
+constexpr bool WASM_NO_RANGE = true;
+    #else
+constexpr bool WASM_NO_RANGE = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_STACK_LEAST
+constexpr bool WASM_NO_STACK_LEAST = true;
+    #else
+constexpr bool WASM_NO_STACK_LEAST = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_EDGE
+constexpr bool WASM_NO_EDGE = true;
+    #else
+constexpr bool WASM_NO_EDGE = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_LEVEL
+constexpr bool WASM_NO_LEVEL = true;
+    #else
+constexpr bool WASM_NO_LEVEL = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_UNSET_TEXT
+constexpr bool WASM_NO_UNSET_TEXT = true;
+    #else
+constexpr bool WASM_NO_UNSET_TEXT = false;
+    #endif
+    #ifdef WASM_CUT_SETTING_FLAG_FIELD
+constexpr bool WASM_NO_FLAG_FIELD = true;
+    #else
+constexpr bool WASM_NO_FLAG_FIELD = false;
     #endif
 
 constexpr uint32_t WASM_PAGE = 65'536;

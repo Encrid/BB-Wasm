@@ -12,7 +12,7 @@ static uint64_t leb(scan_t *s, uint32_t *shift, uint8_t *last)
 
     *shift = 0;
     while (!s->bad && (byte & 0x80)) {
-        if (s->at >= s->end || *shift > 63) {
+        if ((s->at >= s->end && !SCAN_NO_NUMBER_END) || *shift > 63) {
             s->bad = true;
             return (0);
         }
@@ -54,7 +54,7 @@ int64_t scan_s64(scan_t *s)
 
 void scan_skip(scan_t *s, size_t n)
 {
-    if (s->bad || (size_t)(s->end - s->at) < n) {
+    if (s->bad || ((size_t)(s->end - s->at) < n && !SCAN_NO_SKIP_END)) {
         s->bad = true;
         return;
     }
