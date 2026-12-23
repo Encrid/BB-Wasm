@@ -22,6 +22,11 @@ It pulls in wasmtime, sets the constants, numbers the engine kinds and the setti
 A module keeps its import list and its export list, an instance keeps its bounds, and a kept function keeps the name of its export.
 `wasm_own_t` and `wasm_offered_t` hold a module's own memory and a wrapped host function.
 
+`wasm_around_t` is a running call on the chain of the backend.
+It holds its instance, its thread, its number and end for the watchdog, and the fuel it got.
+It also holds the fuel of the call around it at its start, the next call on the chain, and the call around it.
+The backend keeps the chain, and an instance keeps the fuel of its next call.
+
 ## Functions
 
 | Function | Result |
@@ -35,6 +40,8 @@ A module keeps its import list and its export list, an instance keeps its bounds
 | `wasm_make_offered`, `wasm_make_types` and `wasm_call_offered` | Declared here, given by `docs/intern/wasm_offered.c.md`. |
 | `wasm_set_limits` and `instance_set_work_limit` | Declared here, given by `docs/intern/wasm_limits.c.md`. |
 | `wasm_takes_memories` | Declared here, given by `docs/intern/wasm_header.c.md`. |
+| `wasm_arm` and `wasm_disarm` | Declared here, given by `docs/intern/wasm_around.c.md`. |
+| `wasm_take_fuel`, `wasm_give_fuel` and `wasm_set_deadline` | Declared here, given by `docs/intern/wasm_fuel.c.md`. |
 | `wasm_keep_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
 | `wasm_save_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
 | `wasm_mend_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |

@@ -45,6 +45,27 @@
     #if defined(WASM_CUT_HEADER_SIZE) && !defined(TEST_BUILD)
         #error "WASM_CUT_HEADER_SIZE is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_NO_TIME_BACK) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_TIME_BACK is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NO_WATCH_BACK) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_WATCH_BACK is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NO_TIME_MIN) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_TIME_MIN is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NO_FUEL_BACK) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_FUEL_BACK is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NO_FUEL_MIN) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_FUEL_MIN is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_NO_CHARGE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_CHARGE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_WORK_NOW) && !defined(TEST_BUILD)
+        #error "WASM_CUT_WORK_NOW is a cut of a test build only"
+    #endif
 
     #include <wasm.h>
     #include <wasmtime.h>
@@ -117,6 +138,41 @@ constexpr bool WASM_ANY_HEADER = true;
     #else
 constexpr bool WASM_ANY_HEADER = false;
     #endif
+    #ifdef WASM_CUT_NO_TIME_BACK
+constexpr bool WASM_NO_TIME_BACK = true;
+    #else
+constexpr bool WASM_NO_TIME_BACK = false;
+    #endif
+    #ifdef WASM_CUT_NO_WATCH_BACK
+constexpr bool WASM_NO_WATCH_BACK = true;
+    #else
+constexpr bool WASM_NO_WATCH_BACK = false;
+    #endif
+    #ifdef WASM_CUT_NO_TIME_MIN
+constexpr bool WASM_NO_TIME_MIN = true;
+    #else
+constexpr bool WASM_NO_TIME_MIN = false;
+    #endif
+    #ifdef WASM_CUT_NO_FUEL_BACK
+constexpr bool WASM_NO_FUEL_BACK = true;
+    #else
+constexpr bool WASM_NO_FUEL_BACK = false;
+    #endif
+    #ifdef WASM_CUT_NO_FUEL_MIN
+constexpr bool WASM_NO_FUEL_MIN = true;
+    #else
+constexpr bool WASM_NO_FUEL_MIN = false;
+    #endif
+    #ifdef WASM_CUT_NO_CHARGE
+constexpr bool WASM_NO_CHARGE = true;
+    #else
+constexpr bool WASM_NO_CHARGE = false;
+    #endif
+    #ifdef WASM_CUT_WORK_NOW
+constexpr bool WASM_WORK_NOW = true;
+    #else
+constexpr bool WASM_WORK_NOW = false;
+    #endif
 
 constexpr uint32_t WASM_PAGE = 65'536;
 
@@ -161,6 +217,8 @@ typedef struct {
     bool parallel_compilation;
 } wasm_settings_t;
 
+typedef struct wasm_around wasm_around_t;
+
 struct backend {
     wasm_engine_t *engines[WASM_ENGINES];
     os_thread_t *watchdog;
@@ -170,6 +228,7 @@ struct backend {
     uint64_t calls;
     uint64_t until;
     wasm_engine_t *ticking;
+    wasm_around_t *running;
     backend_memory_t *adopting;
     wasm_settings_t settings;
     int quit;
@@ -203,6 +262,18 @@ struct backend_func {
     backend_func_t *next;
 };
 
+struct wasm_around {
+    backend_instance_t *i;
+    uint64_t thread;
+    uint64_t id;
+    uint64_t until;
+    uint64_t fuel;
+    uint64_t given;
+    bool charged;
+    wasm_around_t *next;
+    wasm_around_t *around;
+};
+
 struct backend_instance {
     backend_t *b;
     backend_module_t *m;
@@ -217,6 +288,7 @@ struct backend_instance {
     wasmtime_global_t stack;
     wasmtime_val_t stack_start;
     uint64_t deadline;
+    uint64_t work;
     int64_t memory_limit;
     int64_t element_limit;
     int64_t memories;
@@ -245,6 +317,11 @@ int wasm_fail(backend_err_t *err, const char *what, wasmtime_error_t *error,
     wasm_trap_t *trap);
 
 int wasm_instantiate(backend_instance_t *i, backend_err_t *err);
+void wasm_arm(backend_instance_t *i, wasm_around_t *a);
+void wasm_disarm(backend_instance_t *i, const wasm_around_t *a);
+void wasm_take_fuel(backend_instance_t *i, wasm_around_t *a);
+void wasm_give_fuel(backend_instance_t *i, const wasm_around_t *a);
+void wasm_set_deadline(backend_instance_t *i, uint64_t until);
 void wasm_keep_stack(backend_instance_t *i);
 void wasm_save_stack(backend_instance_t *i);
 void wasm_mend_stack(backend_instance_t *i);

@@ -8,7 +8,8 @@
 BACKEND_EXPORT void instance_set_work_limit(backend_instance_t *i,
     uint64_t units)
 {
-    if (i->m->kind & WASM_METERED)
+    i->work = units;
+    if (WASM_WORK_NOW && (i->m->kind & WASM_METERED))
         wasm_drop(wasmtime_context_set_fuel(i->ctx, units));
 }
 
