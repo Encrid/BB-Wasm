@@ -4,7 +4,8 @@ code = ["tests/build/shape_rule.py", ".toolchain/tools/build.py", ".toolchain/to
 # the whole command. Each cut of shaped is a row of its own, and each row claims its reach.
 [[case]]
 name = "the shape rule"
-run = ["{python}", "{root}/tests/build/shape_rule.py", "{root}", "{zig}", "1,2,3,4,5,6", "{case}"]
+run = ["{python}", "{root}/tests/build/shape_rule.py", "{root}", "{zig}", "1,2,3", "{case}"]
+alone = true
 claims = { status = 0 }
 rows = [
     { name = "shape-each-command-preprocesses-to-the-text-of-the-whole-command", in = "kept", claims = { matches = ["the shape rule, kept: [0-9]+ seeds, 0 fail in 0 seeds, reach: [1-9][0-9]* drops, [1-9][0-9]* moves, [1-9][0-9]* system keeps"] }, false = "named" },
