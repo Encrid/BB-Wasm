@@ -30,10 +30,10 @@ clang, `zig cc` and Rust keep the stack pointer in a mutable global, so their mo
 
 ## The cuts
 
-`src/wasm_inside.h` makes a constant of each of 5 defines, false unless the build sets the define. A define with no `TEST_BUILD` stops the build at its guard.
+`src/wasm_inside.h` makes a constant of each of the 5 defines in the table below, false unless the build sets the define. A define with no `TEST_BUILD` stops the build at its guard.
 Each stack cut build of `.toolchain/config/artifacts.toml` compiles `tests/cuts/wasm_stack_cut_<cut>.c`, which sets one define and `TEST_BUILD` and includes this file. The build takes each other object from the clean build. A rule case of `wasm-adopt-rules` runs each stack cut build as its false, by the path of the backend in its arguments.
 
-The build `bridge_wasm_blind` compiles `tests/cuts/wasm_header_cut_size.c` in the same way, which includes `src/wasm_header.c`. `twin-direct` runs it as the false of its case.
+The build `bridge_wasm_blind` compiles `tests/cuts/wasm_header_cut_size.c` in the same way, which includes `src/wasm_header.c`. It is the false of the rows `twin-rule-the-headers-of-seed-<S>` of the case `twin-direct`, whose input `gen-<S>b` runs `twin-direct` with it.
 The builds and their cuts:
 
 | Define | Build | Cut |
