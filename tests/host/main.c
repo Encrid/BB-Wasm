@@ -342,6 +342,8 @@ static const host_case_t TEST_CASES[] = {
         test_share, "view:reader@0.1.0 reader 2", test_set_wasm },
     { "bridge_take_scratch-more-than-given-stops-the-module",
         test_lend_scratch, "64", test_set_wasm },
+    { "bridge_take_scratch-more-than-given-with-the-room-check-cut",
+        test_lend_scratch, "64 mover-roomcut", test_set_wasm },
     { "bridge_put-bytes-copied-into-scratch",
         test_share, "view:reader@0.1.0 reader 2", test_set_wasm },
     { "bridge_lend-scratch-given-back",

@@ -108,7 +108,7 @@ static inline bridge_sorted_t bridge_collect(uint32_t query,
 
     while (i < spans)
         count += bridge_get_rows(bridge_get_span(query, i++));
-    at = bridge_take_scratch(count * BRIDGE_SORT_RECORD);
+    at = bridge_take_for(count * BRIDGE_SORT_RECORD, BRIDGE_CHECK_SORT);
     next = at;
     i = 0;
     while (i < spans)

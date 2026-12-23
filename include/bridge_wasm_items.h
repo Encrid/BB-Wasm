@@ -13,13 +13,14 @@ static inline bridge_items_t bridge_put_items(const void *items,
 {
     uint64_t bytes = (uint64_t)count * size;
 
-    return ((bridge_items_t){ bridge_put(items, bytes <= UINT32_MAX
-        ? (uint32_t)bytes : UINT32_MAX), count });
+    return ((bridge_items_t){ bridge_put_for(items, bytes <= UINT32_MAX
+        ? (uint32_t)bytes : UINT32_MAX, BRIDGE_CHECK_SCRATCH_LIST), count });
 }
 
 static inline bridge_text_t bridge_put_text(const char *bytes, uint32_t len)
 {
-    return ((bridge_text_t){ bridge_put(bytes, len), len });
+    return ((bridge_text_t){ bridge_put_for(bytes, len,
+        BRIDGE_CHECK_SCRATCH_LIST), len });
 }
 
 static inline void bridge_ask_resize(const bridge_resize_t *r)

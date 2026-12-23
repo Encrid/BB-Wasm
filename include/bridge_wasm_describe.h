@@ -20,10 +20,11 @@ typedef struct {
 static inline uint32_t bridge_copy_description(bridge_ask_t *a)
 {
     uint32_t used = BRIDGE_HEADER(scratch_used);
-    uint32_t name = a->name_len ? bridge_put(a->name, a->name_len) : 0;
+    uint32_t name = a->name_len ? bridge_put_for(a->name, a->name_len,
+        BRIDGE_CHECK_SCRATCH) : 0;
     uint32_t size;
 
-    a->out = bridge_take_scratch(a->room);
+    a->out = bridge_take_for(a->room, BRIDGE_CHECK_SCRATCH);
     size = bridge_describe(BRIDGE_STATE(bridge_lookup_t,
         sizeof(bridge_lookup_t), name, a->name_len, a->index, a->out,
         a->room));
@@ -37,7 +38,8 @@ static inline uint32_t bridge_find_type(const char *name, uint32_t name_len,
     uint32_t index)
 {
     uint32_t used = BRIDGE_HEADER(scratch_used);
-    uint32_t at = name_len ? bridge_put(name, name_len) : 0;
+    uint32_t at = name_len ? bridge_put_for(name, name_len,
+        BRIDGE_CHECK_SCRATCH_FIND) : 0;
     uint32_t slot = bridge_find(BRIDGE_STATE(bridge_lookup_t,
         sizeof(bridge_lookup_t), at, name_len, index, 0, 0));
 
@@ -48,7 +50,7 @@ static inline uint32_t bridge_find_type(const char *name, uint32_t name_len,
 static inline uint32_t bridge_copy_queued(void *to, uint32_t room)
 {
     uint32_t used = BRIDGE_HEADER(scratch_used);
-    uint32_t out = bridge_take_scratch(room);
+    uint32_t out = bridge_take_for(room, BRIDGE_CHECK_SCRATCH_QUEUED);
     uint32_t size = bridge_queued(out, room);
 
     if (size && size <= room)
