@@ -1,0 +1,18 @@
+code = ["src/**", "tests/nest/**", "tests/modules/nest.wat", "tests/cuts/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+# The nest rule: generated outer calls with a timeout, a work limit or no limit, whose host entry makes inner calls on the same instance.
+[[case]]
+name = "the nest rule"
+run = ["{out}/wasm-nest-rule{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+claims = { status = 0 }
+rows = [
+    { name = "call-an-outer-call-bounds-its-inner-calls-and-has-its-own-limits-again-after-them", in = "whole", claims = { line = ["status 0", "the nest rule reached each kind of input"], has = ["the nest rule held for the whole build: "] }, false = "cut_time" },
+    { name = "call-a-call-that-does-not-give-back-the-epoch-deadline-of-the-call-around-it-fails-the-rule", in = "cut_time", claims = { line = ["status 1"], has = ["the nest rule failed for the cut_time build: ", "an outer call with no timeout stopped by the timeout of an inner call"] }, false = "whole" },
+    { name = "call-a-call-that-does-not-give-back-the-watch-of-the-call-around-it-fails-the-rule", in = "cut_watch", claims = { line = ["status 1"], has = ["the nest rule failed for the cut_watch build: ", "an outer call ran past its timeout after an inner call"] }, false = "whole" },
+    { name = "call-an-inner-call-that-does-not-take-the-nearer-deadline-of-the-call-around-it-fails-the-rule", in = "cut_time_min", claims = { line = ["status 1"], has = ["the nest rule failed for the cut_time_min build: ", "an inner call ran past the timeout of the call around it"] }, false = "whole" },
+    { name = "call-a-call-that-does-not-give-back-the-fuel-of-the-call-around-it-fails-the-rule", in = "cut_fuel", claims = { line = ["status 1"], has = ["the nest rule failed for the cut_fuel build: ", "an outer call ran past its work limit after "] }, false = "whole" },
+    { name = "call-an-inner-call-that-does-not-take-the-smaller-work-of-the-call-around-it-fails-the-rule", in = "cut_fuel_min", claims = { line = ["status 1"], has = ["the nest rule failed for the cut_fuel_min build: ", "an inner call ran past the work of the call around it"] }, false = "whole" },
+    { name = "call-an-inner-call-whose-work-the-call-around-it-does-not-pay-fails-the-rule", in = "cut_charge", claims = { line = ["status 1"], has = ["the nest rule failed for the cut_charge build: ", "an outer call kept the work that an inner call spent"] }, false = "whole" },
+    { name = "instance_set_work_limit-a-limit-set-inside-a-call-is-for-the-next-call-and-leaves-the-fuel-of-the-call-around-it", in = "cut_work_now", claims = { line = ["status 1"], has = ["the nest rule failed for the cut_work_now build: ", "ran out of the work it had left after a host entry set the work limit of an inner call"] }, false = "whole" },
+]
