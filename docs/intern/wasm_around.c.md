@@ -20,6 +20,7 @@ The latest call around it on its instance has its epoch deadline again.
 `wasm_arm` takes the timeout that `instance_set_timeout` kept, and clears it.
 `bound_call` finds the call around it, and sets the end of the call.
 Each thread keeps its latest call in `latest`, a variable of the thread, and each call keeps the call before it in `outer`. Thus this step needs no lock.
+The calls of a thread end in reverse order. A host that moves a running call to another thread, or changes fibers inside a host entry, breaks this rule and is not supported.
 
 A call with an end, of an interruptible module, is timed.
 `link_call` puts a timed call first on the chain of the backend, under the lock.
@@ -44,13 +45,18 @@ A tick for a call of another instance or another thread does not stop the call e
 ## The cuts
 
 These cuts take the time parts of the rule, in a test build only, as `docs/intern/wasm_stack.c.md`, *The cuts*, states.
-The nest rule of `tests/cases/rules_nest.toml` fails by its claim with each of them.
+The nest rule of `tests/cases/rules_nest.toml` fails by its claim with each of the first 3.
+Each other one is the false of a case of `tests/rules/around_rules.c`, in the cut build `wasm-around-rules-cut`.
+That rule links this file alone, and starts and ends calls of 2 backends on 3 threads in a seeded order:
 
 | Cut | What it takes |
 | --- | --- |
 | `WASM_CUT_NO_TIME_BACK` | The epoch deadline of the call around it, after a call. |
 | `WASM_CUT_NO_WATCH_BACK` | The watch after a call: the watchdog is idle after each call ends. |
 | `WASM_CUT_NO_TIME_MIN` | The end of the call around it: a call has its own timeout only. |
+| `WASM_CUT_FIRST_OFF` | The search on the chain: the end of a call takes off each call that started after it. |
+| `WASM_CUT_ANY_BACKEND` | The check of the backend: a call of another backend can be the call around it. |
+| `WASM_CUT_LOCK_ALL` | The path with no lock: each call goes on the chain, under the lock. |
 
 ## Functions
 

@@ -13,7 +13,7 @@ static void bound_call(wasm_around_t *a, uint64_t nanos)
     uint64_t own = nanos ? os_get_now() + nanos : 0;
     wasm_around_t *o = latest;
 
-    while (o && o->i->b != i->b)
+    while (o && o->i->b != i->b && !WASM_ANY_BACKEND)
         o = o->outer;
     a->around = o;
     a->until = o && !WASM_NO_TIME_MIN ? o->until : 0;
@@ -28,7 +28,7 @@ static void link_call(wasm_around_t *a)
 {
     backend_t *b = a->i->b;
 
-    if (!a->timed) {
+    if (!a->timed && !WASM_LOCK_ALL) {
         wasm_arm_deadline(a->i, a);
         return;
     }
@@ -47,10 +47,10 @@ static void unlink_call(backend_t *b, const wasm_around_t *a)
     wasm_around_t **at = &b->running;
 
     latest = a->outer;
-    if (!a->timed)
+    if (!a->timed && !WASM_LOCK_ALL)
         return;
     os_mutex_lock(b->lock);
-    while (*at != a)
+    while (*at != a && !WASM_FIRST_OFF)
         at = &(*at)->next;
     *at = a->next;
     if (!WASM_NO_WATCH_BACK)
