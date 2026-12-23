@@ -4,7 +4,7 @@
 The command `check` runs it.
 
 It also checks that the full gate names each command of a workflow that checks the code: `docs/contributing/tests.md`, *The full gate*.
-Such a command is a run of `project.py check`, `project.py test`, `project.py pack` or `analyze.py`.
+Such a command is a run of `project.py check`, `project.py test`, `project.py pack` or `analyze.py`, or of a script `.py` of the project outside `.toolchain`.
 The command ends before the first word that holds `$`, `"`, `<` or a backtick, and the order of its words does not count.
 The section ends at the next heading of level 2. A missing command gives the fault `docs/contributing/tests.md: The full gate does not name python <command>`.
 
