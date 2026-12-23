@@ -463,6 +463,18 @@ def slots(rewrite, home, broken):
     return '2 runs with 2 temporary folders share the dump slots: %s' % ('yes' if good else 'no')
 
 
+def order(rewrite, home, broken):
+    if broken:
+        rewrite = replaced(rewrite, "'\\0'.join(path.as_posix() for path in forced)", "''")
+    for name in ('inc', 'other'):
+        (home / name / 'f.h').write_text('#define FORCED_BY_%s 1\n' % name.upper(), encoding='utf-8')
+    line, more = command(home, 'src/a.c', '-DONE'), '-I' + (home / 'other').as_posix()
+    head, tail = line[:2], ['-include', 'f.h'] + line[3:]
+    jobs = [('src/a.c', head + folders + tail) for folders in ([line[2], more], [more, line[2]])]
+    return 'a forced header keeps a tree for each order of the folders: %s' % (
+        'yes' if made(rewrite, home, jobs) == 2 else 'no')
+
+
 def theirs(rewrite, home, broken):
     # A stand-in of Linux: it refuses O_CREAT for a file that is there, as for a file of a different user in /tmp.
     locks, opened = rewrite.locks, os.open
@@ -539,7 +551,7 @@ KINDS = {'empty': empty, 'variants': variants, 'pasted': pasted, 'header': heade
          'function': function, 'twice': twice, 'pchagain': precompiled_again, 'names': names, 'code': code,
          'ordered': ordered, 'reversed': reversed_pair, 'keyed': keyed, 'shared': shared, 'eachless': eachless,
          'removed': removed, 'touched': touched, 'ticks': ticks, 'unkept': unkept, 'missing': missing,
-         'modes': modes, 'precompiled': precompiled, 'forced': forced, 'theirs': theirs, 'slots': slots}
+         'modes': modes, 'precompiled': precompiled, 'forced': forced, 'theirs': theirs, 'slots': slots, 'order': order}
 
 
 def main():

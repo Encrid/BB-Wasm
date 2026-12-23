@@ -294,6 +294,7 @@ def key_of(root, command, memo):
     for name, paths in sorted({pair for one in starts
                                for pair in memo.get(('looked', one, tuple(dirs), tuple(embeds)), ())}):
         whole.update(b'\1' + '\0'.join([name] + [path.as_posix() for path in paths]).encode())
+    whole.update(b'\2' + '\0'.join(path.as_posix() for path in forced).encode())
     return whole.hexdigest()
 
 

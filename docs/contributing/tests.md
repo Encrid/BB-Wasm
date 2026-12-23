@@ -542,6 +542,7 @@ Thus the pull request of a release finds no new fault. `workflows.py` checks tha
 | `python project.py test --branches` | On each target, only on a pull request into `main`. |
 | `python project.py test --leaks` | On each target, only on a pull request into `main`. |
 | `python project.py pack --target <target>` | On each target, after `test`. |
+| `python tests/twin/lock.py . --other Encrid/BB-Native <branch>` | In the job `twin`, on each pull request. It compares the twin files and the pins with the same branch of BB-Native, or with its `dev`. |
 | `python project.py test --build --target <target>` | On each target, in `warm.yml`. |
 | `python project.py test --build --branches --leaks --target <target>` | The trees of the gates `--branches` and `--leaks` on each target. |
 
