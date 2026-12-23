@@ -14,7 +14,7 @@ record[6] game:list@0.1.0/look: tag 1 42
 record[6] game:list@0.1.0/look: hold 1 11
 make
 look
-record[3] game:list@0.1.0/peek: system 'peek' failed: fault 0 0
+record[3] game:list@0.1.0/peek: system 'peek' failed: the module failed a check: a type that the terms of the system that runs do not reach 0 0
 record[6] game:list@0.1.0/look: bag 2 16
 record[6] game:list@0.1.0/look: room 6 0
 record[6] game:list@0.1.0/look: name 2 195
@@ -27,7 +27,7 @@ record[6] game:list@0.1.0/look: tag 1 42
 record[6] game:list@0.1.0/look: hold 1 11
 make
 look
-record[3] game:list@0.1.0/peek: system 'peek' failed: fault 0 0
+record[3] game:list@0.1.0/peek: system 'peek' failed: the module failed a check: a type that the terms of the system that runs do not reach 0 0
 record[6] game:list@0.1.0/look: bag 3 21
 record[6] game:list@0.1.0/look: room 6 0
 record[6] game:list@0.1.0/look: name 2 195
@@ -63,7 +63,7 @@ alive
 == post-11
 game:post@0.1.0: loaded
 shoot
-record[3] game:post@0.1.0/shoot: system 'shoot' failed: fault 0 0
+record[3] game:post@0.1.0/shoot: system 'shoot' failed: the module failed a check: a value whose size is not the size of the type 0 0
 record[6] game:post@0.1.0/hear: heard 3 706
 shoot
 record[6] game:post@0.1.0/pong: pinged 1 0

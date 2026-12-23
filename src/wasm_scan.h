@@ -50,12 +50,14 @@ constexpr size_t SCAN_REFUSED_WHY = SCAN_WHY + 32;
 constexpr int32_t SCAN_UNKNOWN = -2;
 constexpr int32_t SCAN_BUSY = -3;
 constexpr uint32_t SCAN_NO_WAIT = UINT32_MAX;
+constexpr uint32_t SCAN_NO_FAIL = UINT32_MAX;
 
 enum scan_role : uint8_t {
     SCAN_OTHER = 0,
     SCAN_SHARED = 1,
     SCAN_PRIVATE = 2,
-    SCAN_OWN = 3
+    SCAN_OWN = 3,
+    SCAN_FAIL = 4
 };
 
 enum scan_kind : uint8_t {
@@ -113,6 +115,7 @@ typedef struct {
     enum scan_role roles[SCAN_MEMORIES];
     uint32_t memories;
     uint32_t imported;
+    uint32_t fail;
     uint32_t defined;
     scan_body_t *bodies;
     uint32_t refused;

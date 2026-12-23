@@ -11,7 +11,7 @@ alive
 == sort-4096-times-in-a-call
 game:sort@0.1.0: loaded
 order
-record[3] game:sort@0.1.0/order: system 'order' failed: fault 0 0
+record[3] game:sort@0.1.0/order: system 'order' failed: the module failed a check: a take of the scratch arena past its room 0 0
 alive
 == column-25
 game:column@0.1.0: loaded
@@ -19,7 +19,7 @@ copy
 record[6] game:column@0.1.0/copy: check passed 25 0
 look
 record[6] game:column@0.1.0/look: look 36 3600
-record[3] game:column@0.1.0/-: module 'game:column@0.1.0': its shutdown fault; its teardown continues 0 0
+record[3] game:column@0.1.0/-: module 'game:column@0.1.0': its shutdown the module failed a check: a write of a type that the module cannot write; its teardown continues 0 0
 alive
 == edge-0
 game:edge@0.1.0: loaded

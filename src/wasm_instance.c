@@ -22,8 +22,8 @@ BACKEND_EXPORT void instance_destroy(backend_instance_t *i)
     free(i);
 }
 
-static void open_store(backend_instance_t *i, backend_module_t *m,
-    uint32_t lent)
+static wasmtime_error_t *open_store(backend_instance_t *i,
+    backend_module_t *m, uint32_t lent)
 {
     i->b = m->b;
     i->m = m;
@@ -38,6 +38,7 @@ static void open_store(backend_instance_t *i, backend_module_t *m,
     instance_set_work_limit(i, WASM_FUEL);
     if (m->kind & WASM_INTERRUPTIBLE)
         wasmtime_context_set_epoch_deadline(i->ctx, WASM_FAR);
+    return (wasm_define_fail(i));
 }
 
 static wasmtime_error_t *give_memory(backend_instance_t *i,
@@ -70,7 +71,7 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
         wasm_fail(err, WASM_NO_MEMORY, nullptr, nullptr);
         return (nullptr);
     }
-    open_store(i, m, count);
+    error = open_store(i, m, count);
     while (k < count && !error && !trap)
         error = give_memory(i, &memories[k++], &trap);
     if (!error && !trap)

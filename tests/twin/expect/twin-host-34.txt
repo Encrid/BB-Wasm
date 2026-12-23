@@ -44,7 +44,7 @@ alive
 game:ref@0.1.0: loaded
 make
 look
-record[3] game:ref@0.1.0/look: system 'look' failed: fault 0 0
+record[3] game:ref@0.1.0/look: system 'look' failed: the module failed a check: a take of the scratch arena past its room 0 0
 record[6] game:ref@0.1.0/has: has 1 4
 record[6] game:ref@0.1.0/lacks: lacks 1 24
 record[6] game:ref@0.1.0/parented: parent 1 16
@@ -52,14 +52,14 @@ record[6] game:ref@0.1.0/kept: keep names h2, h2 alive 1 1
 make
 record[6] game:ref@0.1.0/make: cloned 2 2
 look
-record[3] game:ref@0.1.0/look: system 'look' failed: fault 0 0
+record[3] game:ref@0.1.0/look: system 'look' failed: the module failed a check: a take of the scratch arena past its room 0 0
 record[6] game:ref@0.1.0/has: has 2 68
 record[6] game:ref@0.1.0/lacks: lacks 2 24
 record[6] game:ref@0.1.0/parented: parent 2 16
 record[6] game:ref@0.1.0/kept: keep names h2, h2 alive 1 1
 make
 look
-record[3] game:ref@0.1.0/look: system 'look' failed: fault 0 0
+record[3] game:ref@0.1.0/look: system 'look' failed: the module failed a check: a take of the scratch arena past its room 0 0
 record[3] game:ref@0.1.0/-: module 'game:ref@0.1.0' is stopped: its system 'look' reached its max_system_failures of 3 0 0
 record[6] game:ref@0.1.0/has: has 3 64
 record[6] game:ref@0.1.0/lacks: lacks 3 12

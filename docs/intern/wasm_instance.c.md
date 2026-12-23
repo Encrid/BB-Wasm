@@ -7,6 +7,9 @@ An instance carries its own store, context and linker, and a list of the functio
 
 `instance_create` allocates the instance, and gives null with `out of memory` when it cannot.
 `open_store` makes the store, the context and the linker for the module's engine.
+It defines `bridge.fail` on the linker: `docs/intern/wasm_check.c.md`.
+A new linker has no other `bridge.fail`, so wasmtime does not refuse it. If it does, `instance_create` gives the fault of a given memory.
+
 It gives the store its first bounds with `wasm_set_limits`: no bound on a memory or a table, and one own memory: `docs/intern/wasm_limits.c.md`.
 A metered module starts with the fuel of `WASM_FUEL`; a timed module starts with a deadline that never fires until a call arms it.
 `give_memory` adopts an imported block into the instance and defines it on the linker by namespace and field.

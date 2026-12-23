@@ -74,6 +74,10 @@ static int run(const backend_func_t *f, int32_t *status, backend_err_t *err)
         return (0);
     }
     wasm_mend_stack(i);
+    if (i->check) {
+        wasm_fail(nullptr, "", error, trap);
+        return (wasm_tell_check(i, err));
+    }
     return (wasm_fail(err, "trapped", error, trap));
 }
 

@@ -7,6 +7,7 @@
 
 constexpr uint64_t SCAN_IMPORTED = (uint64_t)1 << 40;
 constexpr uint64_t SCAN_UNMATCHED = (uint64_t)1 << 41;
+constexpr uint64_t SCAN_FAILS = (uint64_t)1 << 42;
 
 bool scan_block(scan_walk_t *w, scan_t *s, [[maybe_unused]] enum scan_kind kind)
 {
@@ -22,7 +23,8 @@ bool scan_call(scan_walk_t *w, scan_t *s, [[maybe_unused]] enum scan_kind kind)
     if (s->bad)
         return (false);
     if (function < w->m->imported) {
-        scan_put_u64(w->out, SCAN_IMPORTED | function);
+        scan_put_u64(w->out, function == w->m->fail ? SCAN_FAILS
+            : SCAN_IMPORTED | function);
         return (true);
     }
     matched = scan_matched(w, function - w->m->imported);

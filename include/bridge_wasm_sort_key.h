@@ -75,7 +75,7 @@ static inline uint64_t bridge_read_key(const bridge_sort_key_t *k,
     uint32_t kind;
 
     if (k->slot >= BRIDGE_HEADER(types))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SLOT);
     kind = acc_get_own_32(BRIDGE_HEADER(kind) + k->slot * 4u);
     if (kind != BRIDGE_TABLE && kind != BRIDGE_TOGGLE)
         ab = acc_get_entity(table, row);

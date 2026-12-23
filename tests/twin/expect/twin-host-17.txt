@@ -1,9 +1,9 @@
 == check-33
 game:check@0.1.0: loaded
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a row past the rows of the table 0 0
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a row past the rows of the table 0 0
 alive
 == check-34
 game:check@0.1.0: loaded
@@ -15,9 +15,9 @@ alive
 == check-35
 game:check@0.1.0: loaded
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a take of the scratch arena past its room 0 0
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a take of the scratch arena past its room 0 0
 alive
 == check-36
 game:check@0.1.0: loaded
@@ -29,9 +29,9 @@ alive
 == check-37
 game:check@0.1.0: loaded
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a take of the scratch arena past its room 0 0
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a take of the scratch arena past its room 0 0
 alive
 == check-38
 game:check@0.1.0: loaded

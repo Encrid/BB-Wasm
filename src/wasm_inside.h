@@ -45,11 +45,15 @@
     #if defined(WASM_CUT_HEADER_SIZE) && !defined(TEST_BUILD)
         #error "WASM_CUT_HEADER_SIZE is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_NO_REASON) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_REASON is a cut of a test build only"
+    #endif
 
     #include <wasm.h>
     #include <wasmtime.h>
 
     #include "bridge_backend.h"
+    #include "bridge_check.h"
     #include "os.h"
 
     #ifdef WASM_CUT_NO_RESTORE
@@ -116,6 +120,11 @@ constexpr bool WASM_NO_FLAG_FIELD = false;
 constexpr bool WASM_ANY_HEADER = true;
     #else
 constexpr bool WASM_ANY_HEADER = false;
+    #endif
+    #ifdef WASM_CUT_NO_REASON
+constexpr bool WASM_NO_REASON = true;
+    #else
+constexpr bool WASM_NO_REASON = false;
     #endif
 
 constexpr uint32_t WASM_PAGE = 65'536;
@@ -221,6 +230,7 @@ struct backend_instance {
     int64_t element_limit;
     int64_t memories;
     backend_func_t *funcs;
+    uint32_t check;
 };
 
 typedef struct {
@@ -243,6 +253,8 @@ void wasm_drop(wasmtime_error_t *error);
 
 int wasm_fail(backend_err_t *err, const char *what, wasmtime_error_t *error,
     wasm_trap_t *trap);
+wasmtime_error_t *wasm_define_fail(backend_instance_t *i);
+int wasm_tell_check(backend_instance_t *i, backend_err_t *err);
 
 int wasm_instantiate(backend_instance_t *i, backend_err_t *err);
 void wasm_keep_stack(backend_instance_t *i);

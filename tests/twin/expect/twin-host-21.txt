@@ -1,9 +1,9 @@
 == check-61
 game:check@0.1.0: loaded
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a sorted id outside the sorted ids 0 0
 poke
-record[3] game:check@0.1.0/poke: system 'poke' failed: fault 0 0
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a sorted id outside the sorted ids 0 0
 alive
 == check-62
 game:check@0.1.0: loaded
