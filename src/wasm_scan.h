@@ -18,6 +18,9 @@
     #if defined(SCAN_CUT_NUMBER) && !defined(TEST_BUILD)
         #error "SCAN_CUT_NUMBER is a cut of a test build only"
     #endif
+    #if defined(SCAN_CUT_INIT_SUB) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_INIT_SUB is a cut of a test build only"
+    #endif
 
     #include <stddef.h>
     #include <stdint.h>
@@ -41,6 +44,11 @@ constexpr bool SCAN_NO_SKIP_END = false;
 constexpr bool SCAN_NO_NUMBER_END = true;
     #else
 constexpr bool SCAN_NO_NUMBER_END = false;
+    #endif
+    #ifdef SCAN_CUT_INIT_SUB
+constexpr bool SCAN_NO_SUB_KEEP = true;
+    #else
+constexpr bool SCAN_NO_SUB_KEEP = false;
     #endif
 
 constexpr uint32_t SCAN_MEMORIES = 16;

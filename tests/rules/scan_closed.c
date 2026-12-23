@@ -19,6 +19,12 @@
 ** read past the cut faults there: the rule catches the fault, counts it, and
 ** fails, so a check of the end that is cut out fails by the claim "refused,
 ** and no read past the cut", not by a crash.
+** Each seed also makes a module of 1 global of the type v128, whose value is
+** v128.const. The opcode after 0xFD is the number 12, which the seed writes:
+**   init-12    in 1 to 5 bytes, with no bit past 32: the check accepts it;
+**   init-wide  in 5 to 10 bytes, with 1 bit from 32 to 63 that the seed
+**              chooses:
+**              the check refuses it, though the low 32 bits read as 12.
 ** A variant of the program with a check of the source cut out must fail.
 */
 #include <stdint.h>
@@ -186,6 +192,7 @@ typedef struct {
     size_t size_count;
     size_t number_count;
     uint32_t reach[RULE_KINDS];
+    uint32_t inits[2];
 } rule_input_t;
 
 /* The cut of a copy of the kind k, after a change of the copy if k needs it. */
@@ -281,6 +288,72 @@ static void rule_numbers(rule_input_t *in)
     }
 }
 
+/*
+** A module of 1 global of v128, with the number 12 in n bytes. high sets bits
+** past 32 in the last byte.
+*/
+static size_t rule_init(uint8_t *b, size_t n, uint8_t high, uint8_t mut)
+{
+    static const uint8_t head[] = { 0, 'a', 's', 'm', 1, 0, 0, 0, 6 };
+    size_t at = sizeof(head) + 1;
+
+    memcpy(b, head, sizeof(head));
+    b[sizeof(head)] = (uint8_t)(4 + n + 16 + 1);
+    b[at++] = 1;
+    b[at++] = 0x7B;
+    b[at++] = mut;
+    b[at++] = 0xFD;
+    for (size_t i = 0; i < n; i++)
+        b[at++] = (uint8_t)((i ? 0 : 12) | (i + 1 < n ? 0x80 : 0));
+    b[at - 1] |= high;
+    memset(b + at, 0, 16);
+    at += 16;
+    b[at] = 0x0B;
+    return (at + 1);
+}
+
+/*
+** 1 bit of the last of n bytes, past bit 31 of the number and inside its 64
+** bits, as a number reads no bit past 64.
+*/
+static uint8_t rule_high(size_t n, uint64_t *x)
+{
+    int shift = (int)(7 * (n - 1));
+    int low = shift < 32 ? 32 - shift : 0;
+    int high = shift + 6 < 63 ? 6 : 63 - shift;
+
+    return ((uint8_t)(1u << (low + (int)(rule_next(x) % (uint64_t)(high - low
+        + 1)))));
+}
+
+/* The 2 modules of a v128 value of a seed: init-12, then init-wide. */
+static int rule_inits(uint32_t *reach, uint64_t seed)
+{
+    uint8_t b[64];
+    char why[SCAN_REFUSED_WHY];
+    uint32_t mutables;
+    uint64_t x = seed * 0x2545F4914F6CDD1Du + 1;
+    size_t n = 1 + rule_next(&x) % 5;
+    uint8_t mut = (uint8_t)(rule_next(&x) % 2);
+    int failed = 0;
+
+    reach[0]++;
+    if (scan_refused(b, rule_init(b, n, 0, mut), why, &mutables)) {
+        printf("seed %llu: init-12 in %zu bytes refused: %s\n",
+            (unsigned long long)seed, n, why);
+        failed = 1;
+    }
+    n = 5 + rule_next(&x) % 6;
+    reach[1]++;
+    if (!scan_refused(b, rule_init(b, n, rule_high(n, &x), mut), why,
+        &mutables)) {
+        printf("seed %llu: init-wide in %zu bytes accepted with %u mutables\n",
+            (unsigned long long)seed, n, mutables);
+        failed = 1;
+    }
+    return (failed);
+}
+
 static int rule_reached(const rule_input_t *in)
 {
     int missed = 0;
@@ -288,7 +361,11 @@ static int rule_reached(const rule_input_t *in)
     printf("reach:");
     for (int k = 0; k < RULE_KINDS; k++)
         printf(" %s %u", RULE_KIND_NAMES[k], in->reach[k]);
-    printf("\n");
+    printf(" init-12 %u init-wide %u\n", in->inits[0], in->inits[1]);
+    if (!in->inits[0] || !in->inits[1]) {
+        printf("the seeds did not reach init-12 and init-wide\n");
+        missed = 1;
+    }
     for (int k = 0; k < RULE_KINDS; k++) {
         if (!in->reach[k]) {
             printf("the seeds did not reach %s\n", RULE_KIND_NAMES[k]);
@@ -320,6 +397,7 @@ int main(int argc, char **argv)
     }
     while (fscanf(f, "%llu", &seed) == 1) {
         fail += rule_seed(&in, seed);
+        fail += rule_inits(in.inits, seed);
         seeds++;
     }
     fclose(f);

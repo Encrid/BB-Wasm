@@ -12,6 +12,14 @@ static bool is_math(uint8_t op)
     return (low || (op >= 0x7C && op <= 0x7E));
 }
 
+static void skip_other(scan_t *s, uint8_t op)
+{
+    bool other = op == 0xFD ? scan_u32(s) != 12 : !is_math(op);
+
+    s->bad = other || (s->bad && !SCAN_NO_SUB_KEEP);
+    scan_skip(s, op == 0xFD && !s->bad ? 16 : 0);
+}
+
 static void skip_operand(scan_t *s, uint8_t op)
 {
     switch (op) {
@@ -31,8 +39,7 @@ static void skip_operand(scan_t *s, uint8_t op)
             (void)scan_byte(s);
             break;
         default:
-            s->bad = op == 0xFD ? scan_u32(s) != 12 : !is_math(op);
-            scan_skip(s, op == 0xFD && !s->bad ? 16 : 0);
+            skip_other(s, op);
     }
 }
 
