@@ -28,6 +28,7 @@ With `--pack`, it also puts the deliverable into a zip file. With `--join`, it j
 | `shaped(mine, number, memo)` | Gives the path, the `-I` folders and the `-D` flags of the compile of one source: *The key of a compile*. |
 | `object_names(sources)` | Gives the name of the object of each source: its file name, and its number too when 2 sources have 1 name. |
 | `marked(item, source, name)` | Gives the argument of the graph for one item of the step `each`: the source, `{object}`, `{deps}`, or a text. |
+| `zig_built(argv, root, env)` | Runs `zig build` in `root` with `env`, and heals a global cache that zig spoiled once: *The runner zig*. |
 | `graphed(config, values, chosen, tree)` | Builds the artifacts of `chosen` with the runner `zig`: *The runner zig*. It gives the name and the files of each artifact. |
 | `one(spec)` | Does the steps of one artifact from its spec, as `build.py --one` asks. |
 | `runner(config)` | Gives `[build] runner`, or `zig`. It stops on a different value. |
@@ -147,8 +148,14 @@ The rule case of `tests/cases/shape.toml` checks that each command of `shaped` p
 
 `build.py --one` runs `one`. It does the steps of the kind in order with `do`, as the runner `mpbt` does, with `{output}` at the file that zig gives.
 After `zig build`, `graphed` copies the files of `beside`.
-A step that fails stops `zig build`. Then `run` writes the command `zig build`, its status and its output, which names the command that failed.
+A step that fails stops `zig build`. Then `zig_built` writes the command `zig build`, its status and its output, which names the command that failed.
 The first `zig build` of a version of zig on a machine takes longer, because zig builds its build runner into its global cache.
+
+zig keeps a manifest for each program of its global cache, and it trusts the manifest. If the program is gone, as after a build that was killed, each later `zig build` stops at once: `error: failed to spawn <cache>/o/<digest>/<name>.exe: FileNotFound`.
+`zig_built` heals that one fault once. If the output has that line, and `<cache>` is the global cache of the run, it prints `zig cache had a manifest with no output (<digest>): removed the cache and built again`.
+
+Then it removes that cache and runs `zig build` again. A second failure stops the run. Any other failure stops the run at once, and the cache stays.
+The rule case of `tests/cases/zig_heal.toml` runs `zig_built` with a stand-in zig on drawn outputs. Its row `heal-off` turns the heal off.
 
 ## Artifacts
 

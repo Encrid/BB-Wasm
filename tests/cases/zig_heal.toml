@@ -1,0 +1,10 @@
+code = ["tests/build/heal_rule.py", ".toolchain/tools/build.py"]
+
+[[case]]
+name = "the heal rule"
+run = ["{python}", "{root}/tests/build/heal_rule.py", "{root}", "1,2,5,7,10,11,14,20,24,31,33", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "zig_heal-zig-built-heals-only-a-program-that-zig-lost-and-builds-once-more", in = "kept", claims = { matches = ["the heal rule, kept: 11 seeds, 0 fail, reach: [1-9][0-9]* heals, [1-9][0-9]* that fail again"] }, false = "heal-off" },
+    { name = "zig_heal-no-heal-fails-the-rule", in = "heal-off", claims = { matches = ["the heal rule, heal-off: 11 seeds, [1-9][0-9]* fail"] }, false = "kept" },
+]
