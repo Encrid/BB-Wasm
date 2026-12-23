@@ -14,7 +14,8 @@
 ** first row word is whole, or the name of a cut of tests/cuts/wasm_cut.c. Each seed
 ** runs, and stops at its first fault. Then the thread inputs run:
 ** tests/nest/nest_thread.c. With a cut, NEST_FAILS_CUT seeds that fail are
-** enough: no more seed runs then, and no thread input.
+** enough: no more seed runs then. The thread inputs run for each cut, since the
+** claim of 3 cuts comes from them only.
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,7 +95,7 @@ static int run(int argc, char **argv)
 
     if (argc < 2 || nest_open(&n, argv[1]))
         return (nest_close(&n), 1);
-    bool threads = true;
+    bool threads = false;
     uint32_t fails = strcmp(argv[1], "whole") ? NEST_FAILS_CUT : UINT32_MAX;
 
     while (k < nest_seed_count && k - held < fails)
@@ -102,8 +103,7 @@ static int run(int argc, char **argv)
     say_reach(&n);
     printf("the latest stop: %llu us and %u beats after its deadline\n",
         (unsigned long long)(n.latest / 1'000), n.latest_beats);
-    if (k - held < fails)
-        threads = !nest_threads(&n);
+    threads = !nest_threads(&n);
     printf("the nest rule %s for the %s build: %u seeds hold of %u\n",
         held == nest_seed_count && threads ? "held" : "failed", argv[1], held,
         k);
