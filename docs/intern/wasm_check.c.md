@@ -18,7 +18,7 @@ The texts are `BRIDGE_CHECK_TEXTS`, one for each code. A `static_assert` refuses
 
 ## The cut
 
-The test build `bridge_wasm_cut_reason` keeps no code: `docs/intern/wasm_stack.c.md`, *The cuts*.
+The cut `WASM_CUT_NO_REASON` keeps no code: `docs/intern/wasm_stack.c.md`, *The cuts*.
 Then each check gives the text of the trap, and the rows that claim the reason fail.
 
 ## Functions

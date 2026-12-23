@@ -14,7 +14,7 @@ include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmti
 flags = ["{hidden}", "{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}", "{rpath}"]
 beside = ["{wasmtime}/{wasmtime_runtime}"]
 inputs = ["{out}/wasm/acc.wasm"]
-variants = [{ name = "bridge_wasm_cut_restore", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_restore.c"] }, { name = "bridge_wasm_cut_lower", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_lower.c"] }, { name = "bridge_wasm_cut_stack", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_stack.c"] }, { name = "bridge_wasm_cut_save", test = true, sources = ["src/wasm_[a-r]*.c", "src/wasm_s[a-s]*.c", "src/wasm_[t-z]*.c", "tests/cuts/wasm_stack_cut_save.c"] }, { name = "bridge_wasm_blind", test = true, sources = ["src/wasm_[a-g]*.c", "src/wasm_ho*.c", "src/wasm_[i-z]*.c", "tests/cuts/wasm_header_cut_size.c"] }, { name = "bridge_wasm_cut_time", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_time.c"] }, { name = "bridge_wasm_cut_watch", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_watch.c"] }, { name = "bridge_wasm_cut_time_min", test = true, sources = ["src/wasm_ad*.c", "src/wasm_[b-z]*.c", "tests/cuts/wasm_around_cut_time_min.c"] }, { name = "bridge_wasm_cut_fuel", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_fuel.c"] }, { name = "bridge_wasm_cut_fuel_min", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_fuel_min.c"] }, { name = "bridge_wasm_cut_charge", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_charge.c"] }, { name = "bridge_wasm_cut_work_now", test = true, sources = ["src/wasm_[a-k]*.c", "src/wasm_[m-z]*.c", "tests/cuts/wasm_limits_cut_work_now.c"] }, { name = "bridge_wasm_cut_payer", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_payer.c"] }, { name = "bridge_wasm_cut_epoch", test = true, sources = ["src/wasm_[a-e]*.c", "src/wasm_fa*.c", "src/wasm_fun*.c", "src/wasm_[g-z]*.c", "tests/cuts/wasm_fuel_cut_epoch.c"] }, { name = "bridge_wasm_cut_thread", test = true, sources = ["src/wasm_[a-v]*.c", "tests/cuts/wasm_watch_cut_thread.c"] }, { name = "bridge_wasm_cut_reason", test = true, sources = ["src/wasm_[a-b]*.c", "src/wasm_ca*.c", "src/wasm_c[i-z]*.c", "src/wasm_[d-z]*.c", "tests/cuts/wasm_check_cut_reason.c"] }]
+variants = [{ name = "bridge_wasm_cut", test = true, sources = ["src/*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"] }]
 
 [[artifact]]
 name = "acc-rowcut"
@@ -48,26 +48,12 @@ sources = ["include/bridge_wasm_slice.h"]
 flags = [" || s.slice >= s.slices"]
 
 [[artifact]]
-name = "cut_scratch_room"
-kind = "cut"
-test = true
-folder = "cuts"
-sources = ["include/bridge_wasm_room.h"]
-flags = ['''
-    if (used > room || len > room - used)
-        bridge_check_failed(check);
-''', '''
-    (void)room;
-    (void)check;
-''']
-
-[[artifact]]
 name = "wasm-host"
 kind = "program"
 test = true
 sources = ["tests/host/*.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
 include = ["{bridge}/include", "tests/host", "tests/support", "{toolchain}/runtime"]
-defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_NO_REASON_PATH="{out}/backends/bridge_wasm_cut_reason{library}"', 'MODULE_DIR="{out}/wasm"']
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
@@ -80,7 +66,7 @@ sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_sc
 include = ["src", "{toolchain}/runtime"]
 flags = ["{quiet}", "{system_defines}"]
 inputs = ["{out}/wasm/acc.wasm"]
-variants = [{ name = "wasm-scan-rules-cut-version", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-l]*.c", "src/wasm_scan_mem.c", "tests/cuts/wasm_scan_cut_version.c", "src/wasm_scan_[n-z]*.c"] }, { name = "wasm-scan-rules-cut-short", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-l]*.c", "src/wasm_scan_mem.c", "tests/cuts/wasm_scan_cut_short.c", "src/wasm_scan_[n-z]*.c"] }, { name = "wasm-scan-rules-cut-skip", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-q]*.c", "tests/cuts/wasm_scan_cut_skip.c", "src/wasm_scan_[s-z]*.c"] }, { name = "wasm-scan-rules-cut-number", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-q]*.c", "tests/cuts/wasm_scan_cut_number.c", "src/wasm_scan_[s-z]*.c"] }, { name = "wasm-scan-rules-cut-init-sub", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-f]*.c", "tests/cuts/wasm_scan_cut_init_sub.c", "src/wasm_scan_[h-z]*.c"] }, { name = "wasm-scan-rules-cut-u32-long", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-q]*.c", "tests/cuts/wasm_scan_cut_u32_long.c", "src/wasm_scan_[s-z]*.c"] }, { name = "wasm-scan-rules-cut-u64-wide", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-q]*.c", "tests/cuts/wasm_scan_cut_u64_wide.c", "src/wasm_scan_[s-z]*.c"] }, { name = "wasm-scan-rules-cut-s64-wide", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-r]*.c", "tests/cuts/wasm_scan_cut_s64_wide.c", "src/wasm_scan_st*.c", "src/wasm_scan_[t-z]*.c"] }, { name = "wasm-scan-rules-cut-s32-wide", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-r]*.c", "tests/cuts/wasm_scan_cut_s32_wide.c", "src/wasm_scan_st*.c", "src/wasm_scan_[t-z]*.c"] }, { name = "wasm-scan-rules-cut-s33-wide", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-r]*.c", "tests/cuts/wasm_scan_cut_s33_wide.c", "src/wasm_scan_st*.c", "src/wasm_scan_[t-z]*.c"] }, { name = "wasm-scan-rules-cut-mem32-wide", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-m]*.c", "tests/cuts/wasm_scan_cut_mem32_wide.c", "src/wasm_scan_[o-z]*.c"] }, { name = "wasm-scan-rules-cut-limit-flags", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-m]*.c", "tests/cuts/wasm_scan_cut_limit_flags.c", "src/wasm_scan_[o-z]*.c"] }, { name = "wasm-scan-rules-cut-block-neg", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-e]*.c", "tests/cuts/wasm_scan_cut_block_neg.c", "src/wasm_scan_[g-z]*.c"] }, { name = "wasm-scan-rules-cut-memarg32-wide", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_[a-l]*.c", "tests/cuts/wasm_scan_cut_memarg32_wide.c", "src/wasm_scan_mo*.c", "src/wasm_scan_[n-z]*.c"] }]
+variants = [{ name = "wasm-scan-rules-cut", sources = ["tests/rules/scan_closed.c", "tests/rules/scan_reads.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
 
 [[artifact]]
 name = "wasm-grants-rules"
@@ -99,7 +85,7 @@ test = true
 sources = ["tests/rules/settings_rules.c", "src/wasm_settings.c"]
 include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
 flags = ["{quiet}", "{system_defines}"]
-variants = [{ name = "wasm-settings-rules-cut-key_text", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_key_text.c"] }, { name = "wasm-settings-rules-cut-kind", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_kind.c"] }, { name = "wasm-settings-rules-cut-range", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_range.c"] }, { name = "wasm-settings-rules-cut-stack_least", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_stack_least.c"] }, { name = "wasm-settings-rules-cut-edge", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_edge.c"] }, { name = "wasm-settings-rules-cut-level", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_level.c"] }, { name = "wasm-settings-rules-cut-unset_text", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_unset_text.c"] }, { name = "wasm-settings-rules-cut-flag_field", sources = ["tests/rules/settings_rules.c", "tests/cuts/wasm_settings_cut_flag_field.c"] }]
+variants = [{ name = "wasm-settings-rules-cut", sources = ["tests/rules/settings_rules.c", "src/wasm_settings.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"] }]
 
 [[artifact]]
 name = "wasm-adopt"
@@ -124,7 +110,7 @@ kind = "program"
 test = true
 sources = ["tests/rules/given_rule.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
 include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
-defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_NO_REASON_PATH="{out}/backends/bridge_wasm_cut_reason{library}"', 'MODULE_DIR="{out}/wasm"']
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
@@ -146,7 +132,7 @@ kind = "program"
 test = true
 sources = ["tests/rules/lifecycle.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
 include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
-defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_NO_REASON_PATH="{out}/backends/bridge_wasm_cut_reason{library}"', 'MODULE_DIR="{out}/wasm"']
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge{library}"]
 beside = ["{bridge}/bridge{library}"]
@@ -156,7 +142,7 @@ name = "wasm-adopt-rules"
 kind = "program"
 test = true
 sources = ["tests/adopt_rule/*.c"]
-include = ["{bridge}/include", "{bridge_os}/include", "{toolchain}/runtime"]
+include = ["{bridge}/include", "{bridge_os}/include", "{toolchain}/runtime", "tests/rules"]
 defines = ['MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
@@ -167,7 +153,7 @@ kind = "program"
 test = true
 sources = ["tests/twin/direct/*.c", "tests/support/twin_direct_backend.c"]
 include = ["{bridge}/include", "{bridge_os}/include", "tests/twin/direct", "tests/modules", "{toolchain}/runtime"]
-defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_BLIND_PATH="{out}/backends/bridge_wasm_blind{library}"', 'MODULE_DIR="{out}/wasm"']
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
 
@@ -176,7 +162,7 @@ name = "wasm-nest-rule"
 kind = "program"
 test = true
 sources = ["tests/nest/*.c"]
-include = ["{bridge}/include", "{bridge_os}/include", "tests/nest", "{toolchain}/runtime"]
+include = ["{bridge}/include", "{bridge_os}/include", "tests/nest", "tests/rules", "{toolchain}/runtime"]
 defines = ['BACKEND_DIR="{out}/backends"', 'LIBRARY="{library}"', 'MODULE_DIR="{out}/wasm"']
 flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
@@ -208,20 +194,6 @@ kind = "wasm_text"
 test = true
 folder = "wasm"
 sources = ["tests/modules/edges.wat"]
-
-[[artifact]]
-name = "seek"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/seek.wat"]
-
-[[artifact]]
-name = "queue"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/queue.wat"]
 
 [[artifact]]
 name = "trapstart"
@@ -273,13 +245,6 @@ folder = "wasm"
 sources = ["tests/modules/stack_immutable.wat"]
 
 [[artifact]]
-name = "stack-moved"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/stack_moved.wat"]
-
-[[artifact]]
 name = "host"
 kind = "wasm_text"
 test = true
@@ -292,13 +257,6 @@ kind = "wasm_text"
 test = true
 folder = "wasm"
 sources = ["tests/modules/image.wat"]
-
-[[artifact]]
-name = "noinit"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/noinit.wat"]
 
 [[artifact]]
 name = "noreload"
@@ -329,20 +287,6 @@ folder = "wasm"
 sources = ["tests/modules/oob.wat"]
 
 [[artifact]]
-name = "shape"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/shape.wat"]
-
-[[artifact]]
-name = "shape64"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/shape64.wat"]
-
-[[artifact]]
 name = "spin"
 kind = "wasm_text"
 test = true
@@ -371,17 +315,6 @@ folder = "wasm"
 sources = ["tests/modules/mover.c", "tests/modules/idle.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
-
-[[artifact]]
-name = "mover-roomcut"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/mover.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-flags = ["-include", "cut_scratch_room.h"]
-inputs = ["{out}/cuts/cut_scratch_room.h"]
 
 [[artifact]]
 name = "reader"
@@ -433,15 +366,6 @@ include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["READER_TOTAL"]
 
 [[artifact]]
-name = "refs"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/refs.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-
-[[artifact]]
 name = "fp"
 kind = "wasm_module"
 test = true
@@ -479,25 +403,6 @@ sources = ["tests/modules/badterm.c", "tests/modules/idle.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["BADTERM_OPER=3"]
-
-[[artifact]]
-name = "spin3"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/spin3.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-
-[[artifact]]
-name = "spin3-ended"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/spin3.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["ENDED"]
 
 [[artifact]]
 name = "flood"
@@ -1110,126 +1015,6 @@ folder = "wasm"
 sources = ["tests/modules/importsdestroy.wat"]
 
 [[artifact]]
-name = "breach-slot"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_SLOT"]
-
-[[artifact]]
-name = "breach-row"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_ROW"]
-
-[[artifact]]
-name = "breach-field"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_FIELD"]
-
-[[artifact]]
-name = "breach-readonly"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_READONLY"]
-
-[[artifact]]
-name = "breach-forge"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_FORGE"]
-
-[[artifact]]
-name = "breach-sparse"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_SPARSE"]
-
-[[artifact]]
-name = "breach-direct"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_DIRECT"]
-
-[[artifact]]
-name = "breach-to-shared"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_TO_SHARED"]
-
-[[artifact]]
-name = "breach-from-shared"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_FROM_SHARED"]
-
-[[artifact]]
-name = "breach-who"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_WHO"]
-
-[[artifact]]
-name = "breach-toggle"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_TOGGLE"]
-
-[[artifact]]
-name = "breach-rows"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_ROWS"]
-
-[[artifact]]
 name = "vector"
 kind = "wasm_module"
 test = true
@@ -1257,16 +1042,6 @@ sources = ["tests/modules/vector.c", "tests/modules/idle.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["SHORT"]
-
-[[artifact]]
-name = "breach-ok"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_OK"]
 
 [[artifact]]
 name = "wrong-declare-outside"
@@ -1729,26 +1504,6 @@ include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["AT_INIT=wrong_do_nothing", "IN_SYSTEM=wrong_attach_tag"]
 
 [[artifact]]
-name = "breach-own-edge"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_OWN_EDGE"]
-
-[[artifact]]
-name = "breach-own-below"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_OWN_BELOW"]
-
-[[artifact]]
 name = "importstag"
 kind = "wasm_text"
 test = true
@@ -1757,33 +1512,11 @@ sources = ["tests/modules/importstag.wat"]
 flags = ["--enable-exception-handling"]
 
 [[artifact]]
-name = "deep"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/deep.wat"]
-
-[[artifact]]
 name = "tablegrow"
 kind = "wasm_text"
 test = true
 folder = "wasm"
 sources = ["tests/modules/tablegrow.wat"]
-flags = ["--enable-reference-types"]
-
-[[artifact]]
-name = "twomem"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/twomem.wat"]
-
-[[artifact]]
-name = "twotable"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/twotable.wat"]
 flags = ["--enable-reference-types"]
 
 [[artifact]]
@@ -1823,91 +1556,6 @@ folder = "wasm"
 sources = ["tests/modules/margin.wat"]
 
 [[artifact]]
-name = "reach"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/reach.wat"]
-
-[[artifact]]
-name = "reachown"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/reachown.wat"]
-
-[[artifact]]
-name = "bound"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/bound.wat"]
-
-[[artifact]]
-name = "boundexact"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/boundexact.wat"]
-
-[[artifact]]
-name = "datashared"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/datashared.wat"]
-
-[[artifact]]
-name = "dataown"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/dataown.wat"]
-
-[[artifact]]
-name = "exportsprivate"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/exportsprivate.wat"]
-
-[[artifact]]
-name = "exportsown"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/exportsown.wat"]
-
-[[artifact]]
-name = "memories"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/memories.wat"]
-
-[[artifact]]
-name = "kinds"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/kinds.wat"]
-flags = ["--enable-reference-types"]
-
-[[artifact]]
-name = "fillshared"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/fillshared.wat"]
-
-[[artifact]]
-name = "twice"
-kind = "wasm_text"
-test = true
-folder = "wasm"
-sources = ["tests/modules/twice.wat"]
-
-[[artifact]]
 name = "wkinds"
 kind = "wasm_module"
 test = true
@@ -1935,7 +1583,6 @@ sources = ["tests/modules/wkinds.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["WIDE"]
-
 
 [[artifact]]
 name = "wkinds-light"
@@ -1974,17 +1621,7 @@ folder = "wasm"
 sources = ["tests/modules/wgiven_sum.c", "tests/modules/idle.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
-variants = [{ name = "wgiven-sum-cut-none", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_NONE=1"] }, { name = "wgiven-sum-cut-text", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_TEXT=1"] }, { name = "wgiven-sum-cut-list", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_LIST=1"] }, { name = "wgiven-sum-cut-empty", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_EMPTY=1"] }, { name = "wgiven-sum-cut-item", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_ITEM=1"] }]
-
-[[artifact]]
-name = "wgiven-short"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/wgiven.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["ROOM=16"]
+variants = [{ name = "wgiven-sum-cut-none", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_NONE=1"] }, { name = "wgiven-sum-cut-text", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_TEXT=1"] }, { name = "wgiven-sum-cut-list", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_LIST=1"] }, { name = "wgiven-sum-cut-empty", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_EMPTY=1"] }, { name = "wgiven-sum-cut-item", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_ITEM=1"] }, { name = "wgiven-sum-cut-value", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_VALUE=1"] }, { name = "wgiven-sum-cut-room", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_ROOM=1"] }, { name = "wgiven-sum-cut-room-edge", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_ROOM_EDGE=1"] }, { name = "wgiven-sum-cut-key", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_GIVEN_CUT_KEY=1"] }]
 
 [[artifact]]
 name = "wlook"
@@ -2004,26 +1641,6 @@ sources = ["tests/modules/wlook.c", "tests/modules/wlook_tell.c", "tests/modules
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["SHORT=0"]
-
-[[artifact]]
-name = "breach-from-private"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_FROM_PRIVATE"]
-
-[[artifact]]
-name = "breach-from-private-edge"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/breach.c", "tests/modules/idle.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["BREACH_FROM_PRIVATE_EDGE"]
 
 [[artifact]]
 name = "twin"
@@ -2197,7 +1814,6 @@ sources = ["tests/modules/twin_leave.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 
-
 [[artifact]]
 name = "twin-layout0"
 kind = "wasm_module"
@@ -2207,7 +1823,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=0"]
-
 
 [[artifact]]
 name = "twin-layout1"
@@ -2219,7 +1834,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=1"]
 
-
 [[artifact]]
 name = "twin-layout2"
 kind = "wasm_module"
@@ -2229,7 +1843,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=2"]
-
 
 [[artifact]]
 name = "twin-layout3"
@@ -2241,7 +1854,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=3"]
 
-
 [[artifact]]
 name = "twin-layout4"
 kind = "wasm_module"
@@ -2251,7 +1863,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=4"]
-
 
 [[artifact]]
 name = "twin-layout5"
@@ -2263,7 +1874,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=5"]
 
-
 [[artifact]]
 name = "twin-layout6"
 kind = "wasm_module"
@@ -2273,7 +1883,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=6"]
-
 
 [[artifact]]
 name = "twin-layout7"
@@ -2285,7 +1894,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=7"]
 
-
 [[artifact]]
 name = "twin-layout8"
 kind = "wasm_module"
@@ -2295,7 +1903,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=8"]
-
 
 [[artifact]]
 name = "twin-layout9"
@@ -2307,7 +1914,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=9"]
 
-
 [[artifact]]
 name = "twin-layout10"
 kind = "wasm_module"
@@ -2317,7 +1923,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=10"]
-
 
 [[artifact]]
 name = "twin-layout11"
@@ -2329,7 +1934,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=11"]
 
-
 [[artifact]]
 name = "twin-layout12"
 kind = "wasm_module"
@@ -2339,7 +1943,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=12"]
-
 
 [[artifact]]
 name = "twin-layout13"
@@ -2351,7 +1954,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=13"]
 
-
 [[artifact]]
 name = "twin-layout14"
 kind = "wasm_module"
@@ -2361,7 +1963,6 @@ sources = ["tests/modules/wlayout.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=14"]
-
 
 [[artifact]]
 name = "twin-layout15"
@@ -2373,7 +1974,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=15"]
 
-
 [[artifact]]
 name = "twin-layout-other"
 kind = "wasm_module"
@@ -2384,7 +1984,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["V=0", "OTHER"]
 
-
 [[artifact]]
 name = "twin-kept"
 kind = "wasm_module"
@@ -2394,7 +1993,6 @@ sources = ["tests/modules/twin_kept.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 
-
 [[artifact]]
 name = "twin-slices"
 kind = "wasm_module"
@@ -2403,7 +2001,6 @@ folder = "wasm"
 sources = ["tests/modules/twin_slices.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
-
 
 [[artifact]]
 name = "stacked"
@@ -2415,18 +2012,6 @@ link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["LATE=0", "FALL=0"]
 variants = [{ name = "stacked-late", defines = ["LATE=1", "FALL=0"] }, { name = "stacked-fall", defines = ["LATE=0", "FALL=1"] }, { name = "stacked-open", kind = "wasm_module_open", defines = ["LATE=0", "FALL=1"] }]
-
-[[artifact]]
-name = "slice-rows"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/slice_rows.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-defines = ["OLD=0"]
-variants = [{ name = "slice-rows-old", defines = ["OLD=1"] }]
-
 
 [[artifact]]
 name = "twin-clone"
@@ -2466,3 +2051,175 @@ sources = ["tests/modules/twin_edge.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
 defines = ["EDGE=2"]
+
+[[artifact]]
+name = "wasm-triggers-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/triggers.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
+include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "wtrig"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wtrig.c", "tests/modules/idle.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+variants = [{ name = "wtrig-cut-list-bound", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_TRIGGER_CUT_LIST_BOUND=1"] }, { name = "wtrig-cut-list", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_TRIGGER_CUT_LIST=1"] }, { name = "wtrig-cut-bound", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_TRIGGER_CUT_BOUND=1"] }, { name = "wtrig-cut-each", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_TRIGGER_CUT_EACH=1"] }, { name = "wtrig-cut-id", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_TRIGGER_CUT_ID=1"] }, { name = "wtrig-cut-events", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_TRIGGER_CUT_EVENTS=1"] }, { name = "wtrig-cut-table", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_KEPT_CUT_TABLE=1"] }]
+
+[[artifact]]
+name = "wasm-storage-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/storage_acc.c"]
+include = ["{wasmtime}/include", "{toolchain}/runtime"]
+flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}"]
+link = ["{wasmtime_import}"]
+beside = ["{wasmtime}/{wasmtime_runtime}"]
+
+[[artifact]]
+name = "wasm-sdk-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/sdk_rule.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
+include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "wsdk"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wsdk.c", "tests/modules/idle.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+variants = [{ name = "wsdk-cut-level", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_LOG_CUT_LEVEL=1"] }, { name = "wsdk-cut-edge", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_LOG_CUT_EDGE=1"] }, { name = "wsdk-cut-severity", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_LOG_CUT_SEVERITY=1"] }, { name = "wsdk-cut-room", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_DESCRIBE_CUT_ROOM=1"] }, { name = "wsdk-cut-room-edge", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_DESCRIBE_CUT_EDGE=1"] }]
+
+[[artifact]]
+name = "wasm-import-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/imports.c"]
+include = ["{bridge}/include", "{bridge_os}/include", "{toolchain}/runtime"]
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "wasm-scan-refusals"
+kind = "program"
+test = true
+sources = ["tests/rules/scan_refusals.c", "src/wasm_scan_*.c"]
+include = ["src", "{toolchain}/runtime"]
+flags = ["{quiet}", "{system_defines}"]
+inputs = ["{out}/wasm/acc.wasm"]
+variants = [{ name = "wasm-scan-refusals-cut", sources = ["tests/rules/scan_refusals.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
+
+[[artifact]]
+name = "wasm-scan-reasons-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/scan_reasons.c", "src/wasm_scan_*.c"]
+include = ["src", "{toolchain}/runtime"]
+flags = ["{quiet}", "{system_defines}"]
+inputs = ["{out}/wasm/acc.wasm"]
+variants = [{ name = "wasm-scan-reasons-rules-cut", sources = ["tests/rules/scan_reasons.c", "src/wasm_scan_*.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"], include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include", "{toolchain}/runtime"] }]
+
+[[artifact]]
+name = "wasm-load-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/load_rules.c"]
+include = ["{bridge}/include", "{bridge_os}/include", "{toolchain}/runtime"]
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "wasm-own-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/own_rules.c", "src/wasm_own.c"]
+include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}"]
+link = ["{bridge_os}/os.a", "{wasmtime_import}"]
+beside = ["{wasmtime}/{wasmtime_runtime}"]
+variants = [{ name = "wasm-own-rules-cut", sources = ["tests/rules/own_rules.c", "src/wasm_own.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"] }]
+
+[[artifact]]
+name = "wasm-stack-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/stack_rules.c", "src/wasm_adopted.c", "src/wasm_own.c"]
+include = ["{bridge}/include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+flags = ["{quiet}", "{system_defines}", "{wasmtime_link}", "{system_libraries}"]
+link = ["{bridge_os}/os.a", "{wasmtime_import}"]
+beside = ["{wasmtime}/{wasmtime_runtime}"]
+variants = [{ name = "wasm-stack-rules-cut", sources = ["tests/rules/stack_rules.c", "src/wasm_adopted.c", "src/wasm_own.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1"] }]
+
+[[artifact]]
+name = "wasm-scratch-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/scratch_rule.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
+include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "wasm-limits-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/limits_rule.c", "tests/support/host*.c", "tests/support/{system}/host*.c"]
+include = ["{bridge}/include", "tests/support", "{toolchain}/runtime"]
+defines = ['BACKEND_PATH="{out}/backends/bridge_wasm{library}"', 'BACKEND_CUT_PATH="{out}/backends/bridge_wasm_cut{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge{library}"]
+beside = ["{bridge}/bridge{library}"]
+
+[[artifact]]
+name = "wscratch"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wscratch.c", "tests/modules/idle.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+variants = [{ name = "wscratch-cut-room", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SCRATCH_CUT_ROOM=1"] }, { name = "wscratch-cut-edge", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SCRATCH_CUT_EDGE=1"] }, { name = "wscratch-cut-align", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SCRATCH_CUT_ALIGN=1"] }, { name = "wscratch-cut-lend", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SCRATCH_CUT_LEND=1"] }, { name = "wscratch-cut-base", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SCRATCH_CUT_BASE=1"] }]
+
+[[artifact]]
+name = "wlimits"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/wlimits.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "wasm-backend-rules"
+kind = "program"
+test = true
+sources = ["tests/backend_rule/*.c"]
+include = ["{bridge}/include", "{bridge_os}/include", "{toolchain}/runtime", "tests/rules"]
+defines = ['BACKEND_DIR="{out}/backends"', 'BACKEND_SUFFIX="{library}"', 'MODULE_DIR="{out}/wasm"']
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
+
+[[artifact]]
+name = "slice-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/slice_rule.c"]
+include = ["{bridge}/include", "include"]
+flags = ["{quiet}", "{system_defines}"]
+variants = [{ name = "slice-rules-cut-past", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SLICE_CUT_PAST=1"] }, { name = "slice-rules-cut-zero", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SLICE_CUT_ZERO=1"] }]

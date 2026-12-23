@@ -23,6 +23,15 @@ If a step fails, it frees the backend and gives null, with the reason in `err`. 
 It builds no engine here; `docs/intern/wasm_adopted.c.md` makes each engine on first need.
 `backend_destroy` sets the quit flag, wakes the watchdog, joins it, and deletes every engine.
 
+## The cuts
+
+Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_SAY_CREATE` | `WASM_SILENT_CREATE` | refuse | A refused calloc of `backend_create` gives no text. |
+| `WASM_CUT_SHAPE_GUARD` | `WASM_NO_SHAPE_GUARD` | effect | `memory_get_shape` gives a guard of 0. |
+
 ## Functions
 
 | Function | Result |

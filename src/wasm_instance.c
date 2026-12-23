@@ -60,6 +60,13 @@ static wasmtime_error_t *give_memory(backend_instance_t *i,
     return (error);
 }
 
+static backend_instance_t *no_room(backend_err_t *err)
+{
+    wasm_fail(err, WASM_SILENT_INSTANCE ? "" : WASM_NO_MEMORY, nullptr,
+        nullptr);
+    return (nullptr);
+}
+
 BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
     backend_err_t *err)
@@ -72,12 +79,10 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     if (!wasm_takes_memories(m, memories, count, err))
         return (nullptr);
     i = calloc(1, sizeof(*i));
-    if (!i) {
-        wasm_fail(err, WASM_NO_MEMORY, nullptr, nullptr);
-        return (nullptr);
-    }
+    if (!i)
+        return (no_room(err));
     error = open_store(i, m, count);
-    while (k < count && !error && !trap)
+    while (k < count && !error && !trap && !WASM_NO_GIVE)
         error = give_memory(i, &memories[k++], &trap);
     if (!error && !trap)
         return (i);

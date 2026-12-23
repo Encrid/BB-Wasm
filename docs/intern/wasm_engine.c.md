@@ -51,6 +51,25 @@ With that, 0 of 120 copies passed on the old code, and the fix passed 20 of 20 r
 If one of the three fails, it frees the event and the lock that it made.
 Then it gives -1, with the reason of the watchdog in `err`: `readme.md`, *Messages*.
 
+## The cuts
+
+One define of `src/wasm_inside.h` cuts the raise of the epoch, by the way of `docs/intern/wasm_stack.c.md`, *The cuts*.
+The time rule of `tests/rules/limits_rule.c` spins an init and a shutdown past their timeouts with the cut `WASM_CUT_WATCH`:
+
+| Define | Cut |
+| --- | --- |
+| `WASM_CUT_WATCH` | The watchdog wakes at the deadline but does not raise the epoch. |
+
+The loop that spins is bounded, so the cut build ends it and answers, and the case does not hang.
+
+Each cut of the next table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_SAY_EVENT` | `WASM_SILENT_EVENT` | refuse | A refused event of the watchdog gives no text. |
+| `WASM_CUT_SAY_MUTEX` | `WASM_SILENT_MUTEX` | refuse | A refused mutex of the watchdog gives no text. |
+| `WASM_CUT_SAY_THREAD` | `WASM_SILENT_THREAD` | refuse | A refused thread of the watchdog gives no text. |
+
 ## Functions
 
 | Function | Result |

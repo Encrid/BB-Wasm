@@ -12,8 +12,21 @@ It stages the text in the scratch arena, then fills the record with the place, t
 `BRIDGE_RECORD` gives the offset of a field of `bridge_log_record_t`, so the layout of the record is only in `bridge_abi.h` of Bridge.
 The word at `observer` holds the observer in its low byte, and the level in the next byte.
 
+## The cuts
+
+The guard of each define below works as `docs/extern/bridge_wasm_given.h.md`, *The cuts*, tells.
+The module `wsdk-cut-<cut>` of `tests/modules/wsdk.c` sets one define. The log rule of `tests/rules/sdk_rule.c` runs it as the false of a row:
+
+| Define | Constant | Module | Cut |
+| --- | --- | --- | --- |
+| `BRIDGE_LOG_CUT_LEVEL` | `BRIDGE_LOG_NO_LEVEL` | `wsdk-cut-level` | No line is dropped, whatever its level. |
+| `BRIDGE_LOG_CUT_EDGE` | `BRIDGE_LOG_NO_EDGE` | `wsdk-cut-edge` | A line at the kept level is dropped too. |
+| `BRIDGE_LOG_CUT_SEVERITY` | `BRIDGE_LOG_NO_SEVERITY` | `wsdk-cut-severity` | The record holds the level 0 for each line. |
+
 ## Functions
 
 | Function | Result |
 | --- | --- |
+| `bridge_is_log_kept` | Tells if a line of the level is kept: its level is at or below `log_level` of the header. |
+| `bridge_log_observer` | Gives the word at `observer` of a record of the level. |
 | `bridge_log` | Appends a line to the module's ring when the level is kept. |

@@ -7,6 +7,16 @@ Slice `i` of `n` slices of a table of `rows` rows is the rows from `rows * i / n
 Each product is of 64 bits, and the division rounds down, as Bridge does. Thus the slices of a table cover each row one time.
 Bridge writes no slice that is not below its count. If a header has one, the call is slice 0 of 0, and it walks no row. Thus a fault in the header does not apply the changes of a row two times.
 
+## The cuts
+
+A test build sets `BB_WASM_TEST_BUILD` and one define of the table. A define with no `BB_WASM_TEST_BUILD` stops the build.
+The programs `slice-rules-cut-past` and `slice-rules-cut-zero` of `tests/rules/slice_rule.c` set one each, and a rule case runs each one as its false:
+
+| Define | Constant | Cut |
+| --- | --- | --- |
+| `BRIDGE_SLICE_CUT_PAST` | `BRIDGE_SLICE_NO_PAST` | A slice that is not below its count is kept. |
+| `BRIDGE_SLICE_CUT_ZERO` | `BRIDGE_SLICE_ZERO_ALL` | A count of 0 gives slice 0 of 1, which walks each row. |
+
 ## Functions
 
 | Function | Result |

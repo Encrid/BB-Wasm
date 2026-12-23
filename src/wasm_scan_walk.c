@@ -22,7 +22,7 @@ static const scan_handler_t SCAN_HANDLERS[SCAN_KIND_COUNT] = {
 bool scan_immediate(scan_walk_t *w, scan_t *s, enum scan_kind kind)
 {
     if (kind == SCAN_BAD)
-        return (false);
+        return (SCAN_NO_UNKNOWN);
     return (SCAN_HANDLERS[kind](w, s, kind) && !s->bad);
 }
 
@@ -45,9 +45,9 @@ static bool read_locals(scan_walk_t *w, scan_t *s)
     while (groups && !s->bad) {
         count = scan_u32(s);
         type = scan_byte(s);
-        if (type != last)
+        if (type != last || SCAN_NO_MERGE)
             put_run(w, run, last);
-        run = type == last ? run + count : count;
+        run = type == last && !SCAN_NO_MERGE ? run + count : count;
         last = type;
         groups--;
     }
@@ -81,8 +81,8 @@ enum scan_step scan_resume(scan_frame_t *f)
         f->depth -= op == 0x0B;
     }
     if (!f->depth || f->w.wait == SCAN_NO_WAIT)
-        return (!f->depth && f->s.at == f->s.end && !f->w.out->bad
-            ? SCAN_DONE : SCAN_FAILED);
+        return (!f->depth && (f->s.at == f->s.end || SCAN_NO_TAIL)
+            && !f->w.out->bad ? SCAN_DONE : SCAN_FAILED);
     f->s = back;
     f->w.out->len = len;
     return (SCAN_WAITS);

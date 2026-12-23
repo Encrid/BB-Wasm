@@ -39,14 +39,14 @@ A tick for a call of another instance or another thread does not stop the call e
 
 ## The cuts
 
-These cuts take the time parts of the rule, in a test build only, through `tests/cuts/wasm_around_cut_<cut>.c`.
+These cuts take the time parts of the rule, in a test build only, as `docs/intern/wasm_stack.c.md`, *The cuts*, states.
 The nest rule of `tests/cases/rules_nest.toml` fails by its claim with each of them.
 
-| Cut | Build | What it takes |
-| --- | --- | --- |
-| `WASM_CUT_NO_TIME_BACK` | `bridge_wasm_cut_time` | The epoch deadline of the call around it, after a call. |
-| `WASM_CUT_NO_WATCH_BACK` | `bridge_wasm_cut_watch` | The watch after a call: the watchdog is idle after each call ends. |
-| `WASM_CUT_NO_TIME_MIN` | `bridge_wasm_cut_time_min` | The end of the call around it: a call has its own timeout only. |
+| Cut | What it takes |
+| --- | --- |
+| `WASM_CUT_NO_TIME_BACK` | The epoch deadline of the call around it, after a call. |
+| `WASM_CUT_NO_WATCH_BACK` | The watch after a call: the watchdog is idle after each call ends. |
+| `WASM_CUT_NO_TIME_MIN` | The end of the call around it: a call has its own timeout only. |
 
 ## Functions
 

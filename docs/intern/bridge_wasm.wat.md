@@ -84,12 +84,53 @@ A module never writes `at` or `room`, so a head that it writes in its row reache
 
 ## The cuts
 
-A block from a line `;; cut <names>` to the line `;; cut end` holds 1 check of `resolve` or of `column`. A line `;;=<name> ` in the block holds the check of the cut `<name>` that changes the check and does not remove it.
+A block from a line `;; cut <names>` to the line `;; cut end` holds 1 check, 1 result of an accessor, or 1 step of a copy. A line `;;=<name> ` in the block holds the check of the cut `<name>` that changes the check and does not remove it.
 For each name, `tests/rules/grants.c` loads this file with the block cut out and the lines of the name kept. Then its rule must fail.
+`tests/rules/storage_acc.c` cuts the names of this table in the same way, and its rule must fail for each one:
+
+| Cut | Where | What the cut takes out |
+| --- | --- | --- |
+| `sparse` | `$resolve` | The branch of a sparse set, so a call by id to one traps. |
+| `direct` | `$resolve` | The branch of a direct-indexed type, so a call by id to one traps. |
+| `entity` | `acc_get_entity` | The row in the address: each row gives the id of row 0. |
+| `bit` | `acc_is_on` | The shift by the row: each row gives the first bit of its word. |
+| `same` | `acc_set_toggle` | The return when the bit is already the one asked for, so such a set turns it. |
+| `flip` | `acc_set_toggle` | The store of the turned bit: the count moves, and the bit does not. |
+
 Thus the false of each cut runs the checks of this file.
 A line that starts with `;;` is a comment of the text format, so the blocks change nothing in the build.
 
 The block `t-order` in `acc_set_toggle` holds no check, only lines of its name. Its cut puts back the old write check before the slot check, and then the order rule of `tests/twin/order/twin_order.h` must fail.
+
+The same rule also calls `acc_get_location`, `acc_get_rows` and `acc_copy_to_private`, after the calls of `resolve` and `column` of each seed. These cuts reach them, and the cells of `resolve`:
+
+| Cut | Function | What the cut does |
+| --- | --- | --- |
+| `need` | `resolve` | A call needs 1 grant level more, so a grant equal to the need traps. |
+| `kind-table` | `resolve` | Only a toggle takes the branch of a table, so a table type traps. |
+| `cell-load` | `resolve` | A load of a table or a toggle drops the row, and reads the cell of row 0. |
+| `cell-store` | `resolve` | A store of a table or a toggle drops the row, and writes the cell of row 0. |
+| `rows-table` | `acc_get_rows` | No trap for a table past the tables. |
+| `rows-count` | `acc_get_rows` | Each table gives 0 rows. |
+| `loc-index` | `acc_get_location` | An index past the entity records is read as a record. |
+| `loc-generation` | `acc_get_location` | No test of the generation, so a stale id gives a location. |
+| `loc-found` | `acc_get_location` | A live id gives all ones. |
+| `copy-scratch` | `acc_copy_to_private` | No trap below the scratch arena. |
+| `copy-table` | `acc_copy_to_private` | No trap past the start of the published table. |
+| `copy-bytes` | `acc_copy_to_private` | The checks pass, and no byte is copied. |
+
+These cuts remove a step of a column copy or of `$check_access`, and not a check of a range:
+
+| Cut | What it removes |
+| --- | --- |
+| `idle` | The pass of `$check_access` while no system runs, as in a shutdown. |
+| `c-first-row` | The first row of a span: the copy starts at row 0. |
+| `g-one`, `s-one` | Each cell after the first of a copy of whole cells. |
+| `g-wide`, `s-wide` | The loop over the rows: a field narrower than the stride is copied as 1 block. |
+| `g-stride`, `s-stride` | The stride between rows: the loop steps by the width of the field. |
+| `g-tail`, `s-tail` | The bytes of a field past its last whole word of 4 bytes. |
+
+The `g-` cuts are of `acc_column_get`, the `s-` cuts of `acc_column_set`.
 
 ## The build
 

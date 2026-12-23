@@ -6,8 +6,18 @@
 #ifndef BRIDGE_WASM_SCRATCH_H
     #define BRIDGE_WASM_SCRATCH_H
 
+    #if defined(BRIDGE_SCRATCH_CUT_LEND) && !defined(BB_WASM_TEST_BUILD)
+        #error "BRIDGE_SCRATCH_CUT_LEND is a cut of a test build only"
+    #endif
+
     #include "bridge_wasm_acc.h"
     #include "bridge_wasm_room.h"
+
+    #ifdef BRIDGE_SCRATCH_CUT_LEND
+constexpr bool BRIDGE_SCRATCH_NO_LEND = true;
+    #else
+constexpr bool BRIDGE_SCRATCH_NO_LEND = false;
+    #endif
 
     #define BRIDGE_STATE(T, ...) bridge_put(&(T){ __VA_ARGS__ }, sizeof(T))
     #define BRIDGE_TEXT_BYTES(text) \
@@ -38,6 +48,8 @@ static inline uint32_t bridge_lend(const void *bytes, uint32_t len)
 
     if (used > room || len > room - used)
         bridge_check_failed(BRIDGE_CHECK_SCRATCH_ROOM);
+    if (BRIDGE_SCRATCH_NO_LEND)
+        acc_set_own_32(offsetof(bridge_header_t, scratch_used), used + len);
     acc_copy_to_private(BRIDGE_HEADER(scratch) + used, bytes, len);
     return (BRIDGE_HEADER(scratch) + used);
 }

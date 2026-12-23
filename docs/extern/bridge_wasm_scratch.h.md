@@ -23,6 +23,18 @@ The raw layer of the arena is of each backend. A call of the API names its own c
 `bridge_attach_sized(id, slot, bytes, len)` reads the stride of the slot from the header, and traps when `len` is not that stride.
 Then it lends the bytes and calls `attach`. A slot past the last type reaches `attach`, and Bridge refuses it.
 
+## The cuts
+
+A define of the table takes 1 step out of `bridge_lend`.
+Only a module built with `BB_WASM_TEST_BUILD` may set it.
+The module `wscratch-cut-<cut>` sets both, and a rule case of `tests/rules/scratch_rule.c` loads it as its false:
+
+| Define | Constant | Cut |
+| --- | --- | --- |
+| `BRIDGE_SCRATCH_CUT_LEND` | `BRIDGE_SCRATCH_NO_LEND` | A lend moves the used length past its bytes. |
+
+The cuts of a take are in `docs/extern/bridge_wasm_room.h.md`.
+
 ## Functions
 
 | Function | Result |

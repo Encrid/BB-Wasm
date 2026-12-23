@@ -19,7 +19,7 @@ wasm_offered_t *wasm_make_offered(const backend_entry_t *entry)
         return (nullptr);
     h->fn = entry->fn;
     h->ud = entry->ud;
-    h->params = sig->param_count;
+    h->params = WASM_NO_SIG_PARAMS ? 0 : sig->param_count;
     h->results = sig->result_count;
     memcpy(h->param_kind, sig->params, sig->param_count);
     memcpy(h->result_kind, sig->results, sig->result_count);
@@ -76,7 +76,8 @@ void wasm_make_types(wasm_valtype_vec_t *vec,
 
     wasm_valtype_vec_new_uninitialized(vec, count);
     while (k < count) {
-        if (kinds[k] == BACKEND_I32)
+        if ((kinds[k] == BACKEND_I32 && !WASM_TYPE_NO_I32)
+            || (kinds[k] != BACKEND_I32 && WASM_TYPE_NO_I64))
             vec->data[k] = wasm_valtype_new(WASM_I32);
         else
             vec->data[k] = wasm_valtype_new(WASM_I64);

@@ -23,7 +23,7 @@ static wasm_trap_t *fail_import(void *env,
     backend_instance_t *i = env;
     uint32_t check = (uint32_t)raw[0].i32;
 
-    if (WASM_NO_REASON)
+    if (WASM_NO_CHECK_TEXT)
         return (nullptr);
     i->check = check && check < BRIDGE_CHECKS ? check : BRIDGE_CHECKS;
     return (wasmtime_trap_new(WASM_FAILED, sizeof(WASM_FAILED) - 1));

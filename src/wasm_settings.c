@@ -79,11 +79,12 @@ static int read_size(const backend_setting_t *const *given, int k,
 static int read_level(const backend_setting_t *s, wasmtime_opt_level_t *out,
     backend_err_t *err)
 {
-    uint8_t k = 0;
+    uint8_t k = WASM_NO_LEVEL_NONE;
+    uint8_t end = 3 - WASM_NO_LEVEL_SIZE;
 
-    while (k < 3 && strcmp(WASM_LEVELS[k], s->v.s))
+    while (k < end && strcmp(WASM_LEVELS[k], s->v.s))
         k++;
-    if (k < 3 || WASM_NO_LEVEL) {
+    if (k < end || WASM_NO_LEVEL) {
         *out = k;
         return (0);
     }

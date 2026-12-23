@@ -17,12 +17,27 @@ It turns off the copy on write of a memory image, since each memory comes from t
 Then it sets the memory creator.
 `wasm_get_engine` makes the engine for a kind on first need and keeps it.
 
+## The cut
+
+The cut works as `docs/intern/wasm_stack.c.md`, *The cuts*, states, with the define `WASM_CUT_STACK_FIXED` of `src/wasm_inside.h`.
+With it, each engine takes `WASM_BASE_STACK` for `max_wasm_stack` and for the async stack, and not the setting.
+The case of `tests/rules/stack_rules.c` runs the cut build `wasm-stack-rules-cut` with this cut as its false.
+The cut keeps the two values equal, so `validate` of wasmtime accepts them. Thus the rule fails by its claim, and the process does not stop.
+
 ## Routing a memory
 
 `make_memory` is the memory creator wasmtime calls.
 It refuses a request for more address space than `memory_get_shape` states.
 With no block to adopt it calls `wasm_make_own`.
 With a block it checks the size matches the import, then wraps the block through `get_adopted`, which never grows.
+
+## The cuts
+
+Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_OWN_BLOCK` | `WASM_OWN_BLOCK` | stores | An adopted block gets an own memory in its place. |
 
 ## Functions
 

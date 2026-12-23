@@ -22,7 +22,8 @@ void scan_exports(scan_module_t *m, scan_t *s)
         scan_name(s, &name);
         kind = scan_byte(s);
         index = scan_u32(s);
-        if (kind == 2 && scan_is_bridge(m, index))
+        if (kind == 2 && (SCAN_EXPORT_ANY || scan_is_bridge(m, index))
+            && !SCAN_NO_EXPORT_CHECK)
             scan_refuse(m, "it exports the memory", index, "of Bridge");
         count--;
     }
@@ -32,13 +33,13 @@ static void skip_offset(scan_t *s)
 {
     uint8_t op = scan_byte(s);
 
-    if (op == 0x41 || op == 0x42)
+    if (op == 0x41 || (op == 0x42 && !SCAN_NO_I64_OFFSET))
         scan_skip_const(s, op);
-    else if (op == 0x23)
+    else if (op == 0x23 && !SCAN_NO_GLOBAL_OFFSET)
         (void)scan_u32(s);
     else
-        s->bad = true;
-    if (scan_byte(s) != 0x0B)
+        s->bad |= !SCAN_NO_OFFSET_OP;
+    if (scan_byte(s) != 0x0B && !SCAN_NO_OFFSET_END)
         s->bad = true;
 }
 
@@ -51,9 +52,10 @@ static void data_entry(scan_module_t *m, scan_t *s, uint32_t index)
         memory = scan_u32(s);
     if (mode == 0 || mode == 2)
         skip_offset(s);
-    if (mode > 2)
+    if (mode > 2 && !SCAN_NO_MODE_MOST)
         s->bad = true;
-    if (mode != 1 && scan_is_bridge(m, memory))
+    if (mode != 1 && (SCAN_DATA_ANY || scan_is_bridge(m, memory))
+        && !SCAN_NO_DATA_CHECK)
         scan_refuse(m, "its data segment", index, "writes a memory of Bridge");
     scan_skip(s, scan_u32(s));
 }

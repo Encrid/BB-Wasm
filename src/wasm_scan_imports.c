@@ -23,7 +23,7 @@ void scan_add_memory(scan_module_t *m, scan_t *s, enum scan_role role,
     bool wide)
 {
     if (m->memories >= SCAN_MEMORIES) {
-        s->bad = true;
+        s->bad |= !SCAN_NO_MEMORY_LIMIT;
         return;
     }
     m->roles[m->memories] = role == SCAN_FAIL ? SCAN_OTHER : role;
@@ -50,7 +50,7 @@ static void import_kind(scan_module_t *m, scan_t *s, enum scan_role role)
             scan_skip(s, 2);
             break;
         default:
-            s->bad = true;
+            s->bad |= !SCAN_NO_IMPORT_KIND;
     }
 }
 

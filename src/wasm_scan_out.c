@@ -21,7 +21,7 @@ void scan_put(scan_out_t *o, const void *bytes, size_t n)
     if (cap != o->cap) {
         grown = realloc(o->bytes, cap);
         if (!grown) {
-            o->bad = true;
+            o->bad = !SCAN_SILENT_PUT;
             return;
         }
         o->bytes = grown;
@@ -46,7 +46,7 @@ void scan_put_u64(scan_out_t *o, uint64_t value)
 void scan_refuse(scan_module_t *m, const char *head, uint32_t index,
     const char *tail)
 {
-    if (m->refused)
+    if (m->refused && !SCAN_LAST_REASON)
         return;
     m->refused = 1;
     snprintf(m->why, sizeof(m->why), "%s %u %s", head, index, tail);

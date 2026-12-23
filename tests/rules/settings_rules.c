@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cut_main.h"
 #include "wasm_inside.h"
 
 static const char *const RULE_KEYS[WASM_SETTINGS] = {
@@ -339,7 +340,7 @@ static int rule_reached(void)
     return (missed);
 }
 
-int main(int argc, char **argv)
+static int rule_main(int argc, char **argv)
 {
     unsigned long long seed;
     FILE *file = argc == 2 ? fopen(argv[1], "r") : nullptr;
@@ -358,4 +359,9 @@ int main(int argc, char **argv)
     fails += rule_reached();
     printf("the backend settings: %d seeds, %d fail\n", seeds, fails);
     return (fails != 0);
+}
+
+int main(int argc, char **argv)
+{
+    return (cut_main(argc, argv, rule_main));
 }

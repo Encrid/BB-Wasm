@@ -6,7 +6,25 @@
 #ifndef BRIDGE_WASM_DESCRIBE_H
     #define BRIDGE_WASM_DESCRIBE_H
 
+    #if defined(BRIDGE_DESCRIBE_CUT_ROOM) && !defined(BB_WASM_TEST_BUILD)
+        #error "BRIDGE_DESCRIBE_CUT_ROOM is a cut of a test build only"
+    #endif
+    #if defined(BRIDGE_DESCRIBE_CUT_EDGE) && !defined(BB_WASM_TEST_BUILD)
+        #error "BRIDGE_DESCRIBE_CUT_EDGE is a cut of a test build only"
+    #endif
+
     #include "bridge_wasm_scratch.h"
+
+    #ifdef BRIDGE_DESCRIBE_CUT_ROOM
+constexpr bool BRIDGE_DESCRIBE_NO_ROOM = true;
+    #else
+constexpr bool BRIDGE_DESCRIBE_NO_ROOM = false;
+    #endif
+    #ifdef BRIDGE_DESCRIBE_CUT_EDGE
+constexpr bool BRIDGE_DESCRIBE_NO_EDGE = true;
+    #else
+constexpr bool BRIDGE_DESCRIBE_NO_EDGE = false;
+    #endif
 
 typedef struct {
     const char *name;
@@ -28,7 +46,8 @@ static inline uint32_t bridge_copy_description(bridge_ask_t *a)
     size = bridge_describe(BRIDGE_STATE(bridge_lookup_t,
         sizeof(bridge_lookup_t), name, a->name_len, a->index, a->out,
         a->room));
-    if (size && size <= a->room)
+    if (size && (size + (uint32_t)BRIDGE_DESCRIBE_NO_EDGE <= a->room
+        || BRIDGE_DESCRIBE_NO_ROOM))
         acc_copy_from_private(a->to, a->out, size);
     acc_set_own_32(offsetof(bridge_header_t, scratch_used), used);
     return (size);

@@ -41,7 +41,7 @@ void wasm_save_stack(backend_instance_t *i)
 void wasm_mend_stack(backend_instance_t *i)
 {
     wasmtime_error_t *error = nullptr;
-    bool lower = !i->stacked && i->m->mutables;
+    bool lower = !i->stacked && (i->m->mutables || WASM_LOWER_ALL);
 
     if (i->stacked && !WASM_NO_RESTORE)
         error = wasmtime_global_set(i->ctx, &i->stack, &i->stack_start);

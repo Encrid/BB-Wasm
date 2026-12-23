@@ -15,8 +15,8 @@ static int32_t find_acc(const scan_job_t *job, const scan_out_t *out)
 
     while (a < job->acc.defined) {
         canon = &job->canons[a];
-        if (canon->len == out->len && !memcmp(canon->bytes, out->bytes,
-            out->len))
+        if (canon->len == out->len && (SCAN_MATCH_LEN
+            || !memcmp(canon->bytes, out->bytes, out->len)) && !SCAN_NO_MATCH)
             return ((int32_t)a);
         a++;
     }

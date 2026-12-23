@@ -15,6 +15,9 @@
 ** Each kind of the last setting, each kind of a setting and the empty text
 ** must be reached across the seeds, else the rule fails. A module built with
 ** a check of bridge_copy_given cut out must fail by this claim.
+** The module also copies into a room 1 byte short of the size, which must copy
+** nothing, and into a room of the size, which must copy all. And it finds each
+** setting by its key with bridge_find_given, which must give that setting.
 */
 #include <stdio.h>
 #include <string.h>
@@ -42,12 +45,15 @@ enum rule_reach : uint8_t {
     REACH_STRING,
     REACH_LIST,
     REACH_EMPTY_TEXT,
+    REACH_SHORT,
+    REACH_FIND_MANY,
     REACH_COUNT
 };
 
 static const char *const RULE_REACH_NAMES[REACH_COUNT] = {
     "last-none", "last-value", "last-text", "last-ints", "last-texts",
-    "last-empty", "bool", "int", "float", "text", "list", "empty-text"
+    "last-empty", "bool", "int", "float", "text", "list", "empty-text",
+    "short-room", "find-among-many"
 };
 
 static uint32_t rule_reach[REACH_COUNT];
@@ -56,6 +62,10 @@ typedef struct {
     bool heard;
     uint32_t count;
     uint32_t sum;
+    bool short_heard;
+    uint32_t short_count;
+    bool found_heard;
+    uint32_t found;
 } rule_heard_t;
 
 typedef struct {
@@ -197,6 +207,14 @@ static void hear(void *ud, const bridge_record_t *r)
         got->count = r->arg[0];
         got->sum = r->arg[1];
     }
+    if (r->len == 5 && !memcmp(r->text, "short", 5)) {
+        got->short_heard = true;
+        got->short_count = r->arg[0];
+    }
+    if (r->len == 5 && !memcmp(r->text, "found", 5)) {
+        got->found_heard = true;
+        got->found = r->arg[0];
+    }
 }
 
 static int check_load(host_t *h, const char *module, uint64_t seed,
@@ -221,6 +239,16 @@ static int check_load(host_t *h, const char *module, uint64_t seed,
         return (memo_say("seed %llu: the copy differs from the source (count %u "
             "of %u, sum %08x, want %08x)\n", (unsigned long long)seed,
             got.count, in->count, got.sum, want), 1);
+    if (in->count && (!got.short_heard || got.short_count))
+        return (memo_say("seed %llu: a copy into a room 1 byte short copied %u "
+            "settings, and not 0\n", (unsigned long long)seed,
+            got.short_count), 1);
+    if (!got.found_heard || got.found != in->count)
+        return (memo_say("seed %llu: bridge_find_given found %u of %u settings "
+            "by their keys\n", (unsigned long long)seed, got.found,
+            in->count), 1);
+    rule_reach[REACH_SHORT] += in->count > 0;
+    rule_reach[REACH_FIND_MANY] += in->count > 1;
     return (0);
 }
 

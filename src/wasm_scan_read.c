@@ -14,12 +14,13 @@ uint64_t scan_leb(scan_t *s, uint32_t *shift, uint8_t *last)
     *shift = 0;
     *last = 0;
     while (!s->bad && (byte & 0x80)) {
-        if ((s->at >= s->end && !SCAN_NO_NUMBER_END) || *shift > 63) {
+        if ((s->at >= s->end && !SCAN_NO_NUMBER_END)
+            || (*shift > SCAN_SHIFT_MOST && !SCAN_NO_SHIFT_MOST)) {
             s->bad = true;
             return (0);
         }
         byte = *s->at++;
-        value |= (uint64_t)(byte & 0x7F) << *shift;
+        value |= (uint64_t)(byte & 0x7F) << (*shift & 63);
         *shift += 7;
     }
     *last = byte;
@@ -43,7 +44,8 @@ uint32_t scan_u32(scan_t *s)
     uint8_t last;
     uint64_t value = scan_leb(s, &shift, &last);
 
-    if (value > UINT32_MAX || (shift > SCAN_SHIFT_U32 && !SCAN_NO_U32_LONG))
+    if ((value > UINT32_MAX && !SCAN_NO_U32_MOST)
+        || (shift > SCAN_SHIFT_U32 && !SCAN_NO_U32_LONG))
         s->bad = true;
     return ((uint32_t)value);
 }

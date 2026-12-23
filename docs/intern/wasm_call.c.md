@@ -34,10 +34,30 @@ A deep call on a thread with a small stack fails as a call, and the stack of the
 With enough stack, `call` arms, instantiates, runs and disarms.
 A refused call clears the timeout and the work limit that were set for it, as a call that ran does.
 
+## The cuts
+
+3 defines of `src/wasm_inside.h` cut steps of a call. Each works as `docs/intern/wasm_stack.c.md`, *The cuts*, states.
+A row of `tests/rules/load_rules.c` names the trap or the unknown cut as its false. The work rule of `tests/rules/limits_rule.c` runs a shutdown after a system that ran out of fuel with the refill cut:
+
+| Define | Cut |
+| --- | --- |
+| `WASM_CUT_TRAP` | A trap of the function is dropped, and the call answers 0. |
+| `WASM_CUT_ANSWER_UNKNOWN` | The linker answers each unknown import with a function that traps. |
+| `WASM_CUT_REFILL` | No fuel is put back after a call, so a later call that Bridge gives no limit has none. |
+
+The rules of `tests/backend_rule` run the 2 cuts below: `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_STACK_LEFT` | `WASM_NO_STACK_LEFT` | refuse | No check of the stack left on the thread of a call. |
+| `WASM_CUT_MARGIN_EDGE` | `WASM_MARGIN_EDGE` | effect | A thread with just the stack that the settings need is refused. |
+
 ## Functions
 
 | Function | Result |
 | --- | --- |
 | `wasm_instantiate` | Links the module into the instance, if it is not linked, and finds each kept function. It gives 1 with `err` if it cannot. |
-| `run` | Refuses a call of a lowered instance. Runs the function, and after a trap mends the stack. It gives 0, or 1 with `err`. |
+| `answer_unknown` | Gives a trap for each unknown import, with the cut `WASM_CUT_ANSWER_UNKNOWN` only. |
+| `stopped` | Mends the stack after a trap or an error, and gives the reason: the text of the failed check, or the text of the trap. |
+| `run` | Refuses a call of a lowered instance. Runs the function, and gives a trap to `stopped`. It gives 0, or 1 with `err`. |
 | `call` | Runs an exported function and reports its `i32` status, or gives 1 with `err`. |

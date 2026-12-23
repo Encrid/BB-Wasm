@@ -11,8 +11,8 @@ For a call that it ticked, the time is `retick`, which `tick` sets to 1 ms after
 
 ## The cut
 
-`WASM_CUT_OWN_THREAD`, through `tests/cuts/wasm_watch_cut_thread.c`, makes the build `bridge_wasm_cut_thread`.
-`wasm_pick_watch` then reads only the calls of the thread that starts or ends a call, as the backend did before. After a tick it reads no call.
+`WASM_CUT_OWN_THREAD` works in a test build only, as `docs/intern/wasm_stack.c.md`, *The cuts*, states.
+With it, `wasm_pick_watch` reads only the calls of the thread that starts or ends a call, as the backend did before. After a tick it reads no call.
 The nest rule of `tests/cases/rules_nest.toml` fails with it: a call of another thread runs past its timeout.
 
 ## Functions

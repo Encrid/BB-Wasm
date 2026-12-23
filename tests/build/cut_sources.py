@@ -8,8 +8,8 @@ python tests/build/cut_sources.py <root>            checks each variant of .tool
 python tests/build/cut_sources.py <root> <file>     checks with the file taken out of each variant that has it:
                                                     the false variant, as a glob that drops a file would do.
 
-A source-cut variant is a variant with its own sources. Its cuts are its files in tests/cuts. Each cut includes
-the file of src that it replaces, as "../../src/<file>". The rule expands the globs with files() of
+A source-cut variant is a variant with its own sources. Its cuts are its files in tests/cuts. A cut that includes a
+file of src, as "../../src/<file>", replaces that file. A cut that includes none is added, as tests/cuts/wasm_cut.c. The rule expands the globs with files() of
 .toolchain/tools/shared.py, the function of the toolchain itself, and claims that the files of the variant are the files of the artifact,
 less the included files, plus the cuts. So a glob that drops a file, or keeps the file that a cut replaces, fails.
 """
@@ -32,7 +32,7 @@ def checked(root, artifact, variant, drop):
     replaced = {m for f in cuts for m in INCLUDE.findall((root / f).read_text())}
     want = (base - replaced) | cuts
     faults = ['lacks %s' % f for f in sorted(want - have)] + ['has %s' % f for f in sorted(have - want)]
-    if not cuts or not replaced or replaced - base:
+    if not cuts or replaced - base:
         faults.append('its cuts replace %s, and the artifact has %s' % (sorted(replaced), sorted(replaced & base)))
     return faults
 

@@ -11,6 +11,16 @@ It gives null when it cannot allocate the record.
 `wasm_call_offered` is the trampoline wasmtime calls: a function that refuses traps the module with `refused by Bridge`.
 `wasm_make_types` builds a wasmtime value-type list from the backend kinds.
 
+## The cuts
+
+Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_TYPE_I32` | `WASM_TYPE_NO_I32` | host | An `i32` of a signature becomes an `i64`. |
+| `WASM_CUT_TYPE_I64` | `WASM_TYPE_NO_I64` | host | An `i64` of a signature becomes an `i32`. |
+| `WASM_CUT_SIG_PARAMS` | `WASM_NO_SIG_PARAMS` | host | A host function keeps no count of parameters, so it reads no argument. |
+
 ## Functions
 
 | Function | Result |

@@ -29,8 +29,8 @@ A negative number is no number of bytes, thus each key refuses it.
 
 ## The cuts
 
-The cuts work as `docs/intern/wasm_stack.c.md`, *The cuts*, states, with 8 defines of `src/wasm_inside.h`.
-The program `wasm-settings-rules-cut-<cut>` compiles `tests/cuts/wasm_settings_cut_<cut>.c` in place of this file, and a rule case of `tests/rules/settings_rules.c` runs it as its false:
+The cuts work as `docs/intern/wasm_stack.c.md`, *The cuts*, states, with 10 defines of `src/wasm_inside.h`.
+A rule case of `tests/rules/settings_rules.c` runs the cut build `wasm-settings-rules-cut` with a cut of this table as its false:
 
 | Define | Cut |
 | --- | --- |
@@ -42,6 +42,8 @@ The program `wasm-settings-rules-cut-<cut>` compiles `tests/cuts/wasm_settings_c
 | `WASM_CUT_SETTING_LEVEL` | No check of the name of `opt_level`. |
 | `WASM_CUT_SETTING_UNSET_TEXT` | No text for a missing key. |
 | `WASM_CUT_SETTING_FLAG_FIELD` | `parallel_compilation` never reaches its field. |
+| `WASM_CUT_SETTING_LEVEL_NONE` | `read_level` refuses `none`. |
+| `WASM_CUT_SETTING_LEVEL_SIZE` | `read_level` refuses `speed_and_size`. |
 
 ## Functions
 

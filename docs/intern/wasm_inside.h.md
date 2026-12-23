@@ -11,8 +11,16 @@ It pulls in wasmtime, sets the constants, numbers the engine kinds and the setti
 `WASM_OWN` is how many own memories, and how many own tables, a module can have: 1. `docs/intern/wasm_limits.c.md` tells why.
 `WASM_NO_MEMORY` is the reason of a failed allocation: `out of memory`.
 
+`WASM_BASE_STACK` is 512 KiB, the default `max_wasm_stack` of wasmtime 48.0.5. Only the cut `WASM_CUT_STACK_FIXED` of `docs/intern/wasm_adopted.c.md` uses it.
+
 `enum wasm_engine` carries two bits, metered and interruptible, so a module needs one of four engines.
 `enum wasm_key` numbers the seven settings, in the order that `docs/intern/wasm_settings.c.md` reads them.
+
+## The cuts of the backend rules
+
+This header guards 38 defines of `tests/backend_rule` and makes their constants. The doc of the file that reads a constant gives its row, in its table of cuts.
+Its column Rule names the first word of the rows of `wasm-backend-rules` that run the cut as their false.
+The cut build `bridge_wasm_cut` compiles each file of `src`. Thus the build of the failed calls of `.toolchain/docs/fail.py.md` puts its layer into each one.
 
 ## The structs
 

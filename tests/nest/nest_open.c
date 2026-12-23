@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "cut_backend.h"
 #include "nest.h"
 
 int nest_host(void *ud, const uint64_t *args, uint64_t *results);
@@ -14,7 +15,9 @@ int nest_late(void *ud, const uint64_t *args, uint64_t *results);
 int nest_via(void *ud, const uint64_t *args, uint64_t *results);
 int nest_thread_late(void *ud, const uint64_t *args, uint64_t *results);
 
-static const backend_setting_t NEST_SETTINGS[7] = {
+constexpr uint32_t NEST_SETTING_COUNT = 7;
+
+static const backend_setting_t NEST_SETTINGS[NEST_SETTING_COUNT] = {
     { .key = "reservation", .kind = BACKEND_INT, .v = { .i = 1ll << 32 } },
     { .key = "guard", .kind = BACKEND_INT, .v = { .i = 64 << 20 } },
     { .key = "max_wasm_stack", .kind = BACKEND_INT,
@@ -54,13 +57,16 @@ static backend_module_t *compile(nest_t *n, uint32_t demands)
 int nest_open(nest_t *n, const char *build)
 {
     char path[512];
+    const char *cut = strcmp(build, "whole") ? build : nullptr;
+    backend_setting_t settings[NEST_SETTING_COUNT + 1];
+    uint32_t count = cut_settings(NEST_SETTINGS, NEST_SETTING_COUNT, cut,
+        settings);
 
-    snprintf(path, sizeof(path), "%s/bridge_wasm%s%s%s", BACKEND_DIR,
-        strcmp(build, "whole") ? "_" : "", strcmp(build, "whole") ? build
-        : "", LIBRARY);
+    snprintf(path, sizeof(path), "%s/bridge_wasm%s%s", BACKEND_DIR,
+        cut ? "_cut" : "", LIBRARY);
     n->lib = backend_open(path, &n->api, &n->err);
     if (n->lib)
-        n->be = n->api.backend_create(NEST_SETTINGS, 7, &n->err);
+        n->be = n->api.backend_create(settings, count, &n->err);
     if (n->be)
         n->m = compile(n, BACKEND_WORK_LIMIT | BACKEND_TIMEOUT);
     if (n->m)

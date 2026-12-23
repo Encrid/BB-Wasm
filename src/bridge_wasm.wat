@@ -10,7 +10,9 @@
   (func $check_access (param $slot i32) (param $need i32)
     (local $row i32)
     (local.set $row (i32.load $private (i32.const 128)))
+    ;; cut idle
     (if (i32.eqz (local.get $row)) (then (return)))
+    ;; cut end
     (if (i32.lt_u (i32.load8_u $private (i32.add (local.get $row) (local.get $slot)))
           (local.get $need))
       (then (call $fail (i32.const 21) (; ACCESS ;)) (unreachable))))
@@ -24,8 +26,9 @@
     ;; cut slot
     (if (i32.ge_u (local.get $slot) (local.get $types)) (then (call $fail (i32.const 1) (; SLOT ;)) (unreachable)))
     ;; cut end
-    ;; cut grant
+    ;; cut grant need
     (call $check_access (local.get $slot) (i32.add (i32.const 1) (local.get $store)))
+    ;;=need (call $check_access (local.get $slot) (i32.add (i32.const 2) (local.get $store)))
     ;; cut end
     (local.set $tables (i32.load $private (i32.const 44)))
     (local.set $stride (i32.load $private
@@ -52,7 +55,10 @@
     ;; cut end
     (local.set $kind (i32.load $private
       (i32.add (i32.load $private (i32.const 100)) (i32.mul (local.get $slot) (i32.const 4)))))
+    ;; cut kind-table
     (if (i32.or (i32.eq (local.get $kind) (i32.const 1)) (i32.eq (local.get $kind) (i32.const 3)))
+    ;;=kind-table (if (i32.eq (local.get $kind) (i32.const 3))
+    ;; cut end
       (then
         ;; cut table
         (if (i32.ge_u (local.get $a) (local.get $tables)) (then (call $fail (i32.const 4) (; TABLE ;)) (unreachable)))
@@ -69,8 +75,15 @@
               (i32.add (i32.load $private (i32.const 84)) (i32.mul (local.get $a) (i32.const 4)))))
           (then (call $fail (i32.const 6) (; ROW ;)) (unreachable)))
         ;; cut end
+        ;; cut cell-load cell-store
         (return (i32.add (local.get $base)
-          (i32.add (i32.mul (local.get $b) (local.get $stride)) (local.get $field))))))
+          (i32.add (i32.mul (local.get $b) (local.get $stride)) (local.get $field))))
+        ;;=cell-load (return (i32.add (local.get $base)
+        ;;=cell-load   (i32.add (i32.mul (i32.mul (local.get $b) (local.get $store)) (local.get $stride)) (local.get $field))))
+        ;;=cell-store (return (i32.add (local.get $base)
+        ;;=cell-store   (i32.add (i32.mul (i32.mul (local.get $b) (i32.eqz (local.get $store))) (local.get $stride)) (local.get $field))))
+        ;; cut end
+        ))
     (if (i32.eq (local.get $kind) (i32.const 5))
       (then
         (local.set $base (i32.load $private
@@ -81,19 +94,30 @@
         (return (i32.add (local.get $base) (local.get $field)))))
     (local.set $a (i32.wrap_i64 (local.get $ab)))
     (if (i64.eqz (local.get $ab)) (then (call $fail (i32.const 7) (; ID ;)) (unreachable)))
+    ;; cut id-sparse id-direct
     (if (i32.ge_u (local.get $a) (i32.load $private (i32.const 52))) (then (call $fail (i32.const 7) (; ID ;)) (unreachable)))
+    ;;=id-sparse (if (i32.and (i32.eq (local.get $kind) (i32.const 4))
+    ;;=id-sparse       (i32.ge_u (local.get $a) (i32.load $private (i32.const 52))))
+    ;;=id-sparse   (then (call $fail (i32.const 7) (; ID ;)) (unreachable)))
+    ;;=id-direct (if (i32.and (i32.eq (local.get $kind) (i32.const 2))
+    ;;=id-direct       (i32.ge_u (local.get $a) (i32.load $private (i32.const 52))))
+    ;;=id-direct   (then (call $fail (i32.const 7) (; ID ;)) (unreachable)))
+    ;; cut end
     (if (i32.ne (i32.load $shared (i32.add (i32.add (i32.load $private (i32.const 48))
             (i32.mul (local.get $a) (i32.const 12))) (i32.const 8)))
           (i32.wrap_i64 (i64.shr_u (local.get $ab) (i64.const 32))))
       (then (call $fail (i32.const 7) (; ID ;)) (unreachable)))
     (local.set $base (i32.load $private
       (i32.add (i32.load $private (i32.const 80)) (i32.mul (local.get $slot) (i32.const 4)))))
+    ;; cut sparse
     (if (i32.eq (local.get $kind) (i32.const 2))
       (then
         (local.set $cell (i32.load $shared
           (i32.add (local.get $base) (i32.mul (local.get $a) (i32.const 4)))))
         (if (i32.eqz (local.get $cell)) (then (call $fail (i32.const 8) (; KEPT ;)) (unreachable)))
         (return (i32.add (local.get $cell) (local.get $field)))))
+    ;; cut end
+    ;; cut direct
     (if (i32.eq (local.get $kind) (i32.const 4))
       (then
         (if (i32.eqz (i32.and (i32.wrap_i64 (i64.shr_u
@@ -103,6 +127,7 @@
           (then (call $fail (i32.const 8) (; KEPT ;)) (unreachable)))
         (return (i32.add (local.get $base)
           (i32.add (i32.mul (local.get $a) (local.get $stride)) (local.get $field))))))
+    ;; cut end
     (call $fail (i32.const 0) (; UNKNOWN ;)) (unreachable))
 
   (func (export "acc_get_i8")  (param $slot i32)(param $ab i64)(param $field i32)(result i32)
@@ -215,8 +240,10 @@
     ;;=c-own-edge       (i64.shl (i64.extend_i32_u (memory.size $own)) (i64.const 16)))
     ;;=c-own-edge   (then (call $fail (i32.const 40) (; BUFFER ;)) (unreachable)))
     ;; cut end
-    (i32.add (local.get $base)
-      (i32.add (i32.mul (local.get $first) (local.get $stride)) (local.get $field))))
+    ;; cut c-first-row
+    (local.set $base (i32.add (local.get $base) (i32.mul (local.get $first) (local.get $stride))))
+    ;; cut end
+    (i32.add (local.get $base) (local.get $field)))
   (func $stride_of (param $slot i32) (result i32)
     (i32.load $private
       (i32.add (i32.load $private (i32.const 92)) (i32.mul (local.get $slot) (i32.const 4)))))
@@ -227,10 +254,19 @@
     (local.set $stride (call $stride_of (i32.load $own (local.get $span))))
     (local.set $end (i32.add (local.get $to)
       (i32.mul (i32.load $own offset=12 (local.get $span)) (local.get $width))))
+    ;; cut g-one g-wide
     (if (i32.eq (local.get $width) (local.get $stride))
       (then (memory.copy $own $shared (local.get $to) (local.get $at)
           (i32.sub (local.get $end) (local.get $to)))
         (return)))
+    ;;=g-one (if (i32.eq (local.get $width) (local.get $stride))
+    ;;=g-one   (then (memory.copy $own $shared (local.get $to) (local.get $at) (local.get $width))
+    ;;=g-one     (return)))
+    ;;=g-wide (if (i32.le_u (local.get $width) (local.get $stride))
+    ;;=g-wide   (then (memory.copy $own $shared (local.get $to) (local.get $at)
+    ;;=g-wide       (i32.sub (local.get $end) (local.get $to)))
+    ;;=g-wide     (return)))
+    ;; cut end
     (block $done
       (loop $row
         (br_if $done (i32.ge_u (local.get $to) (local.get $end)))
@@ -242,6 +278,7 @@
               (i32.load $shared (i32.add (local.get $at) (local.get $k))))
             (local.set $k (i32.add (local.get $k) (i32.const 4)))
             (br $word)))
+        ;; cut g-tail
         (block $bytes
           (loop $byte
             (br_if $bytes (i32.ge_u (local.get $k) (local.get $width)))
@@ -249,8 +286,12 @@
               (i32.load8_u $shared (i32.add (local.get $at) (local.get $k))))
             (local.set $k (i32.add (local.get $k) (i32.const 1)))
             (br $byte)))
+        ;; cut end
         (local.set $to (i32.add (local.get $to) (local.get $width)))
+        ;; cut g-stride
         (local.set $at (i32.add (local.get $at) (local.get $stride)))
+        ;;=g-stride (local.set $at (i32.add (local.get $at) (local.get $width)))
+        ;; cut end
         (br $row))))
   (func (export "acc_column_set") (param $span i32) (param $from i32)
     (local $at i32) (local $width i32) (local $stride i32) (local $end i32) (local $k i32)
@@ -259,10 +300,19 @@
     (local.set $stride (call $stride_of (i32.load $own (local.get $span))))
     (local.set $end (i32.add (local.get $from)
       (i32.mul (i32.load $own offset=12 (local.get $span)) (local.get $width))))
+    ;; cut s-one s-wide
     (if (i32.eq (local.get $width) (local.get $stride))
       (then (memory.copy $shared $own (local.get $at) (local.get $from)
           (i32.sub (local.get $end) (local.get $from)))
         (return)))
+    ;;=s-one (if (i32.eq (local.get $width) (local.get $stride))
+    ;;=s-one   (then (memory.copy $shared $own (local.get $at) (local.get $from) (local.get $width))
+    ;;=s-one     (return)))
+    ;;=s-wide (if (i32.le_u (local.get $width) (local.get $stride))
+    ;;=s-wide   (then (memory.copy $shared $own (local.get $at) (local.get $from)
+    ;;=s-wide       (i32.sub (local.get $end) (local.get $from)))
+    ;;=s-wide     (return)))
+    ;; cut end
     (block $done
       (loop $row
         (br_if $done (i32.ge_u (local.get $from) (local.get $end)))
@@ -274,6 +324,7 @@
               (i32.load $own (i32.add (local.get $from) (local.get $k))))
             (local.set $k (i32.add (local.get $k) (i32.const 4)))
             (br $word)))
+        ;; cut s-tail
         (block $bytes
           (loop $byte
             (br_if $bytes (i32.ge_u (local.get $k) (local.get $width)))
@@ -281,8 +332,12 @@
               (i32.load8_u $own (i32.add (local.get $from) (local.get $k))))
             (local.set $k (i32.add (local.get $k) (i32.const 1)))
             (br $byte)))
+        ;; cut end
         (local.set $from (i32.add (local.get $from) (local.get $width)))
+        ;; cut s-stride
         (local.set $at (i32.add (local.get $at) (local.get $stride)))
+        ;;=s-stride (local.set $at (i32.add (local.get $at) (local.get $width)))
+        ;; cut end
         (br $row))))
 
   (func $place (param $slot i32) (param $ab i64) (param $field i32) (param $store i32)
@@ -364,29 +419,50 @@
   (func (export "acc_get_location") (param $id i64) (result i64)
     (local $index i32) (local $rec i32)
     (local.set $index (i32.wrap_i64 (local.get $id)))
+    ;; cut loc-index
     (if (i32.ge_u (local.get $index) (i32.load $private (i32.const 52)))
       (then (return (i64.const -1))))
+    ;; cut end
     (local.set $rec (i32.add (i32.load $private (i32.const 48))
       (i32.mul (local.get $index) (i32.const 12))))
+    ;; cut loc-generation
     (if (i32.ne (i32.load $shared (i32.add (local.get $rec) (i32.const 8)))
                 (i32.wrap_i64 (i64.shr_u (local.get $id) (i64.const 32))))
       (then (return (i64.const -1))))
+    ;; cut end
+    ;; cut loc-found
     (i64.or (i64.shl (i64.extend_i32_u (i32.load $shared (local.get $rec))) (i64.const 32))
             (i64.extend_i32_u (i32.load $shared (i32.add (local.get $rec) (i32.const 4))))))
+    ;;=loc-found (i64.const -1))
+    ;; cut end
 
   (func (export "acc_get_entity") (param $table i32) (param $row i32) (result i64)
     (if (i32.ge_u (local.get $table) (i32.load $private (i32.const 44))) (then (call $fail (i32.const 4) (; TABLE ;)) (unreachable)))
+    ;; cut e-row e-row-edge
     (if (i32.ge_u (local.get $row) (i32.load $shared
           (i32.add (i32.load $private (i32.const 84)) (i32.mul (local.get $table) (i32.const 4)))))
       (then (call $fail (i32.const 6) (; ROW ;)) (unreachable)))
+    ;;=e-row-edge (if (i32.ge_u (i32.add (local.get $row) (i32.const 1)) (i32.load $shared
+    ;;=e-row-edge       (i32.add (i32.load $private (i32.const 84)) (i32.mul (local.get $table) (i32.const 4)))))
+    ;;=e-row-edge   (then (call $fail (i32.const 6) (; ROW ;)) (unreachable)))
+    ;; cut end
+    ;; cut entity
     (i64.load $shared (i32.add (i32.load $shared
           (i32.add (i32.load $private (i32.const 88)) (i32.mul (local.get $table) (i32.const 4))))
         (i32.mul (local.get $row) (i32.const 8)))))
+    ;;=entity (i64.load $shared (i32.load $shared
+    ;;=entity       (i32.add (i32.load $private (i32.const 88)) (i32.mul (local.get $table) (i32.const 4))))))
+    ;; cut end
 
   (func (export "acc_get_rows") (param $table i32) (result i32)
+    ;; cut rows-table
     (if (i32.ge_u (local.get $table) (i32.load $private (i32.const 44))) (then (call $fail (i32.const 4) (; TABLE ;)) (unreachable)))
+    ;; cut end
+    ;; cut rows-count
     (i32.load $shared
       (i32.add (i32.load $private (i32.const 84)) (i32.mul (local.get $table) (i32.const 4)))))
+    ;;=rows-count (i32.const 0))
+    ;; cut end
 
   (func (export "acc_has") (param $slot i32) (param $id i32) (result i32)
     (local $kind i32) (local $base i32)
@@ -437,7 +513,9 @@
         (result i32)
     (local $base i32)
     (local.set $base (call $toggle_column (local.get $slot) (local.get $table) (local.get $need)))
+    ;; cut t-row
     (if (i32.ge_u (local.get $row) (call $table_rows (local.get $table))) (then (call $fail (i32.const 6) (; ROW ;)) (unreachable)))
+    ;; cut end
     (i32.add (i32.load $shared (i32.sub (local.get $base) (i32.const 16)))
       (i32.mul (i32.shr_u (local.get $row) (i32.const 6)) (i32.const 8))))
   (func (export "acc_next_on") (param $slot i32) (param $table i32) (param $row i32) (result i32)
@@ -462,9 +540,14 @@
       (br_if $next (i32.lt_u (local.get $row) (local.get $rows))))
     (local.get $rows))
   (func (export "acc_is_on") (param $slot i32) (param $table i32) (param $row i32) (result i32)
+    ;; cut bit
     (i32.and (i32.wrap_i64 (i64.shr_u
       (i64.load $shared (call $toggle_bits (local.get $slot) (local.get $table) (local.get $row) (i32.const 1)))
       (i64.extend_i32_u (i32.and (local.get $row) (i32.const 63))))) (i32.const 1)))
+    ;;=bit (i32.and (i32.wrap_i64
+    ;;=bit   (i64.load $shared (call $toggle_bits (local.get $slot) (local.get $table) (local.get $row) (i32.const 1))))
+    ;;=bit   (i32.const 1)))
+    ;; cut end
   (func (export "acc_set_toggle") (param $slot i32) (param $table i32) (param $row i32) (param $on i32)
     (local $base i32) (local $at i32) (local $word i64) (local $bit i64) (local $was i32)
     ;; cut t-order
@@ -479,8 +562,12 @@
     (local.set $bit (i64.shl (i64.const 1) (i64.extend_i32_u (i32.and (local.get $row) (i32.const 63)))))
     (local.set $word (i64.load $shared (local.get $at)))
     (local.set $was (i64.ne (i64.and (local.get $word) (local.get $bit)) (i64.const 0)))
+    ;; cut same
     (if (i32.eq (local.get $was) (i32.ne (local.get $on) (i32.const 0))) (then (return)))
+    ;; cut end
+    ;; cut flip
     (i64.store $shared (local.get $at) (i64.xor (local.get $word) (local.get $bit)))
+    ;; cut end
     (i32.store $shared (i32.sub (local.get $base) (i32.const 12))
       (i32.add (i32.load $shared (i32.sub (local.get $base) (i32.const 12)))
         (select (i32.const -1) (i32.const 1) (local.get $was)))))
@@ -488,21 +575,50 @@
   (func (export "acc_get_own_32") (param i32) (result i32) (i32.load $private (local.get 0)))
   (func (export "acc_get_own_64") (param i32) (result i64) (i64.load $private (local.get 0)))
   (func (export "acc_set_own_32") (param $at i32) (param $v i32)
+    ;; cut o-top o-width o-top-edge
     (if (i32.or
           (i32.gt_u (i32.add (local.get $at) (i32.const 4)) (i32.load $private (i32.const 32)))
           (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
             (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
       (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=o-top (if (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
+    ;;=o-top       (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24))))
+    ;;=o-top   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=o-width (if (i32.or
+    ;;=o-width       (i32.gt_u (i32.add (local.get $at) (i32.const 1)) (i32.load $private (i32.const 32)))
+    ;;=o-width       (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
+    ;;=o-width         (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
+    ;;=o-width   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=o-top-edge (if (i32.or
+    ;;=o-top-edge       (i32.ge_u (i32.add (local.get $at) (i32.const 4)) (i32.load $private (i32.const 32)))
+    ;;=o-top-edge       (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
+    ;;=o-top-edge         (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
+    ;;=o-top-edge   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;; cut end
     (i32.store $private (local.get $at) (local.get $v)))
   (func (export "acc_copy_to_private") (param $to i32) (param $from i32) (param $len i32)
+    ;; cut copy-scratch copy-table
     (if (i32.or (i32.lt_u (local.get $to) (i32.load $private (i32.const 4)))
           (i32.gt_u (i32.add (local.get $to) (local.get $len)) (i32.load $private (i32.const 32))))
       (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=copy-scratch (if (i32.gt_u (i32.add (local.get $to) (local.get $len)) (i32.load $private (i32.const 32)))
+    ;;=copy-scratch   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=copy-table (if (i32.lt_u (local.get $to) (i32.load $private (i32.const 4)))
+    ;;=copy-table   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;; cut end
+    ;; cut copy-bytes
     (memory.copy $private $own (local.get $to) (local.get $from) (local.get $len)))
+    ;;=copy-bytes )
+    ;; cut end
   (func (export "acc_copy_from_private") (param $to i32) (param $from i32) (param $len i32)
+    ;; cut p-low p-top
     (if (i32.or (i32.lt_u (local.get $from) (i32.load $private (i32.const 4)))
           (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 32))))
       (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=p-low (if (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 32)))
+    ;;=p-low   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=p-top (if (i32.lt_u (local.get $from) (i32.load $private (i32.const 4))) (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;; cut end
     (memory.copy $own $private (local.get $to) (local.get $from) (local.get $len)))
 
   (func (export "acc_copy_to_shared") (param $to i32) (param $from i32) (param $len i32)
@@ -510,6 +626,7 @@
     (local.set $o (i32.load $private (i32.const 104)))
     (local.set $n (i32.load $private (local.get $o)))
     (local.set $end (i32.add (local.get $to) (local.get $len)))
+    ;; cut s-to
     (block $ok
       (loop $next
         (if (i32.ge_u (local.get $i) (local.get $n)) (then (call $fail (i32.const 10) (; OWNED ;)) (unreachable)))
@@ -521,9 +638,12 @@
           (then (br $ok)))
         (local.set $i (i32.add (local.get $i) (i32.const 1)))
         (br $next)))
+    ;; cut end
     (memory.copy $shared $own (local.get $to) (local.get $from) (local.get $len)))
   (func (export "acc_copy_from_shared") (param $to i32) (param $from i32) (param $len i32)
+    ;; cut s-from
     (if (i32.or (i32.lt_u (local.get $from) (i32.load $private (i32.const 108)))
           (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 112))))
       (then (call $fail (i32.const 11) (; ARENA ;)) (unreachable)))
+    ;; cut end
     (memory.copy $own $shared (local.get $to) (local.get $from) (local.get $len))))

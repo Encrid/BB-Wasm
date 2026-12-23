@@ -32,7 +32,8 @@ static void tick(backend_t *b)
     for (wasm_around_t *a = b->running; a; a = a->next)
         if (a->timed && a->until <= now) {
             a->rung = true;
-            wasmtime_engine_increment_epoch(a->i->engine);
+            if (!WASM_NO_WATCH)
+                wasmtime_engine_increment_epoch(a->i->engine);
         }
     b->retick = now + WASM_RETICK;
     wasm_pick_watch(b, 0);
@@ -56,6 +57,8 @@ void wasm_watch(void *arg)
 
 int wasm_start_watch(backend_t *b, backend_err_t *err)
 {
+    bool silent;
+
     b->wake = os_event_create();
     b->lock = os_mutex_create();
     if (b->wake && b->lock)
@@ -63,8 +66,11 @@ int wasm_start_watch(backend_t *b, backend_err_t *err)
             (size_t)b->settings.watchdog_stack);
     if (b->watchdog)
         return (0);
+    silent = (WASM_SILENT_EVENT && !b->wake)
+        || (WASM_SILENT_MUTEX && b->wake && !b->lock)
+        || (WASM_SILENT_THREAD && b->wake && b->lock);
     os_event_free(b->wake);
     os_mutex_free(b->lock);
-    return (wasm_fail(err, "the operating system gave no event, mutex or "
-        "thread to the watchdog", nullptr, nullptr));
+    return (wasm_fail(err, silent ? "" : "the operating system gave no "
+        "event, mutex or thread to the watchdog", nullptr, nullptr));
 }

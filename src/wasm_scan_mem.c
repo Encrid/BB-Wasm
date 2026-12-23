@@ -9,10 +9,11 @@ static bool put_role(scan_walk_t *w, uint32_t memory)
 {
     uint8_t role;
 
-    if (memory >= w->m->memories)
+    if (memory >= w->m->memories && !SCAN_NO_ROLE_BOUND)
         return (false);
     role = (uint8_t)w->m->roles[memory];
-    w->touches |= role == SCAN_SHARED || role == SCAN_PRIVATE;
+    w->touches |= role == SCAN_SHARED || role == SCAN_PRIVATE
+        || (SCAN_TOUCH_OWN && role == SCAN_OWN);
     scan_put(w->out, &role, 1);
     return (true);
 }

@@ -22,7 +22,7 @@ static bool imports_private(const backend_module_t *m)
             && !memcmp(field->data, BRIDGE_PRIVATE, field->size);
         k++;
     }
-    return (found);
+    return (found || WASM_ALL_PRIVATE);
 }
 
 static bool refuse_bare(const backend_memory_import_t *mi,
@@ -42,20 +42,20 @@ static bool knows_header(const backend_module_t *m,
     backend_err_t *err)
 {
     uint32_t size;
-    uint32_t k = 0;
+    uint32_t k = WASM_NO_FIND_PRIVATE ? count : 0;
 
     while (k < count && strcmp(memories[k].field, BRIDGE_PRIVATE))
         k++;
     if (k < count && !memories[k].memory)
-        return (refuse_bare(&memories[k], err));
-    if (k == count && imports_private(m))
-        return (refuse_bare(nullptr, err));
+        return (WASM_NO_NULL_PRIVATE || refuse_bare(&memories[k], err));
     if (k == count)
-        return (true);
+        return (!imports_private(m) || WASM_NO_BARE
+            || refuse_bare(nullptr, err));
     memcpy(&size, (const uint8_t *)memories[k].memory->ptr
         + offsetof(bridge_header_t, size), sizeof(size));
-    if (WASM_ANY_HEADER || size == sizeof(bridge_header_t)
-        || size == BRIDGE_HEADER_SPLIT)
+    if ((size == sizeof(bridge_header_t) && !WASM_NO_HEADER_148)
+        || (size == BRIDGE_HEADER_SPLIT && !WASM_NO_HEADER_152)
+        || WASM_HEADER_ANY)
         return (true);
     snprintf(err->text, sizeof(err->text), "the header has %u bytes, and "
         "this backend knows only a header of %u or %u", size,
@@ -71,14 +71,14 @@ static bool take_one(const backend_memory_import_t *mi, bool seen[2],
 
     if (at < 0)
         return (true);
-    if (mi->memory && !strcmp(mi->ns, BRIDGE_NAMESPACE) && !seen[at]) {
-        seen[at] = true;
+    if (!mi->memory && !WASM_NO_NULL_TEXT)
+        return (refuse_bare(mi, err));
+    if (mi->memory && (!strcmp(mi->ns, BRIDGE_NAMESPACE) || WASM_NO_NAMESPACE)
+        && !seen[at]) {
+        seen[at] = !WASM_NO_TWICE;
         return (true);
     }
-    if (!mi->memory)
-        snprintf(err->text, sizeof(err->text), "%s: the memory '%s' is null",
-            WASM_GIVE, mi->field);
-    else if (strcmp(mi->ns, BRIDGE_NAMESPACE))
+    if (strcmp(mi->ns, BRIDGE_NAMESPACE))
         snprintf(err->text, sizeof(err->text), "%s: the memory '%s' is of "
             "'%s', not of '%s'", WASM_GIVE, mi->field, mi->ns,
             BRIDGE_NAMESPACE);
@@ -95,9 +95,11 @@ bool wasm_takes_memories(const backend_module_t *m,
     bool seen[2] = { false, false };
     uint32_t k = 0;
 
-    if (!knows_header(m, memories, count, err))
+    if (!WASM_HEADER_LATE && !knows_header(m, memories, count, err))
         return (false);
     while (k < count && take_one(&memories[k], seen, err))
         k++;
-    return (k == count);
+    if (k < count)
+        return (false);
+    return (!WASM_HEADER_LATE || knows_header(m, memories, count, err));
 }
