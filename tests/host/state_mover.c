@@ -16,7 +16,7 @@ void test_state_module(bridge_artifact_t *a, const char *identity,
     const char *file)
 {
     host_state_wasm(a, identity, file);
-    if (!strcmp(file, "mover"))
+    if (!strcmp(file, "mover") || !strcmp(file, "mover-roomcut"))
         a->cfg.spawns = 1024;
     if (!strcmp(file, "refs"))
         a->cfg.spawns = 128;
