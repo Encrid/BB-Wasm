@@ -38,7 +38,8 @@ def prepared(home):
     (home / 'src' / 'u.c').write_text(UNSET, encoding='utf-8')
     (home / 'other').mkdir()
     (home / 'stub.py').write_text(STUB, encoding='utf-8')
-    os.environ.update(STUB_COUNT=str(home / 'count.txt'), MC23T_LOCKS=str(home / 'locks'))
+    os.environ.update(STUB_COUNT=str(home / 'count.txt'), MC23T_LOCKS=str(home / 'locks'),
+                      MC23T_MACHINE=str(home / 'tmp'))
     os.environ.pop('STUB_MODE', None)
     tempfile.tempdir = str(home / 'tmp')
 
@@ -444,6 +445,24 @@ def forced(rewrite, home, broken):
         'yes' if said == [1, 2] else 'no')
 
 
+def slots(rewrite, home, broken):
+    locks = rewrite.locks
+    if broken:
+        locks = replaced(locks, "os.environ.get('MC23T_MACHINE') or stated_temp()", 'tempfile.gettempdir()')
+    os.environ.pop('MC23T_MACHINE')
+    kept, found = {name: os.environ.get(name) for name in ('TMP', 'TEMP', 'TMPDIR')}, set()
+    for name in ('one', 'two'):
+        (home / name).mkdir()
+        os.environ.update(dict.fromkeys(kept, str(home / name)))
+        tempfile.tempdir = None
+        found.add(locks.machine())
+    for name, value in kept.items():
+        os.environ.pop(name) if value is None else os.environ.update({name: value})
+    sys.modules['locks'] = rewrite.locks
+    good = len(found) == 1 and not found.pop().is_relative_to(home)
+    return '2 runs with 2 temporary folders share the dump slots: %s' % ('yes' if good else 'no')
+
+
 def theirs(rewrite, home, broken):
     # A stand-in of Linux: it refuses O_CREAT for a file that is there, as for a file of a different user in /tmp.
     locks, opened = rewrite.locks, os.open
@@ -520,7 +539,7 @@ KINDS = {'empty': empty, 'variants': variants, 'pasted': pasted, 'header': heade
          'function': function, 'twice': twice, 'pchagain': precompiled_again, 'names': names, 'code': code,
          'ordered': ordered, 'reversed': reversed_pair, 'keyed': keyed, 'shared': shared, 'eachless': eachless,
          'removed': removed, 'touched': touched, 'ticks': ticks, 'unkept': unkept, 'missing': missing,
-         'modes': modes, 'precompiled': precompiled, 'forced': forced, 'theirs': theirs}
+         'modes': modes, 'precompiled': precompiled, 'forced': forced, 'theirs': theirs, 'slots': slots}
 
 
 def main():
