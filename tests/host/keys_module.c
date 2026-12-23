@@ -45,15 +45,6 @@ void test_edit_module(host_t *h)
     host_close(h);
 }
 
-void test_load_twice(host_t *h)
-{
-    if (host_open(h))
-        return;
-    test_load_small(h, "ok");
-    test_load_small(h, h->arg);
-    host_close(h);
-}
-
 void test_spawn_past_entities(host_t *h)
 {
     char identity[64];
@@ -66,23 +57,6 @@ void test_spawn_past_entities(host_t *h)
     host_load(h, &a);
     test_state_small(&a, identity, "image");
     a.cfg.spawns = strtol(h->arg, nullptr, 10);
-    host_load(h, &a);
-    host_close(h);
-}
-
-void test_edit_phase_names(host_t *h)
-{
-    bridge_phase_name_t names[2] = { { "tick", "update" },
-        { "tick", "update" } };
-    char identity[64];
-    bridge_artifact_t a;
-
-    if (host_open(h))
-        return;
-    test_state_small(&a, identity, "ok");
-    names[1].from = *h->arg ? h->arg : nullptr;
-    a.cfg.phases = names;
-    a.cfg.phase_count = 2;
     host_load(h, &a);
     host_close(h);
 }

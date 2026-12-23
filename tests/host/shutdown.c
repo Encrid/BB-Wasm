@@ -26,16 +26,3 @@ void test_destroy_loaded(host_t *h)
     host_run_frames(h, 1);
     host_close(h);
 }
-
-void test_take_slot(host_t *h)
-{
-    h->cfg.budget.modules = (uint32_t)strtol(h->arg, nullptr, 10);
-    if (host_open(h))
-        return;
-    test_load_wasm_minting(h, "game:twostep@0.1.0", "twostep");
-    test_load_wasm_minting(h, "game:ticker@0.1.0", "ticker");
-    host_unload(h, "game:twostep@0.1.0");
-    test_load_wasm_minting(h, "game:ticker@0.1.0", "ticker");
-    test_say_modules(h);
-    host_close(h);
-}

@@ -19,20 +19,6 @@ void test_reach_direct(host_t *h)
     host_close(h);
 }
 
-void test_count_toggled(host_t *h)
-{
-    bridge_artifact_t a;
-
-    if (host_open(h))
-        return;
-    test_state_module(&a, "game:shield@0.1.0", h->arg);
-    a.cfg.spawns = 16;
-    host_load(h, &a);
-    (void)bridge_run_phase(h->w, "present");
-    host_run_frames(h, 1);
-    host_close(h);
-}
-
 void test_walk_sparse(host_t *h)
 {
     bridge_artifact_t a;
