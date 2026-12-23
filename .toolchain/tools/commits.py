@@ -2,6 +2,7 @@
 #
 # Under the GNU Affero General Public License, version 3 only: see license.
 import codecs
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -11,6 +12,7 @@ from shared import arguments, config, die, report, repository
 BRANCHES = ('dev', 'main')
 SCISSORS = ' ------------------------ >8 ------------------------'
 AUTO = '#;@!$%^&|:'
+STEPS = ('CHERRY_PICK_HEAD', 'REVERT_HEAD')
 LINE = re.compile(r'(\w+)(?:\([^()\s]+\))?: (\S.*)')
 
 
@@ -31,7 +33,24 @@ def git_setting(root, name, default):
     return done.stdout.strip() if done.returncode == 0 and done.stdout.strip() else default
 
 
-def message_of(path, root):
+def cleaned_by_git(root, lines, char, hooked):
+    if hooked and stepped(root):
+        return True
+    cleanup = git_setting(root, 'commit.cleanup', 'default')
+    if cleanup != 'default':
+        return cleanup == 'strip'
+    if not hooked:
+        return char in [line.rstrip() for line in lines]
+    return os.environ.get('GIT_EDITOR') != ':'
+
+
+def stepped(root):
+    done = subprocess.run(['git', '-C', str(root), 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True)
+    folder = Path(done.stdout.strip()) if done.returncode == 0 else None
+    return bool(folder) and any((folder / name).is_file() for name in STEPS)
+
+
+def message_of(path, root, hooked=False):
     encoding = git_setting(root, 'i18n.commitEncoding', 'utf-8')
     try:
         codecs.lookup(encoding)
@@ -42,8 +61,8 @@ def message_of(path, root):
     if char == 'auto':
         char = next((one for one in AUTO if one + SCISSORS in lines or one in lines), '#')
     lines = lines[:lines.index(char + SCISSORS)] if char + SCISSORS in lines else lines
-    template = char in [line.rstrip() for line in lines]
-    noted = not template and any(line.startswith(char) and re.search(r'\w', line[len(char):]) for line in lines)
+    worded = any(line.startswith(char) and re.search(r'\w', line[len(char):]) for line in lines)
+    noted = worded and not cleaned_by_git(root, lines, char, hooked)
     kept = '\n'.join(line.rstrip() for line in lines if not line.startswith(char)).strip('\n')
     return kept, ['a line that starts with %s may be kept by git: remove it' % char] if noted else []
 
@@ -61,9 +80,14 @@ def published(root):
 
 
 def main():
-    args = arguments('--commits', '--message')
-    if args.message is not None:
-        message, noted = message_of(args.message, args.root)
+    args = arguments('--commits', '--message', '--hook')
+    if args.hook is not None and (args.commits, args.message) != (None, None):
+        die('--hook <file> is the run of the hook commit-msg, and takes no --commits or --message')
+    if args.message is not None or args.hook is not None:
+        flag, path = ('--hook', args.hook) if args.hook is not None else ('--message', args.message)
+        if not path or not Path(path).is_file():
+            die("%s names no file of a commit message: '%s'" % (flag, path))
+        message, noted = message_of(path, args.root, args.hook is not None)
         return report(noted + faults(message, config(args.root)['commits']), 1, 'commit message')
     head = subprocess.run(['git', '-C', str(args.root), 'rev-parse', '--verify', '-q', 'HEAD'], capture_output=True)
     if args.commits is None and not (repository(args.root) and head.returncode == 0):

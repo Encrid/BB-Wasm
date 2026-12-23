@@ -43,9 +43,31 @@ With no repository, or a repository with no commit, it has no commit to check, a
 3. It removes the line of the scissors, `<char> ------------------------ >8 ------------------------`, and each line after it, as `git commit -v` does.
 4. It removes each line that starts with the comment character.
 
-git removes these lines only when it cleans the message as `strip` or `scissors`, for example with the editor.
-With `-m` or `--cleanup=verbatim`, git keeps them. The editor of git writes a line that holds only the comment character, and `-m` does not.
-Thus when no line holds only the comment character, a comment line with a word is a fault: `a line that starts with # may be kept by git: remove it`.
+While a cherry-pick or a revert waits for its commit, `--continue` strips the message in each mode of `commit.cleanup`.
+The hook then takes the comment lines.
+Else git removes these lines only when it cleans the message as `strip`. `commit.cleanup` sets the mode:
+
+- `strip`: git removes them in each commit, so the hook takes them.
+- `verbatim`, `whitespace` or `scissors`: git keeps them, so a comment line with a word is a fault: `a line that starts with # may be kept by git: remove it`.
+  With `scissors`, git keeps only the lines before the line of the scissors.
+- No value: git strips when it edits the message, and keeps the lines of `-m`, `-F` and `--no-edit`.
+
+With no value, the hook reads `GIT_EDITOR`. The hook of `fetch` runs `commits.py --hook <file>`, so `commits.py` knows that git runs it.
+git gives the hook `GIT_EDITOR` with the value `:` when it does not edit the message, also when the user exported another `GIT_EDITOR`.
+With another value, or with no `GIT_EDITOR`, git edits the message, and the hook takes the lines.
+git leaves `GIT_EDITOR` unset when the editor comes from `core.editor`, `VISUAL`, `EDITOR` or its default.
+
+With `:`, the comment line with a word is a fault, as with `-m`. `commit --no-edit` after a merge keeps the lines, so the hook refuses them.
+
+In a run of `--message`, as by hand, a line that holds only the comment character shows the editor.
+`--hook` takes no `--commits` or `--message`: `commits.py: --hook <file> is the run of the hook commit-msg, and takes no --commits or --message`.
+A `--hook` or `--message` that is empty or names no file stops: `commits.py: --hook names no file of a commit message: '<path>'`.
+
+The hook cannot see 2 things, so CI checks the message in these cases:
+
+- a flag `--cleanup` of the command line, because the hook reads only the configuration of git;
+- a `git commit` while `CHERRY_PICK_HEAD` or `REVERT_HEAD` exists, in place of `--continue`.
+  git can keep its comment lines, but the hook cannot tell it from `--continue`, and takes them.
 CI checks the message that git records, so a case that the hook misses fails there.
 
 As in CI, a merge commit, and a message of git such as `fixup! ...`, `squash! ...` or `Revert "..."`, is not `type(scope): description`, and the check refuses it.
@@ -71,6 +93,7 @@ If `git log` fails, `commits.py` stops: `git log <range>: <error>`.
 | --- | --- |
 | `faults(message, rules)` | Gives the faults of one message. `rules` is `[commits]` of the configuration. |
 | `git_setting(root, name, default)` | Gives the value of a setting of git, or `default`. |
+| `cleaned_by_git(root, lines, char, hooked)` | Tells if git removes the comment lines of the message: *The message of the hook*. |
 | `message_of(path, root)` | Gives the message in the file of the hook `commit-msg`. It also gives a fault for a comment line that git can keep: *The message of the hook*. |
 | `published(root)` | Gives the names of `dev` and `main` that exist, the remote name first. |
 | `main()` | Reads the options, reads the messages with `git log` or the file of `--message`, and writes the faults. |

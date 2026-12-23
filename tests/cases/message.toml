@@ -1,4 +1,4 @@
-code = ["tests/build/message.py", ".toolchain/tools/commits.py"]
+code = ["tests/build/message.py", "tests/build/path_rule.py", ".toolchain/tools/commits.py"]
 
 [[case]]
 name = "the check of one commit message"
@@ -8,4 +8,13 @@ rows = [
     { name = "message-a-good-message-passes", in = "good", claims = { line = ["commits.py gives 0: no fault in 1 commit message"] }, false = "bad" },
     { name = "message-the-scissors-cut-the-message-of-the-editor", in = "scissors", claims = { line = ["commits.py gives 0: no fault in 1 commit message"] }, false = "scissors-two" },
     { name = "message-a-comment-line-of-m-is-a-fault", in = "note", claims = { line = ["commits.py gives 1: a line that starts with # may be kept by git: remove it / faults: 1"] }, false = "note-template" },
+]
+
+[[case]]
+name = "the path rule"
+run = ["{python}", "{root}/tests/build/path_rule.py", "{root}", "1,2,3,4,5,6,7,8,9,10,11,12", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "message-commits-py-refuses-each-path-that-names-no-file-with-the-path-as-given", in = "kept", claims = { matches = ["the path rule, kept: 12 seeds, 0 fail, reach: [1-9][0-9]* missing, [1-9][0-9]* empty, [1-9][0-9]* folder, [1-9][0-9]* odd"] }, false = "file" },
+    { name = "message-a-path-that-names-a-file-fails-the-rule", in = "file", claims = { matches = ["the path rule, file: 12 seeds, [1-9][0-9]* fail"] }, false = "kept" },
 ]
