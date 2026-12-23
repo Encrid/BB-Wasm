@@ -250,7 +250,7 @@ struct backend {
     os_event_t *wake;
     os_mutex_t *lock;
     uint64_t until;
-    bool rung;
+    uint64_t retick;
     wasm_around_t *running;
     backend_memory_t *adopting;
     wasm_settings_t settings;
@@ -259,7 +259,6 @@ struct backend {
 
 typedef struct {
     uint64_t until;
-    bool rung;
     int quit;
 } wasm_armed_t;
 

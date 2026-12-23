@@ -5,12 +5,14 @@ The thread sleeps until a timed call arms it, then wakes at the call's deadline.
 
 ## The watchdog
 
-`read_armed` copies under the lock the watch of the backend, `until` and `rung`, and the quit flag: `docs/intern/wasm_watch.c.md`.
+`read_armed` copies under the lock the watch of the backend, `until`, and the quit flag: `docs/intern/wasm_watch.c.md`.
 With no watch the thread waits on the wake event with no deadline.
 Else `wait_until` sleeps until `until`, or until the wake event fires first.
-While a call that it ticked is still on the chain, it wakes again after `WASM_RETICK`, 1 ms.
+While a call that it ticked is still on the chain, `until` is at most `WASM_RETICK`, 1 ms, after the last tick.
 
 At the deadline, `tick` takes the lock and reads the time. It ticks each call on the chain that is past its end: it marks the call, and increments the epoch of its engine.
+Then it sets `retick`, and picks the watch again.
+
 The increment reaches each store of the engine with a deadline. `wasm_on_epoch` then stops only a call past its own end: `docs/intern/wasm_fuel.c.md`.
 A marked call gets a tick each 1 ms until it ends. Thus a call in a host entry, or a call whose tick came while it read its own end, still stops.
 
