@@ -24,7 +24,8 @@ bool scan_memarg(scan_walk_t *w, scan_t *s, enum scan_kind kind)
     const uint8_t *lane;
 
     scan_put_u64(w->out, align & ~(uint32_t)0x40);
-    scan_put_u64(w->out, scan_u64(s));
+    scan_put_u64(w->out, (memory < w->m->memories && w->m->wide[memory])
+        || SCAN_NO_MEMARG32_WIDE ? scan_u64(s) : scan_u32(s));
     lane = s->at;
     if (kind == SCAN_MEMARG_LANE)
         scan_skip(s, 1);

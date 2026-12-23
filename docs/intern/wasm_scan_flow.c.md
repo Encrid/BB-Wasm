@@ -9,7 +9,7 @@ If that match is not known yet, `scan_call` writes the callee in `wait` of the w
 
 | Function | Result |
 | --- | --- |
-| `scan_block` | Copies the type of a block. |
+| `scan_block` | Copies the type of a block, read as an s33. |
 | `scan_call` | Writes the callee of a call as an import, an accessor, or no match, or waits for its match. |
 | `scan_matched` | Gives the accessor that a defined function matches, -1, or `SCAN_UNKNOWN` before its match. |
 | `scan_two` | Copies 2 indices. |

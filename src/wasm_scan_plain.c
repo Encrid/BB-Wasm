@@ -30,7 +30,9 @@ bool scan_raw(scan_walk_t *w, scan_t *s, enum scan_kind kind)
 
 bool scan_number(scan_walk_t *w, scan_t *s, enum scan_kind kind)
 {
-    if (kind == SCAN_I32 || kind == SCAN_I64)
+    if (kind == SCAN_I32)
+        scan_put_u64(w->out, (uint64_t)(int64_t)scan_s32(s));
+    else if (kind == SCAN_I64)
         scan_put_u64(w->out, (uint64_t)scan_s64(s));
     else
         scan_put_u64(w->out, scan_u32(s));

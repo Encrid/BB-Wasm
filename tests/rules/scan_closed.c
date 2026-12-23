@@ -19,17 +19,8 @@
 ** read past the cut faults there: the rule catches the fault, counts it, and
 ** fails, so a check of the end that is cut out fails by the claim "refused,
 ** and no read past the cut", not by a crash.
-** Each seed also makes 1 module of each read of a number, with 1 item:
-**   init-12    a global of v128: the u32 after 0xFD is 12 in 1 to 5 bytes;
-**   init-wide  the same 12 in 5 to 10 bytes, with 1 bit from 32 to 63;
-**   init-long  the same 12 in 6 to 10 bytes, and no other bit;
-**   u64-ten    a memory whose u64 first size takes 10 bytes, the last 0 or 1;
-**   u64-wide   the same, with a last byte of 2 to 127: bits past 64;
-**   s64-ten    a global of i64 whose s64 value takes 10 bytes, the last 0
-**              or 0x7F, the sign of bit 63;
-**   s64-wide   the same, with any other last byte.
-** The check accepts init-12, u64-ten and s64-ten, and refuses each other,
-** though the low bits of each read as a valid number.
+** Each seed also runs the rule of the widths of the numbers: tests/rules/
+** scan_reads.c.
 ** A variant of the program with a check of the source cut out must fail.
 */
 #include <stdint.h>
@@ -44,6 +35,7 @@
     #include <sys/mman.h>
 #endif
 
+#include "scan_reads.h"
 #include "wasm_scan.h"
 
 constexpr int RULE_TRIES = 64;
@@ -197,7 +189,7 @@ typedef struct {
     size_t size_count;
     size_t number_count;
     uint32_t reach[RULE_KINDS];
-    uint32_t reads[7];
+    uint32_t reads[SCAN_READS];
 } rule_input_t;
 
 /* The cut of a copy of the kind k, after a change of the copy if k needs it. */
@@ -293,142 +285,6 @@ static void rule_numbers(rule_input_t *in)
     }
 }
 
-enum rule_read : uint8_t {
-    READ_INIT_12 = 0,
-    READ_INIT_WIDE,
-    READ_INIT_LONG,
-    READ_U64_TEN,
-    READ_U64_WIDE,
-    READ_S64_TEN,
-    READ_S64_WIDE,
-    RULE_READS
-};
-
-static const char *const RULE_READ_NAMES[RULE_READS] = {
-    "init-12", "init-wide", "init-long", "u64-ten", "u64-wide", "s64-ten",
-    "s64-wide"
-};
-
-/* The number 12 in n bytes, with the bits high in the last byte. */
-static size_t rule_twelve(uint8_t *b, size_t n, uint8_t high)
-{
-    for (size_t i = 0; i < n; i++)
-        b[i] = (uint8_t)((i ? 0 : 12) | (i + 1 < n ? 0x80 : 0));
-    b[n - 1] |= high;
-    return (n);
-}
-
-/* A number in 10 bytes: 9 bytes that the seed chooses, then the byte last. */
-static size_t rule_ten(uint8_t *b, uint64_t *x, uint8_t last)
-{
-    for (size_t i = 0; i < 9; i++)
-        b[i] = (uint8_t)(0x80 | rule_next(x) % 128);
-    b[9] = last;
-    return (10);
-}
-
-/*
-** 1 bit of the last of n bytes, past bit 31 of the number and inside its 64
-** bits, as a number reads no bit past 64.
-*/
-static uint8_t rule_high(size_t n, uint64_t *x)
-{
-    int shift = (int)(7 * (n - 1));
-    int low = shift < 32 ? 32 - shift : 0;
-    int high = shift + 6 < 63 ? 6 : 63 - shift;
-
-    return ((uint8_t)(1u << (low + (int)(rule_next(x) % (uint64_t)(high - low
-        + 1)))));
-}
-
-/* The number of a read of the kind k, at b. */
-static size_t rule_number(uint8_t *b, uint64_t *x, enum rule_read k)
-{
-    size_t n = k == READ_INIT_12 ? 1 + rule_next(x) % 5
-        : k == READ_INIT_WIDE ? 5 + rule_next(x) % 6 : 6 + rule_next(x) % 5;
-
-    if (k == READ_U64_TEN)
-        return (rule_ten(b, x, (uint8_t)(rule_next(x) % 2)));
-    if (k == READ_U64_WIDE)
-        return (rule_ten(b, x, (uint8_t)(2 + rule_next(x) % 126)));
-    if (k == READ_S64_TEN)
-        return (rule_ten(b, x, rule_next(x) % 2 ? 0x7F : 0));
-    if (k == READ_S64_WIDE)
-        return (rule_ten(b, x, (uint8_t)(1 + rule_next(x) % 126)));
-    return (rule_twelve(b, n, k == READ_INIT_WIDE ? rule_high(n, x) : 0));
-}
-
-/*
-** A module of 1 section that holds 1 item with the number of k: a global of
-** v128 (init kinds), a memory with that first size (u64 kinds), or a global
-** of i64 (s64 kinds).
-*/
-static size_t rule_read_module(uint8_t *b, uint64_t *x, enum rule_read k)
-{
-    static const uint8_t head[] = { 0, 'a', 's', 'm', 1, 0, 0, 0 };
-    bool memory = k == READ_U64_TEN || k == READ_U64_WIDE;
-    bool v128 = k <= READ_INIT_LONG;
-    size_t at = sizeof(head) + 2;
-
-    memcpy(b, head, sizeof(head));
-    b[sizeof(head)] = memory ? 5 : 6;
-    b[at++] = 1;
-    b[at++] = memory ? 0 : v128 ? 0x7B : 0x7E;
-    if (!memory) {
-        b[at++] = (uint8_t)(rule_next(x) % 2);
-        b[at++] = v128 ? 0xFD : 0x42;
-    }
-    at += rule_number(b + at, x, k);
-    memset(b + at, 0, v128 ? 16 : 0);
-    at += v128 ? 16 : 0;
-    if (!memory)
-        b[at++] = 0x0B;
-    b[sizeof(head) + 1] = (uint8_t)(at - sizeof(head) - 2);
-    return (at);
-}
-
-/* The modules of the number reads of a seed, 1 of each kind. */
-static int rule_reads(uint32_t *reach, uint64_t seed)
-{
-    uint8_t b[64];
-    char why[SCAN_REFUSED_WHY];
-    uint32_t mutables;
-    uint64_t x = seed * 0x2545F4914F6CDD1Du + 1;
-    int failed = 0;
-
-    for (int k = 0; k < RULE_READS; k++) {
-        bool valid = k == READ_INIT_12 || k == READ_U64_TEN
-            || k == READ_S64_TEN;
-        size_t len = rule_read_module(b, &x, (enum rule_read)k);
-        bool refused = scan_refused(b, len, why, &mutables);
-
-        reach[k]++;
-        if (refused == valid) {
-            printf("seed %llu: %s %s\n", (unsigned long long)seed,
-                RULE_READ_NAMES[k], refused ? why : "accepted");
-            failed = 1;
-        }
-    }
-    return (failed);
-}
-
-/* Prints the reach of the reads, and gives 1 if a kind is not reached. */
-static int rule_read_reached(const rule_input_t *in)
-{
-    int missed = 0;
-
-    for (int k = 0; k < RULE_READS; k++)
-        printf(" %s %u", RULE_READ_NAMES[k], in->reads[k]);
-    printf("\n");
-    for (int k = 0; k < RULE_READS; k++) {
-        if (!in->reads[k]) {
-            printf("the seeds did not reach %s\n", RULE_READ_NAMES[k]);
-            missed = 1;
-        }
-    }
-    return (missed);
-}
-
 static int rule_reached(const rule_input_t *in)
 {
     int missed;
@@ -436,7 +292,7 @@ static int rule_reached(const rule_input_t *in)
     printf("reach:");
     for (int k = 0; k < RULE_KINDS; k++)
         printf(" %s %u", RULE_KIND_NAMES[k], in->reach[k]);
-    missed = rule_read_reached(in);
+    missed = scan_reads_reached(in->reads);
     for (int k = 0; k < RULE_KINDS; k++) {
         if (!in->reach[k]) {
             printf("the seeds did not reach %s\n", RULE_KIND_NAMES[k]);
@@ -468,7 +324,7 @@ int main(int argc, char **argv)
     }
     while (fscanf(f, "%llu", &seed) == 1) {
         fail += rule_seed(&in, seed);
-        fail += rule_reads(in.reads, seed);
+        fail += scan_reads_seed(in.reads, seed);
         seeds++;
     }
     fclose(f);

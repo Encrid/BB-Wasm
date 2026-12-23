@@ -28,11 +28,21 @@ bool scan_name_is(const scan_name_t *name, const char *text)
     return (name->len == strlen(text) && !memcmp(name->at, text, name->len));
 }
 
-void scan_limits(scan_t *s)
+static void scan_limit(scan_t *s, bool wide)
+{
+    if (wide || SCAN_NO_MEM32_WIDE)
+        (void)scan_u64(s);
+    else
+        (void)scan_u32(s);
+}
+
+bool scan_limits(scan_t *s)
 {
     uint8_t flags = scan_byte(s);
+    bool wide = flags & SCAN_LIMITS_WIDE;
 
-    (void)scan_u64(s);
+    scan_limit(s, wide);
     if (flags & 1)
-        (void)scan_u64(s);
+        scan_limit(s, wide);
+    return (wide);
 }
