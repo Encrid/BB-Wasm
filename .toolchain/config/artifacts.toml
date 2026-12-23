@@ -48,6 +48,17 @@ sources = ["include/bridge_wasm_slice.h"]
 flags = [" || s.slice >= s.slices"]
 
 [[artifact]]
+name = "cut_scratch_room"
+kind = "cut"
+test = true
+folder = "cuts"
+sources = ["include/bridge_wasm_room.h"]
+flags = ['''
+    if (used > room || len > room - used)
+        bridge_check_failed(check);
+''']
+
+[[artifact]]
 name = "wasm-host"
 kind = "program"
 test = true
@@ -357,6 +368,17 @@ folder = "wasm"
 sources = ["tests/modules/mover.c", "tests/modules/idle.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
+
+[[artifact]]
+name = "mover-roomcut"
+kind = "wasm_module"
+test = true
+folder = "wasm"
+sources = ["tests/modules/mover.c", "tests/modules/idle.c"]
+link = ["{acc_wasm}"]
+include = ["{bridge}/include", "include", "tests/modules"]
+flags = ["-include", "cut_scratch_room.h"]
+inputs = ["{out}/cuts/cut_scratch_room.h"]
 
 [[artifact]]
 name = "reader"
