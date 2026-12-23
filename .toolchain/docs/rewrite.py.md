@@ -153,13 +153,13 @@ Most variants differ only by a `-D` that the file never reads. So `dumps` makes 
 - of `-fPIC`, `-fpic`, `-fPIE` and `-fpie`, only the flag whose macro a file of the job names, such as `__PIC__`. `-fPIE` also defines `__PIC__`;
 - no `-fvisibility=`, `-falign-functions` or `-falign-loops`, `CODE_ONLY`: they change the code that the compiler makes, and never a tree;
 - no `-I` folder, unless a file of the job names `__has_include` or `include_next`, `PROBES`;
+- each `-I`, `-isystem` and `-iquote` folder in its order, `FOLDERS`, when an `#include` finds 2 files or more;
 - the path and the SHA-256 of each file that the job includes;
 - the SHA-256 of `rewrite.py`, `OWN`: a change of the code that reads a tree makes each tree again.
 
 `reached` finds the included files by a scan of each `#include`, in the folder of the file, then in each `-I`, `-isystem` and `-iquote` folder.
-It takes each file of that name in each folder. Thus the key holds the file that the compile reads, whatever folder clang finds first.
-When a name has 2 or more files, the order of the folders tells which file clang reads. Then the key also holds the folders in the order that clang searches them: `-iquote`, then `-I`, then `-isystem`, each in the order of the command.
-Thus 2 commands with the same folders in another order get 2 keys, and 2 trees.
+It takes each file of that name in each folder. Thus the key holds the file that the compile reads, also when clang searches the folders in another order.
+When 1 name finds 2 files, the order of the folders selects the file, so the key also holds the folders in their order.
 
 The scan also follows an `#include` in a branch of `#if`, so a key can hold more files than the compile, but never fewer.
 An `#include` that is not found is a header of zig or of the system. The path of zig and the target stay in the key.
@@ -218,7 +218,6 @@ Then it writes `the trees: <done> of <trees> made` each 30 seconds, so a long ph
 | `facts(path, memo)` | Gives the bytes, the SHA-256, the names and the `pastes` of a file, read 1 time for each run. |
 | `reached(source, dirs, memo)` | Gives each file that a source includes, from `scanned`, 1 time for each source and folders. |
 | `scanned(source, dirs, memo)` | Gives each file that a source includes, by a scan of each `#include`, or `None` for an `#include` of a macro. |
-| `ambiguous(source, dirs, memo)` | Tells if a file that the source includes has a name with 2 or more files in the folders. |
 | `located_in(name, places, memo)` | Gives each file `name` in the places, and keeps the answer for the run. |
 | `used(flag, files, memo)` | Gives `named_in` 1 time for each flag and files. |
 | `named_in(flag, files, memo)` | Tells if a file of the job names the macro of a `-D` or `-U`, or can make it with `##`. |
