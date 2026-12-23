@@ -156,6 +156,7 @@ Most variants differ only by a `-D` that the file never reads. So `dumps` makes 
 - no `-fvisibility=`, `-falign-functions` or `-falign-loops`, `CODE_ONLY`: they change the code that the compiler makes, and never a tree;
 - no `-I` folder, unless a file of the job names `__has_include`, `__has_include_next`, `include_next` or `__has_embed`, `PROBES`;
 - the path and the SHA-256 of each file that the source or a forced header includes or embeds;
+- the files of each forced header, in the order of the folders, because the order decides which file clang reads;
 - each name that the scan looks for, with the paths of the files that it finds, in order, also when it finds none;
 - the SHA-256 of `rewrite.py` and of `scan.py`, `OWN`: a change of the code that reads a tree makes each tree again.
 
