@@ -2,6 +2,10 @@
 
 This file reads the immediates that name a memory, and writes the role of the memory.
 
+The offset of a load or a store is a u32 on a memory of 32 bits. On a memory of 64 bits, it is a u64.
+Bit 6 of the alignment names the memory of the load, and that memory gives the width.
+An imported memory keeps the width of its limits.
+`docs/intern/wasm_scan_names.c.md`, *The widths of the limits*, tells why the check reads as the engine reads.
 A memory of Bridge in a function marks that function as one that touches Bridge.
 
 ## Functions

@@ -8,7 +8,7 @@
 
     #include <stdint.h>
 
-constexpr int SCAN_READS = 17;
+constexpr int SCAN_READS = 22;
 
 int scan_reads_seed(uint32_t *reach, uint64_t seed);
 int scan_reads_reached(const uint32_t *reach);

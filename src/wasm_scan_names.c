@@ -41,6 +41,8 @@ bool scan_limits(scan_t *s)
     uint8_t flags = scan_byte(s);
     bool wide = flags & SCAN_LIMITS_WIDE;
 
+    if ((flags & ~SCAN_LIMITS_KNOWN) && !SCAN_NO_LIMIT_FLAGS)
+        s->bad = true;
     scan_limit(s, wide);
     if (flags & 1)
         scan_limit(s, wide);

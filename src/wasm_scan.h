@@ -42,6 +42,12 @@
     #if defined(SCAN_CUT_MEMARG32_WIDE) && !defined(TEST_BUILD)
         #error "SCAN_CUT_MEMARG32_WIDE is a cut of a test build only"
     #endif
+    #if defined(SCAN_CUT_BLOCK_NEG) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_BLOCK_NEG is a cut of a test build only"
+    #endif
+    #if defined(SCAN_CUT_LIMIT_FLAGS) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_LIMIT_FLAGS is a cut of a test build only"
+    #endif
 
     #include <stddef.h>
     #include <stdint.h>
@@ -106,9 +112,20 @@ constexpr bool SCAN_NO_MEMARG32_WIDE = true;
     #else
 constexpr bool SCAN_NO_MEMARG32_WIDE = false;
     #endif
+    #ifdef SCAN_CUT_BLOCK_NEG
+constexpr bool SCAN_NO_BLOCK_NEG = true;
+    #else
+constexpr bool SCAN_NO_BLOCK_NEG = false;
+    #endif
+    #ifdef SCAN_CUT_LIMIT_FLAGS
+constexpr bool SCAN_NO_LIMIT_FLAGS = true;
+    #else
+constexpr bool SCAN_NO_LIMIT_FLAGS = false;
+    #endif
 
 constexpr uint32_t SCAN_MEMORIES = 16;
 constexpr uint8_t SCAN_LIMITS_WIDE = 0x04;
+constexpr uint8_t SCAN_LIMITS_KNOWN = 0x07;
 constexpr uint32_t SCAN_SHIFT_U32 = 35;
 constexpr uint32_t SCAN_SHIFT_TEN = 70;
 constexpr uint32_t SCAN_FUNCTIONS = 65'536;
