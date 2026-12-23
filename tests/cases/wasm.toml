@@ -639,6 +639,13 @@ claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] 
 false = { run = ["{out}/wasm-settings-rules-cut-flag_field{exe}", "{seeds}"] }
 
 [[case]]
+name = "each source-cut variant compiles the sources of its artifact, less exactly the files that its cuts replace, plus its cuts"
+process = "command"
+run = ["{python}", "{root}/tests/build/cut_sources.py", "{root}"]
+claims = { status = 0, has = ["the cut-source rule held for"], lacks = ["FAILED"] }
+false = { run = ["{python}", "{root}/tests/build/cut_sources.py", "{root}", "src/wasm_holder.c"] }
+
+[[case]]
 name = "each cut switch with no TEST_BUILD stops the build at its guard"
 process = "status"
 run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_unguarded.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
