@@ -539,6 +539,14 @@ claims = { status = 0, matches = ["scan_closed: [0-9]+ seeds, 0 fail"] }
 false = { run = ["{out}/wasm-scan-rules-cut-number{exe}", "{seeds}"] }
 
 [[case]]
+name = "scan_globals-each-v128-value-with-its-opcode-past-32-bits-refused-and-each-in-32-bits-loaded"
+process = "command"
+run = ["{out}/wasm-scan-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["scan_closed: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-scan-rules-cut-init-sub{exe}", "{seeds}"] }
+
+[[case]]
 name = "acc-each-accessor-and-column-call-outside-its-grant-or-range-traps-and-writes-nothing-and-each-call-inside-runs"
 run = ["{out}/wasm-grants-rules{exe}", "{root}/src/bridge_wasm.wat", "{seeds}"]
 seeds = [1, 2, 3, 4, 5, 6, 7, 8]
@@ -649,7 +657,7 @@ false = { run = ["{python}", "{root}/tests/build/cut_sources.py", "{root}", "src
 name = "each cut switch with no TEST_BUILD stops the build at its guard"
 process = "status"
 run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_unguarded.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"]
-claims = { status = 1, has = ["WASM_CUT_NO_RESTORE is a cut of a test build only", "WASM_CUT_NO_LOWER is a cut of a test build only", "WASM_CUT_STACK_OLD is a cut of a test build only", "WASM_CUT_SAVE_ONCE is a cut of a test build only", "WASM_CUT_SETTING_KEY_TEXT is a cut of a test build only", "WASM_CUT_SETTING_KIND is a cut of a test build only", "WASM_CUT_SETTING_RANGE is a cut of a test build only", "WASM_CUT_SETTING_STACK_LEAST is a cut of a test build only", "WASM_CUT_SETTING_EDGE is a cut of a test build only", "WASM_CUT_SETTING_LEVEL is a cut of a test build only", "WASM_CUT_SETTING_UNSET_TEXT is a cut of a test build only", "WASM_CUT_SETTING_FLAG_FIELD is a cut of a test build only", "WASM_CUT_HEADER_SIZE is a cut of a test build only", "SCAN_CUT_VERSION is a cut of a test build only", "SCAN_CUT_SHORT is a cut of a test build only", "SCAN_CUT_SKIP is a cut of a test build only", "SCAN_CUT_NUMBER is a cut of a test build only", "BRIDGE_GIVEN_CUT_NONE is a cut of a test build only", "BRIDGE_GIVEN_CUT_TEXT is a cut of a test build only", "BRIDGE_GIVEN_CUT_LIST is a cut of a test build only", "BRIDGE_GIVEN_CUT_EMPTY is a cut of a test build only", "BRIDGE_GIVEN_CUT_ITEM is a cut of a test build only"] }
+claims = { status = 1, has = ["WASM_CUT_NO_RESTORE is a cut of a test build only", "WASM_CUT_NO_LOWER is a cut of a test build only", "WASM_CUT_STACK_OLD is a cut of a test build only", "WASM_CUT_SAVE_ONCE is a cut of a test build only", "WASM_CUT_SETTING_KEY_TEXT is a cut of a test build only", "WASM_CUT_SETTING_KIND is a cut of a test build only", "WASM_CUT_SETTING_RANGE is a cut of a test build only", "WASM_CUT_SETTING_STACK_LEAST is a cut of a test build only", "WASM_CUT_SETTING_EDGE is a cut of a test build only", "WASM_CUT_SETTING_LEVEL is a cut of a test build only", "WASM_CUT_SETTING_UNSET_TEXT is a cut of a test build only", "WASM_CUT_SETTING_FLAG_FIELD is a cut of a test build only", "WASM_CUT_HEADER_SIZE is a cut of a test build only", "SCAN_CUT_VERSION is a cut of a test build only", "SCAN_CUT_SHORT is a cut of a test build only", "SCAN_CUT_SKIP is a cut of a test build only", "SCAN_CUT_NUMBER is a cut of a test build only", "BRIDGE_GIVEN_CUT_NONE is a cut of a test build only", "BRIDGE_GIVEN_CUT_TEXT is a cut of a test build only", "BRIDGE_GIVEN_CUT_LIST is a cut of a test build only", "BRIDGE_GIVEN_CUT_EMPTY is a cut of a test build only", "BRIDGE_GIVEN_CUT_ITEM is a cut of a test build only", "SCAN_CUT_INIT_SUB is a cut of a test build only"] }
 false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/cut_guarded.c", "{root}/src", "{root}/include", "{bridge}/include", "{bridge_os}/include", "{wasmtime}/include"] }
 
 [[case]]

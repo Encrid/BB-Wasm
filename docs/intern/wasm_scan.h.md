@@ -17,7 +17,7 @@ A kind tells which immediates an opcode has, so the walk knows how to read them.
 
 ## The cuts
 
-The cuts work as `docs/intern/wasm_stack.c.md`, *The cuts*, states, with 4 defines of this header.
+The cuts work as `docs/intern/wasm_stack.c.md`, *The cuts*, states, with 5 defines of this header.
 The program `wasm-scan-rules-cut-<cut>` compiles `tests/cuts/wasm_scan_cut_<cut>.c` in place of the file of the cut, and a rule case of `tests/rules/scan_closed.c` runs it as its false:
 
 | Define | Constant | File | Cut |
@@ -26,5 +26,6 @@ The program `wasm-scan-rules-cut-<cut>` compiles `tests/cuts/wasm_scan_cut_<cut>
 | `SCAN_CUT_SHORT` | `SCAN_NO_SHORT` | `src/wasm_scan_module.c` | No check that the module holds the 8 bytes of the header. |
 | `SCAN_CUT_SKIP` | `SCAN_NO_SKIP_END` | `src/wasm_scan_read.c` | A skip past the end is not a fault. |
 | `SCAN_CUT_NUMBER` | `SCAN_NO_NUMBER_END` | `src/wasm_scan_read.c` | A number reads past the end of the module. |
+| `SCAN_CUT_INIT_SUB` | `SCAN_NO_SUB_KEEP` | `src/wasm_scan_globals.c` | The read of the opcode after `0xFD` in the value of a global writes over the bad mark of that read. |
 
 A number that ends past the cut changes no answer, as a later check refuses the module. So the rule puts each copy just before a page that no read may reach, and a read past the cut faults there. The rule catches the fault and fails.
