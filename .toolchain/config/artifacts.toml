@@ -40,14 +40,6 @@ flags = ["{hidden}", "{quiet}", "{system_defines}", "{wasmtime_link}", "{system_
 inputs = ["{out}/rowcut/acc.wasm"]
 
 [[artifact]]
-name = "cut_slice"
-kind = "cut"
-test = true
-folder = "cuts"
-sources = ["include/bridge_wasm_slice.h"]
-flags = [" || s.slice >= s.slices"]
-
-[[artifact]]
 name = "wasm-host"
 kind = "program"
 test = true
@@ -1721,17 +1713,7 @@ folder = "wasm"
 sources = ["tests/modules/twin_rows.c"]
 link = ["{acc_wasm}"]
 include = ["{bridge}/include", "include", "tests/modules"]
-
-[[artifact]]
-name = "twin-rows-blind"
-kind = "wasm_module"
-test = true
-folder = "wasm"
-sources = ["tests/modules/twin_rows.c"]
-link = ["{acc_wasm}"]
-include = ["{bridge}/include", "include", "tests/modules"]
-flags = ["-include", "cut_slice.h"]
-inputs = ["{out}/cuts/cut_slice.h"]
+variants = [{ name = "twin-rows-blind", defines = ["BB_WASM_TEST_BUILD=1", "BRIDGE_SLICE_CUT_PAST=1"] }]
 
 [[artifact]]
 name = "twin-walk"

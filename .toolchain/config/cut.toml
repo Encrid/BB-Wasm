@@ -1,5 +1,0 @@
-[kinds.cut]
-output = "{name}.h"
-steps = [
-    { run = ["{python}", "{root}/tests/cut.py", "{sources}", "{output}", "{flags}"] },
-]
