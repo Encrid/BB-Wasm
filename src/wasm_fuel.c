@@ -12,9 +12,9 @@ void wasm_take_fuel(backend_instance_t *i, wasm_around_t *a)
     uint64_t own = i->work;
 
     i->work = WASM_FUEL;
-    while (o && !(o->i->m->kind & WASM_METERED) && !WASM_NO_PAYER)
-        o = o->around;
-    a->payer = metered && o && (o->i->m->kind & WASM_METERED) ? o : nullptr;
+    while (o && !(o->i->m->kind & WASM_METERED))
+        o = WASM_NO_PAYER ? nullptr : o->around;
+    a->payer = metered ? o : nullptr;
     if (a->payer)
         wasm_drop(wasmtime_context_get_fuel(o->i->ctx, &a->fuel));
     if (a->payer && a->fuel < own && !WASM_NO_FUEL_MIN)
@@ -49,14 +49,26 @@ void wasm_set_deadline(backend_instance_t *i, uint64_t until)
         wasmtime_context_set_epoch_deadline(i->ctx, 0);
 }
 
+void wasm_arm_deadline(backend_instance_t *i, const wasm_around_t *a)
+{
+    if (!(i->m->kind & WASM_INTERRUPTIBLE))
+        return;
+    if (a->around)
+        wasm_set_deadline(i, a->until);
+    else {
+        i->until = a->until;
+        wasmtime_context_set_epoch_deadline(i->ctx, a->until ? 1 : WASM_FAR);
+    }
+}
+
 wasmtime_error_t *wasm_on_epoch([[maybe_unused]] wasmtime_context_t *ctx,
     void *data, uint64_t *delta, wasmtime_update_deadline_kind_t *kind)
 {
     const backend_instance_t *i = data;
 
     *kind = WASMTIME_UPDATE_DEADLINE_CONTINUE;
-    *delta = i->until ? 1 : WASM_FAR;
-    if (WASM_ANY_EPOCH || (i->until && os_get_now() >= i->until))
+    *delta = 1;
+    if (WASM_ANY_EPOCH || os_get_now() >= i->until)
         return (wasmtime_error_new("wasm trap: interrupt"));
     return (nullptr);
 }

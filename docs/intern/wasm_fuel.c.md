@@ -24,18 +24,20 @@ A call of a module that is not metered has no payer, so it gives no fuel back. T
 
 `wasm_set_deadline` sets the deadline 1 tick ahead for a call with an end, else `WASM_FAR`.
 If that end is past, it sets the deadline 0 ticks ahead, so the call stops at its next check.
-The watchdog adds no second tick for a call that it stopped once.
 It sets the deadline of 1 tick first and reads the time after, so it never loses a tick between the two.
 
-`wasm_set_deadline` serves a call inside another call, and the end of such a call. `wasm_arm` sets the deadline of an outer call.
-Each sets `until` of the instance: the end of its latest call.
+`wasm_arm_deadline` sets the deadline at the start of a call, under the lock of the chain. It calls `wasm_set_deadline` for a call inside another call.
+For an outer call, it sets the deadline with 1 call of `wasmtime_context_set_epoch_deadline`, and reads no time: `docs/intern/wasm_engine.c.md`.
+Each sets `until` of the instance: the end of its latest call. With no end, the deadline is `WASM_FAR`, so the callback never runs.
 
 ## A tick
 
 A tick of the watchdog is for the whole engine, so every timed store of that engine sees it.
 `open_store` gives each store of an interruptible module the callback `wasm_on_epoch`.
-The callback stops the call with `wasm trap: interrupt` only if `until` of its instance is past.
-Else the store goes on to the next tick.
+The callback stops the call only if `until` of its instance is past. Else the store goes on to the next tick.
+
+It stops the call with an error, not a trap, whose text is `wasm trap: interrupt`. `wasm_fail` takes the text after the last `wasm trap: `, so the message is the same as for a trap of the epoch.
+`run` mends the stack after an error as after a trap: `docs/intern/wasm_stack.c.md`.
 Thus a tick for a call of another thread, or of another instance, does not stop a call before its own end.
 
 ## The cuts
@@ -48,7 +50,7 @@ The nest rule shows each such fault.
 | `WASM_CUT_NO_FUEL_BACK` | `bridge_wasm_cut_fuel` | The fuel of the call around it: each call ends with `WASM_FUEL`. |
 | `WASM_CUT_NO_FUEL_MIN` | `bridge_wasm_cut_fuel_min` | The smaller work: a call has its own limit only. |
 | `WASM_CUT_NO_CHARGE` | `bridge_wasm_cut_charge` | The pay: the call around it gets its fuel back whole. |
-| `WASM_CUT_NO_PAYER` | `bridge_wasm_cut_payer` | The walk to the payer: only the call just around it can pay. |
+| `WASM_CUT_NO_PAYER` | `bridge_wasm_cut_payer` | The walk to the payer: only the call just around it can pay, if it is metered. |
 | `WASM_CUT_ANY_EPOCH` | `bridge_wasm_cut_epoch` | The end in the callback: each tick stops each store that it reaches. |
 
 ## Functions
@@ -58,4 +60,5 @@ The nest rule shows each such fault.
 | `wasm_take_fuel` | Gives a call the smaller of its own limit and the fuel of its payer. |
 | `wasm_give_fuel` | Gives the payer its fuel, less what the call spent. |
 | `wasm_set_deadline` | Sets the epoch deadline of an instance by the end of its call. |
+| `wasm_arm_deadline` | Sets the epoch deadline of a call at its start. |
 | `wasm_on_epoch` | Stops a store at a tick only if its call is past its end. |

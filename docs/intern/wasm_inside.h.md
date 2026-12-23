@@ -17,15 +17,17 @@ It pulls in wasmtime, sets the constants, numbers the engine kinds and the setti
 ## The structs
 
 `wasm_settings_t` holds the values of the settings of the backend.
-`backend` holds the four engines, the watchdog, the wake event, the lock, the armed call, the block being adopted, and the settings.
+`backend` holds the four engines, the watchdog, the wake event and the lock.
+It also holds the watch, the chain of the running calls, the block being adopted, and the settings.
 `backend_memory`, `backend_module`, `backend_instance` and `backend_func` hold an adopted block, a compiled module, a live instance, and a kept function.
 A module keeps its import list and its export list, an instance keeps its bounds, and a kept function keeps the name of its export.
 `wasm_own_t` and `wasm_offered_t` hold a module's own memory and a wrapped host function.
 
 `wasm_around_t` is a running call on the chain of the backend.
-It holds its instance, its thread, its number and end for the watchdog, and the fuel it got.
-It also holds the fuel of the call around it at its start, the next call on the chain, and the call around it.
-The backend keeps the chain, and an instance keeps the fuel of its next call.
+It holds its instance, its thread, its end, if it is timed, and if the watchdog ticked it.
+It also holds the fuel it got, its payer and the fuel of the payer at its start.
+Last, it holds the next call on the chain and the call around it.
+The backend keeps the chain. An instance keeps the limits of its next call, and `until`, the end of its latest call, for `wasm_on_epoch`.
 
 ## Functions
 
@@ -42,6 +44,8 @@ The backend keeps the chain, and an instance keeps the fuel of its next call.
 | `wasm_takes_memories` | Declared here, given by `docs/intern/wasm_header.c.md`. |
 | `wasm_arm` and `wasm_disarm` | Declared here, given by `docs/intern/wasm_around.c.md`. |
 | `wasm_take_fuel`, `wasm_give_fuel` and `wasm_set_deadline` | Declared here, given by `docs/intern/wasm_fuel.c.md`. |
+| `wasm_arm_deadline` and `wasm_on_epoch` | Declared here, given by `docs/intern/wasm_fuel.c.md`. |
+| `wasm_pick_watch` | Declared here, given by `docs/intern/wasm_watch.c.md`. |
 | `wasm_keep_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
 | `wasm_save_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
 | `wasm_mend_stack` | Declared here, given by `docs/intern/wasm_stack.c.md`. |
