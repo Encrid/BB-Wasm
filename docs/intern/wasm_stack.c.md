@@ -52,7 +52,7 @@ The cases of the cuts keep 4 conditions:
 
 1. The shipped build has no variable of a cut, as above.
 2. The setting `cut` refuses a name that is no cut. A row of `tests/cases/wasm.toml` checks it, and its false chooses a known cut.
-3. The false of each case of a cut names its line `cut: <name>` in `refused`. `[test] refusal` of `.toolchain/project.toml` makes each line `cut: ` a refusal, and each text `knows no cut` too. A line of a cut that no false names fails the case. Thus a false of a wrong cut, or of a name that is no cut, fails only by a refusal. A cut that changes nothing keeps the claim, and its false fails `--break`.
+3. The false of each case of a cut names its line `cut: <name>` in `refused`. `[test] refusal` of `.toolchain/project.toml` makes each line `cut: ` a refusal, and each text `knows no cut` too. A line `no case ` is a refusal too, so an input that names no scenario fails. A line of a cut that no false names fails the case. Thus a false of a wrong cut, or of a name that is no cut, fails only by a refusal. A cut that changes nothing keeps the claim, and its false fails `--break`.
 4. 1 case runs `bridge_wasm_cut` with no cut on a sample of the true rows of the backend rules. Thus the cut build with no cut acts as the clean build.
 
 `test` does not need the line `cut: <name>` in the output of a false, so a rule over the case files keeps condition 3: `tests/build/cut_falses.py`.
