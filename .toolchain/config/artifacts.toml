@@ -2125,6 +2125,17 @@ flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
 link = ["{bridge}/bridge.a", "{bridge_os}/os.a"]
 
 [[artifact]]
+name = "wasm-around-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/around_rules.c", "src/wasm_around.c"]
+include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+defines = ["os_mutex_lock=around_lock", "os_mutex_unlock=around_unlock", "os_get_now=around_now"]
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge_os}/os.a"]
+variants = [{ name = "wasm-around-rules-cut", sources = ["tests/rules/around_rules.c", "src/wasm_around.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1", "os_mutex_lock=around_lock", "os_mutex_unlock=around_unlock", "os_get_now=around_now"] }]
+
+[[artifact]]
 name = "wasm-own-rules"
 kind = "program"
 test = true

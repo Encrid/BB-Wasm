@@ -72,6 +72,15 @@
     #if defined(WASM_CUT_OWN_THREAD) && !defined(TEST_BUILD)
         #error "WASM_CUT_OWN_THREAD is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_FIRST_OFF) && !defined(TEST_BUILD)
+        #error "WASM_CUT_FIRST_OFF is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_ANY_BACKEND) && !defined(TEST_BUILD)
+        #error "WASM_CUT_ANY_BACKEND is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_LOCK_ALL) && !defined(TEST_BUILD)
+        #error "WASM_CUT_LOCK_ALL is a cut of a test build only"
+    #endif
     #if defined(WASM_CUT_NO_REASON) && !defined(TEST_BUILD)
         #error "WASM_CUT_NO_REASON is a cut of a test build only"
     #endif
@@ -443,6 +452,27 @@ constexpr bool WASM_OWN_THREAD = true;
 extern bool WASM_OWN_THREAD;
     #else
 constexpr bool WASM_OWN_THREAD = false;
+    #endif
+    #ifdef WASM_CUT_FIRST_OFF
+constexpr bool WASM_FIRST_OFF = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_FIRST_OFF;
+    #else
+constexpr bool WASM_FIRST_OFF = false;
+    #endif
+    #ifdef WASM_CUT_ANY_BACKEND
+constexpr bool WASM_ANY_BACKEND = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ANY_BACKEND;
+    #else
+constexpr bool WASM_ANY_BACKEND = false;
+    #endif
+    #ifdef WASM_CUT_LOCK_ALL
+constexpr bool WASM_LOCK_ALL = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_LOCK_ALL;
+    #else
+constexpr bool WASM_LOCK_ALL = false;
     #endif
     #ifdef WASM_CUT_NO_REASON
 constexpr bool WASM_NO_CHECK_TEXT = true;
