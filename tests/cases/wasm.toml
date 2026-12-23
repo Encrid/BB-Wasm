@@ -232,7 +232,6 @@ rows = [
     { name = "BRIDGE_DECLARE-an-enum-and-a-bitmask", in = "BRIDGE_DECLARE-an-enum-and-a-bitmask", claims = { matches = ["read: body 2 2.*read: more 3 4.*alive"] }, false = "BRIDGE_ENUM-undeclared-field-type-refused" },
     { name = "BRIDGE_COMPONENT-declared-by-two-modules", in = "BRIDGE_COMPONENT-declared-by-two-modules", claims = { matches = ["sum 250500 0.*moved 2 1000.*sum 251000 0.*sum 251500 0.*alive"] }, false = "bridge_get_span_count-two-tables-matched" },
     { name = "BRIDGE_ADD_SYSTEM-registered-and-run", in = "BRIDGE_ADD_SYSTEM-registered-and-run", claims = { matches = ["sum 250500 0.*moved 2 1000.*sum 251000 0.*sum 251500 0.*alive"] }, false = "bridge_get_span_count-two-tables-matched" },
-    { name = "backend_create-a-setting-refused", in = "backend_create-a-setting-refused", claims = { matches = ["backend 'wasm' would not start: it knows no setting 'cache'.*bridge_create refused.*alive"] }, false = "backend_create-no-setting-refused" },
     { name = "BRIDGE_OBSERVER-registered-and-told", in = "BRIDGE_OBSERVER-registered-and-told", claims = { matches = ["b1 game:chain@0.1.0/got_a: hop A.*alive"], lacks = ["hop A.*hop A"] }, false = "BRIDGE_OBSERVER-not-told-without-a-frame" },
     { name = "BRIDGE_ATTACH-the-value-travels-with-it", in = "BRIDGE_ATTACH-the-value-travels-with-it", claims = { matches = ["sum 250500 0.*alive"] }, false = "bridge_get_span_count-two-tables-matched" },
     { name = "BRIDGE_GET-a-field-read", in = "BRIDGE_GET-a-field-read", claims = { matches = ["sum 250500 0.*alive"] }, false = "bridge_get_span_count-two-tables-matched" },
@@ -283,10 +282,6 @@ rows = [
     { name = "scan_walk-each-kind-of-instruction-loaded", in = "scan_walk-each-kind-of-instruction-loaded", claims = { matches = ["test:kinds@0.1.0: loaded.*alive"] }, false = "scan_memory-a-fill-of-shared-refused" },
     { name = "scan_memory-a-fill-of-shared-refused", in = "scan_memory-a-fill-of-shared-refused", claims = { matches = ["module 'test:fillshared@0.1.0' did not load: the module is refused: its function 0 reaches a memory of Bridge outside the accessors.*alive"] }, false = "scan_walk-each-kind-of-instruction-loaded" },
     { name = "scan_refuse-the-first-of-two-reasons-refused", in = "scan_refuse-the-first-of-two-reasons-refused", claims = { matches = ["module 'test:twice@0.1.0' did not load: the module is refused: it exports the memory 0 of Bridge.*alive"] }, false = "scan_refused-a-data-segment-on-shared-refused" },
-    { name = "scan_read-4-bytes-refused", in = "scan_read-4-bytes-refused", claims = { matches = ["module 'test:ok@0.1.0' did not load: the module is refused: the check cannot read it.*alive"] }, false = "scan_s64-a-number-of-10-bytes-loaded" },
-    { name = "scan_read-a-version-2-refused", in = "scan_read-a-version-2-refused", claims = { matches = ["module 'test:ok@0.1.0' did not load: the module is refused: the check cannot read it.*alive"] }, false = "scan_s64-a-number-of-10-bytes-loaded" },
-    { name = "scan_read-a-section-past-the-end-refused", in = "scan_read-a-section-past-the-end-refused", claims = { matches = ["module 'test:ok@0.1.0' did not load: the module is refused: the check cannot read it.*alive"] }, false = "scan_s64-a-number-of-10-bytes-loaded" },
-    { name = "scan_u64-a-number-past-the-end-refused", in = "scan_u64-a-number-past-the-end-refused", claims = { matches = ["module 'test:ok@0.1.0' did not load: the module is refused: the check cannot read it.*alive"] }, false = "scan_s64-a-number-of-10-bytes-loaded" },
     { name = "scan_u64-a-number-of-11-bytes-refused", in = "scan_u64-a-number-of-11-bytes-refused", claims = { matches = ["module 'test:ok@0.1.0' did not load: the module is refused: the check cannot read it.*alive"] }, false = "scan_s64-a-number-of-10-bytes-loaded" },
     { name = "scan_u32-a-number-past-32-bits-refused", in = "scan_u32-a-number-past-32-bits-refused", claims = { matches = ["module 'test:ok@0.1.0' did not load: the module is refused: the check cannot read it.*alive"] }, false = "scan_s64-a-number-of-10-bytes-loaded" },
     { name = "scan_functions-a-section-with-no-count-refused", in = "scan_functions-a-section-with-no-count-refused", claims = { matches = ["module 'test:ok@0.1.0' did not load: the module is refused: the check cannot read it.*alive"] }, false = "scan_s64-a-number-of-10-bytes-loaded" },
@@ -362,12 +357,9 @@ rows = [
     { name = "BRIDGE_FAIL-refused-before-it-exists-stops-nothing", in = "BRIDGE_FAIL-refused-before-it-exists-stops-nothing", claims = { matches = ["module 'test:ok@0\\.1\\.0' is refused: no backend named 'native'.*test:image@0\\.1\\.0: loaded.*alive"], lacks = ["has stopped"] }, false = "BRIDGE_FAIL-a-loaded-module-stops-nothing" },
     { name = "simd-the-sum-of-a-vectorized-loop", in = "simd-the-sum-of-a-vectorized-loop", claims = { matches = ["test:vector@0\\.1\\.0/add: sum 523776 1024.*alive"] }, false = "simd-a-shorter-vectorized-loop-runs" },
     { name = "isolate.slot-out-of-range-trapped", in = "isolate.slot-out-of-range-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
-    { name = "isolate.row-out-of-range-trapped", in = "isolate.row-out-of-range-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
     { name = "isolate.who-at-the-row-count-trapped", in = "isolate.who-at-the-row-count-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
     { name = "isolate.toggle-at-the-row-count-trapped", in = "isolate.toggle-at-the-row-count-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
     { name = "isolate.rows-past-the-tables-trapped", in = "isolate.rows-past-the-tables-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
-    { name = "isolate.field-out-of-the-cell-trapped", in = "isolate.field-out-of-the-cell-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
-    { name = "isolate.store-to-a-read-only-column-trapped", in = "isolate.store-to-a-read-only-column-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
     { name = "isolate.forge-the-capability-table-trapped", in = "isolate.forge-the-capability-table-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
     { name = "isolate.sparse-id-out-of-range-trapped", in = "isolate.sparse-id-out-of-range-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
     { name = "isolate.direct-id-out-of-range-trapped", in = "isolate.direct-id-out-of-range-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.a-valid-access-is-allowed" },
@@ -415,25 +407,16 @@ rows = [
     { name = "isolate.private-store-across-the-table-trapped", in = "isolate.private-store-across-the-table-trapped", claims = { matches = ["game:breach@0\\.1\\.0/breach: system 'breach' failed: trapped: wasm .unreachable. instruction executed.*alive"] }, false = "isolate.private-store-below-the-table-taken" },
     { name = "isolate.private-store-below-the-table-taken", in = "isolate.private-store-below-the-table-taken", claims = { matches = ["game:breach@0\\.1\\.0/breach: below 4 0.*alive"], lacks = ["trapped"] }, false = "isolate.private-store-across-the-table-trapped" },
     { name = "backend.opt_level-unset-refused", in = "backend.opt_level-unset-refused", claims = { matches = ["backend 'wasm' would not start: opt_level is unset.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
-    { name = "backend.reservation-text-refused", in = "backend.reservation-text-refused", claims = { matches = ["backend 'wasm' would not start: reservation must be an integer.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
-    { name = "backend.reservation-negative-refused", in = "backend.reservation-negative-refused", claims = { matches = ["backend 'wasm' would not start: reservation is -1 bytes, and it must be 0 or more.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
     { name = "backend.reservation-zero-taken", in = "backend.reservation-zero-taken", claims = { matches = ["test:deep@0\\.1\\.0: loaded.*alive"], lacks = ["would not start"] }, false = "backend.reservation-negative-before-a-load-refused" },
-    { name = "backend.guard-negative-refused", in = "backend.guard-negative-refused", claims = { matches = ["backend 'wasm' would not start: guard is -1 bytes, and it must be 0 or more.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
     { name = "backend.guard-zero-loaded", in = "backend.guard-zero-loaded", claims = { matches = ["test:ok@0\\.1\\.0: loaded.*alive"], lacks = ["would not start"] }, false = "backend.guard-negative-refused" },
-    { name = "backend.max_wasm_stack-zero-refused", in = "backend.max_wasm_stack-zero-refused", claims = { matches = ["backend 'wasm' would not start: max_wasm_stack is 0 bytes, and it must be 1 or more.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
     { name = "backend.max_wasm_stack-one-byte-traps", in = "backend.max_wasm_stack-one-byte-traps", claims = { matches = ["module 'test:ok@0\\.1\\.0' did not load: its init trapped: call stack exhausted.*alive"] }, false = "backend.max_wasm_stack-above-the-async-stack-loaded" },
     { name = "backend.max_wasm_stack-above-the-async-stack-loaded", in = "backend.max_wasm_stack-above-the-async-stack-loaded", claims = { matches = ["test:ok@0\\.1\\.0: loaded.*alive"], lacks = ["would not start"] }, false = "backend.max_wasm_stack-one-byte-traps" },
-    { name = "backend.stack_margin-negative-refused", in = "backend.stack_margin-negative-refused", claims = { matches = ["backend 'wasm' would not start: stack_margin is -1 bytes, and it must be 0 or more.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
     { name = "backend.stack_margin-zero-loaded", in = "backend.stack_margin-zero-loaded", claims = { matches = ["test:ok@0\\.1\\.0: loaded.*alive"], lacks = ["would not start"] }, false = "backend.stack_margin-negative-refused" },
-    { name = "backend.watchdog_stack-negative-refused", in = "backend.watchdog_stack-negative-refused", claims = { matches = ["backend 'wasm' would not start: watchdog_stack is -1 bytes, and it must be 0 or more.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
     { name = "backend.watchdog_stack-zero-stops-a-spinning-init", in = "backend.watchdog_stack-zero-stops-a-spinning-init", claims = { matches = ["module 'test:spin@0\\.1\\.0' did not load: its init trapped: interrupt.*alive"] }, false = "backend.watchdog_stack-zero-an-init-that-returns-loaded" },
     { name = "backend.watchdog_stack-too-large-for-a-thread-refused", in = "backend.watchdog_stack-too-large-for-a-thread-refused", claims = { matches = ["backend 'wasm' would not start: the operating system gave no event, mutex or thread to the watchdog.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
-    { name = "backend.opt_level-integer-refused", in = "backend.opt_level-integer-refused", claims = { matches = ["backend 'wasm' would not start: opt_level must be a text.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
-    { name = "backend.opt_level-unknown-refused", in = "backend.opt_level-unknown-refused", claims = { matches = ["backend 'wasm' would not start: opt_level is 'fast', and it can be none, speed or speed_and_size.*bridge_create refused.*alive"] }, false = "backend.opt_level-none-loaded" },
     { name = "backend.opt_level-none-loaded", in = "backend.opt_level-none-loaded", claims = { matches = ["test:ok@0\\.1\\.0: loaded.*alive"], lacks = ["would not start"] }, false = "backend.opt_level-unknown-refused" },
     { name = "backend.opt_level-speed_and_size-loaded", in = "backend.opt_level-speed_and_size-loaded", claims = { matches = ["test:ok@0\\.1\\.0: loaded.*alive"], lacks = ["would not start"] }, false = "backend.opt_level-unknown-refused" },
     { name = "backend.parallel_compilation-on-loaded", in = "backend.parallel_compilation-on-loaded", claims = { matches = ["test:ok@0\\.1\\.0: loaded.*alive"], lacks = ["would not start"] }, false = "backend.parallel_compilation-integer-refused" },
-    { name = "backend.parallel_compilation-integer-refused", in = "backend.parallel_compilation-integer-refused", claims = { matches = ["backend 'wasm' would not start: parallel_compilation must be a flag.*bridge_create refused.*alive"] }, false = "bridge_load-loaded" },
     { name = "backend.reservation-growth-past-it-refused", in = "backend.reservation-growth-past-it-refused", claims = { matches = ["module 'test:grow@0\\.1\\.0' did not load: its init answered 7.*alive"] }, false = "backend.reservation-growth-inside-it-loaded" },
     { name = "backend.reservation-growth-inside-it-loaded", in = "backend.reservation-growth-inside-it-loaded", claims = { matches = ["test:grow@0\\.1\\.0: loaded.*alive"], lacks = ["did not load"] }, false = "backend.reservation-growth-past-it-refused" },
     { name = "backend.reservation-a-memory-that-starts-past-it-refused", in = "backend.reservation-a-memory-that-starts-past-it-refused", claims = { matches = ["module 'test:big@0\\.1\\.0' did not load: its init made no instance: no room for a module's own memory: it starts past the reservation, or the address space is full.*alive"] }, false = "backend.reservation-a-memory-that-starts-inside-it-loaded" },
@@ -860,3 +843,27 @@ process = "status"
 run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/log_pointer.c", "{root}/include", "{bridge}/include"]
 claims = { status = 1, has = ["log_pointer.c:10:5: error: array size is negative"] }
 false = { run = ["{python}", "{root}/tools/compile_one.py", "{root}/tests/refused/name_literal.c", "{root}/include", "{bridge}/include"] }
+
+[[case]]
+name = "scan_refused-each-copy-of-a-valid-module-cut-inside-a-section-or-with-a-changed-version-refused"
+process = "command"
+run = ["{out}/wasm-scan-rules{exe}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["scan_closed: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-scan-rules{exe}", "{seeds}", "--wrong"] }
+
+[[case]]
+name = "acc-each-accessor-call-outside-its-grant-or-range-traps-and-writes-nothing-and-each-call-inside-gives-the-plain-read"
+process = "command"
+run = ["{out}/wasm-grants-rules{exe}", "{root}/src/bridge_wasm.wat", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-grants-rules{exe}", "{root}/src/bridge_wasm.wat", "{seeds}", "mutant"] }
+
+[[case]]
+name = "backend-each-valid-set-of-settings-reaches-its-fields-and-each-fault-gives-its-exact-text"
+process = "command"
+run = ["{out}/wasm-settings-rules{exe}", "rule", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["the backend settings: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-settings-rules{exe}", "wrong-edge", "{seeds}"] }
