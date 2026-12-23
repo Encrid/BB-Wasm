@@ -319,7 +319,7 @@ static bool acc_open(void)
 
     if (!scan_read(&acc.m, b, len) || acc.m.memories != 3
         || acc.m.roles[0] != SCAN_SHARED || acc.m.roles[1] != SCAN_PRIVATE
-        || acc.m.roles[2] != SCAN_OWN || acc.m.imported)
+        || acc.m.roles[2] != SCAN_OWN || acc.m.imported != 1 || acc.m.fail)
         return (false);
     p = find_section(b, len, 7, &size);
     if (!p)
@@ -335,7 +335,7 @@ static bool acc_open(void)
 
         p += n;
         kind = *p++;
-        index = read_u32(&p, end);
+        index = read_u32(&p, end) - acc.m.imported;
         if (kind || !named || index >= acc.m.defined
             || acc.root_count == MOST_ROOTS)
             continue;
@@ -453,6 +453,7 @@ static void make_model(model_t *d, uint64_t *x, enum shape s)
         add_memory(d, ROLE_PRIVATE);
         add_memory(d, ROLE_MAIN);
         d->imported = 3;
+        d->func_imports = acc.m.imported;
         if (pick(x, 2))
             add_memory(d, ROLE_OWN);
     } else
@@ -872,8 +873,8 @@ static void emit_module(model_t *d, uint64_t *x)
         part.len = 0;
         put_u32(&part, d->func_imports + d->imported);
         for (uint32_t k = 0; k < d->func_imports; k++) {
-            put_name(&part, "env");
-            put_name(&part, "f");
+            put_name(&part, d->acc ? "bridge" : "env");
+            put_name(&part, d->acc ? "fail" : "f");
             put(&part, 0);
             put_u32(&part, 0);
         }

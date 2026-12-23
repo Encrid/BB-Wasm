@@ -25,6 +25,7 @@
 #include <wasm.h>
 #include <wasmtime.h>
 
+#include "fail_import.h"
 #include "memo.h"
 #include "rows.h"
 
@@ -122,6 +123,7 @@ typedef struct {
     wasmtime_memory_t mem[3];
     wasmtime_instance_t instance;
     wasmtime_func_t func[CALL_COUNT];
+    uint32_t failed;
 } world_t;
 
 typedef struct {
@@ -316,7 +318,7 @@ static int open_world(world_t *w, const char *text, size_t size)
 {
     wasm_byte_vec_t bin;
     wasmtime_module_t *module = nullptr;
-    wasmtime_extern_t imports[3];
+    wasmtime_extern_t imports[4];
     wasmtime_extern_t ext;
     wasm_trap_t *trap = nullptr;
     wasm_limits_t limits = { 1, 1 };
@@ -342,7 +344,8 @@ static int open_world(world_t *w, const char *text, size_t size)
         imports[i].of.memory = w->mem[i];
     }
     wasm_memorytype_delete(type);
-    if (wasmtime_instance_new(w->ctx, module, imports, 3, &w->instance, &trap)
+    define_fail(w->ctx, &w->failed, &imports[3]);
+    if (wasmtime_instance_new(w->ctx, module, imports, 4, &w->instance, &trap)
         || trap)
         return (memo_say("storage-rules: no instance\n"), 1);
     wasmtime_module_delete(module);
