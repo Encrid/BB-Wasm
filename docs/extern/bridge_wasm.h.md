@@ -94,6 +94,9 @@ A copy in writes each cell of its span, so copy in only the rows that the module
 A `BRIDGE_SET` of a cell between the copy out and the copy in of its span is lost.
 A split system copies in only the rows of its slice.
 
+BB-Native gives the same 5 macros in its `include/bridge_module.h`, with the same checks: a module that uses them builds for both backends.
+There a check that fails stops the module at the same place, and the copy is a `memcpy` or a strided loop in the module.
+
 | Not used | Why | The condition that brings it back |
 | --- | --- | --- |
 | Accessors inlined into a module | The check at load cannot tell them from code that reaches a memory of Bridge. | A check at load that proves the bounds of inlined code. |
