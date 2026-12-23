@@ -54,6 +54,11 @@ static backend_module_t *compile(nest_t *n, uint32_t demands)
     return (m);
 }
 
+/*
+** A spin that no limit stops ends after the time late. With no cut it is far
+** past each limit, so a machine that is slow to run the watchdog fails no
+** seed. With a cut, spins end late, so the time is short.
+*/
 int nest_open(nest_t *n, const char *build)
 {
     char path[512];
@@ -62,6 +67,8 @@ int nest_open(nest_t *n, const char *build)
     uint32_t count = cut_settings(NEST_SETTINGS, NEST_SETTING_COUNT, cut,
         settings);
 
+    n->late = cut ? NEST_LATE_CUT : NEST_LATE;
+    n->t_late = cut ? NEST_THREAD_LATE_CUT : NEST_THREAD_LATE;
     snprintf(path, sizeof(path), "%s/bridge_wasm%s%s", BACKEND_DIR,
         cut ? "_cut" : "", LIBRARY);
     n->lib = backend_open(path, &n->api, &n->err);

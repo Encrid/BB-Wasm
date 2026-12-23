@@ -84,7 +84,7 @@ int nest_via(void *ud, [[maybe_unused]] const uint64_t *args,
 }
 
 /*
-** Gives 1 when NEST_LATE has passed since the outer call started: a spin then
+** Gives 1 when the time late has passed since the outer call started: a spin then
 ** ends, and the rule sees a call that ran past its limits.
 */
 int nest_late(void *ud, [[maybe_unused]] const uint64_t *args,
@@ -92,7 +92,7 @@ int nest_late(void *ud, [[maybe_unused]] const uint64_t *args,
 {
     const nest_t *n = ud;
 
-    results[0] = os_get_now() - n->start > NEST_LATE;
+    results[0] = os_get_now() - n->start > n->late;
     return (0);
 }
 
