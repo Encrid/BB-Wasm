@@ -10,15 +10,15 @@ import threading
 import time
 from pathlib import Path
 
-STUB = '''import os, sys, uuid
-os.makedirs(os.environ['STUB_COUNT'], exist_ok=True)
-with open(os.path.join(os.environ['STUB_COUNT'], uuid.uuid4().hex), 'x', encoding='utf-8') as out:
-    out.write(sys.argv[-1])
+STUB = '''import os, sys
+with open(os.environ['STUB_COUNT'], 'a', encoding='utf-8') as out:
+    out.write(sys.argv[-1] + '\\n')
 if os.environ.get('STUB_MODE') != 'empty':
     print('{"id": "0x1", "kind": "TranslationUnitDecl", "inner": []}')
 '''
 SOURCE = '#include "a.h"\nint one(void) { return A_VALUE; }\n'
 PASTED = '#define MADE(x) x##_SUFFIX\nint made(void) { return MADE(X); }\n'
+MACRO = '#define NAME "a.h"\n#include NAME\nint one(void) { return A_VALUE; }\n'
 
 
 def prepared(home):
@@ -27,8 +27,10 @@ def prepared(home):
     (home / 'inc' / 'a.h').write_text('#define A_VALUE 1\n', encoding='utf-8')
     (home / 'src' / 'a.c').write_text(SOURCE, encoding='utf-8')
     (home / 'src' / 'p.c').write_text(PASTED, encoding='utf-8')
+    (home / 'src' / 'm.c').write_text(MACRO, encoding='utf-8')
+    (home / 'other').mkdir()
     (home / 'stub.py').write_text(STUB, encoding='utf-8')
-    os.environ.update(STUB_COUNT=str(home / 'calls'), MC23T_LOCKS=str(home / 'locks'))
+    os.environ.update(STUB_COUNT=str(home / 'count.txt'), MC23T_LOCKS=str(home / 'locks'))
     os.environ.pop('STUB_MODE', None)
 
 
@@ -40,8 +42,8 @@ def command(home, source, define):
 def made(rewrite, home, jobs):
     with contextlib.redirect_stdout(io.StringIO()):
         rewrite.dumps(home, jobs, 2, home / 'build' / 'trees', lambda root, path, tree: tree)
-    count = home / 'calls'
-    return len(list(count.iterdir())) if count.is_dir() else 0
+    count = home / 'count.txt'
+    return len(count.read_text(encoding='utf-8').splitlines()) if count.is_file() else 0
 
 
 def variants(rewrite, home, broken):
@@ -67,30 +69,64 @@ def header(rewrite, home, broken):
     return 'a changed header makes a new tree: %s' % ('yes' if made(rewrite, home, jobs) == 2 else 'no')
 
 
+def neutral(rewrite, home, broken):
+    if broken:
+        rewrite.counted = lambda flag, files, memo: True
+    one = command(home, 'src/a.c', '-DONE')
+    two = one[:2] + ['-I' + (home / 'other').as_posix(), '-fvisibility=hidden', '-falign-functions=64'] + one[2:]
+    jobs = [('src/a.c', one), ('src/a.c', two)]
+    return '2 artifacts that differ by a folder and by flags of the code make 1 tree: %s' % (
+        'yes' if made(rewrite, home, jobs) == 1 else 'no')
+
+
+def unscanned(rewrite, home, broken):
+    if broken:
+        kept = rewrite.kept_tree
+        rewrite.kept_tree = lambda root, folder, key, line: kept(root, folder, key.removeprefix(rewrite.UNSCANNED), line)
+    jobs = [('src/m.c', command(home, 'src/m.c', '-DONE'))]
+    made(rewrite, home, jobs)
+    return 'an include of a macro makes its tree again in each run: %s' % (
+        'yes' if made(rewrite, home, jobs) == 2 else 'no')
+
+
+def ordered(rewrite, home, broken):
+    if broken:
+        first = rewrite.located_in
+        rewrite.located_in = lambda name, places, memo: first(name, places, memo)[:1]
+    (home / 'other' / 'a.h').write_text('#define A_VALUE 3\n', encoding='utf-8')
+    one = command(home, 'src/a.c', '-DONE')
+    jobs = [('src/a.c', one[:2] + ['-isystem', (home / 'other').as_posix()] + one[2:])]
+    made(rewrite, home, jobs)
+    (home / 'inc' / 'a.h').write_text('#define A_VALUE 2\n', encoding='utf-8')
+    return 'a changed header behind an -isystem header of its name makes a new tree: %s' % (
+        'yes' if made(rewrite, home, jobs) == 2 else 'no')
+
+
+def reversed_pair(rewrite, home, broken):
+    if broken:
+        rewrite.FOLDERS = ()
+    (home / 'other' / 'a.h').write_text('#define A_VALUE 3\n', encoding='utf-8')
+    one = command(home, 'src/a.c', '-DONE')
+    two = one[:2] + ['-I' + (home / 'other').as_posix()] + one[2:]
+    three = one[:3] + ['-I' + (home / 'other').as_posix()] + one[3:]
+    return 'a header of 1 name in 2 folders keeps a tree for each order of the folders: %s' % (
+        'yes' if made(rewrite, home, [('src/a.c', two), ('src/a.c', three)]) == 2 else 'no')
+
+
+def code(rewrite, home, broken):
+    jobs = [('src/a.c', command(home, 'src/a.c', '-DONE'))]
+    made(rewrite, home, jobs)
+    if not broken:
+        rewrite.OWN = b'another rewrite.py'
+    return 'a change of rewrite.py makes a new tree: %s' % ('yes' if made(rewrite, home, jobs) == 2 else 'no')
+
+
 def again(rewrite, home, broken):
     if broken:
         rewrite.kept_tree = lambda root, folder, key, line: rewrite.dumped(line, root)
     jobs = [('src/a.c', command(home, 'src/a.c', '-DONE'))]
     made(rewrite, home, jobs)
     return 'a second run with no change dumps nothing: %s' % ('yes' if made(rewrite, home, jobs) == 1 else 'no')
-
-
-def reversed_order(rewrite, home, broken):
-    if broken:
-        rewrite.ambiguous = lambda source, dirs, memo: False
-    for name in ('one', 'two'):
-        (home / name).mkdir()
-        (home / name / 'h.h').write_text('#define H_VALUE %d\n' % len(name), encoding='utf-8')
-    (home / 'src' / 's.c').write_text('#include <h.h>\nint s(void) { return H_VALUE; }\n', encoding='utf-8')
-
-    def key(first, second):
-        return rewrite.key_of(home, [sys.executable, '-I' + (home / first).as_posix(), '-I' + (home / second).as_posix(),
-                                     '-fsyntax-only', '-o', 'build/obj/s.dump', 'src/s.c'], {})
-    differ = key('one', 'two') != key('two', 'one')
-    (home / 'two' / 'h.h').unlink()
-    same = key('one', 'two') == key('two', 'one')
-    return '2 orders of folders with 2 files of 1 name make 2 keys: %s\n2 orders of folders with 1 file of each name make 1 key: %s' % (
-        'yes' if differ else 'no', 'yes' if same else 'no')
 
 
 def empty(rewrite, home, broken):
@@ -125,7 +161,6 @@ def waits(rewrite, home, broken):
     thread.join()
     return 'a second run waits with a line: %s' % ('yes' if 'the trees: waits for a use dumps' in said.getvalue() else 'no')
 
-
 def keyed(rewrite, home, broken):
     line = command(home, 'src/a.c', '-DONE')
     key = rewrite.key_of(home, line, {})
@@ -150,21 +185,22 @@ def keyed(rewrite, home, broken):
         'yes' if 'the trees: waits for the use %s' % held in said.getvalue() else 'no')
 
 
-KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits, 'keyed': keyed, 'reversed': reversed_order}
+KINDS = {'variants': variants, 'pasted': pasted, 'header': header, 'again': again, 'empty': empty, 'waits': waits,
+         'neutral': neutral, 'unscanned': unscanned, 'code': code,
+         'ordered': ordered, 'reversed': reversed_pair, 'keyed': keyed}
 
 
 def main():
     root, case = Path(sys.argv[1]), Path(sys.argv[2])
     sys.path.insert(0, str(root / '.toolchain' / 'tools'))
     for number, line in enumerate(sys.stdin):
-        print('row %d:' % (number + 1), flush=True)
         kind, *rest = line.split()
         home = case / str(number)
         prepared(home)
         sys.modules.pop('rewrite', None)
         import rewrite
         print(KINDS[kind](rewrite, home, bool(rest)), flush=True)
-        print('row %d done' % (number + 1), flush=True)
+        print('', flush=True)
 
 
 if __name__ == '__main__':
