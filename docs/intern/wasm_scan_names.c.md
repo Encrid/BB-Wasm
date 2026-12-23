@@ -17,6 +17,7 @@ So the check refuses that flag, and the engine also refuses it now.
 ## Names
 
 A name is a length and that many bytes. The file keeps a pointer into the module, and copies nothing.
+A name whose bytes run past the end is empty, so no compare reads past the end of the module.
 
 ## Functions
 
