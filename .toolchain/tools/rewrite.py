@@ -243,7 +243,7 @@ def compiled_rows(config, values):
             yield artifact, kind, mine
 
 
-def sources(config, values, tests=False):
+def sources(config, values, tests=False, shipped=None):
     jobs, parts, narrow = {}, {}, config.get('dumped', config)
     inputs_made(narrow, values)
     for artifact, kind, mine in compiled_rows(narrow, values):
@@ -255,6 +255,8 @@ def sources(config, values, tests=False):
                 at = command.index('-o')
                 key = source, tuple(command[:at] + command[at + 2:])
                 jobs.setdefault(key, (command, parts.setdefault(source, set())))
+                if shipped is not None and not artifact.get('test'):
+                    shipped.add(key)
             if source in parts and 'part' in artifact:
                 parts[source].add(artifact['part'])
     for artifact, _, mine in compiled_rows(config, values) if 'dumped' in config else []:
@@ -390,9 +392,11 @@ def dumps(root, jobs, width, folder, use):
     return keys, results
 
 
-def each(config, values, use, tests=False):
-    root = Path(values['root'])
-    jobs = list(sources(config, values, tests).items())
+def each(config, values, use, tests=False, ships=None):
+    root, shipped = Path(values['root']), set()
+    jobs = list(sources(config, values, tests, shipped).items())
+    if ships is not None:
+        ships += [job in shipped for job, _ in jobs]
     keys, found = dumps(root, [(source, command) for (source, _), (command, _) in jobs], values['jobs'],
                         Path(values['build']) / 'trees', use)
     return [(found[key], sorted(parts)) for key, (_, (_, parts)) in zip(keys, jobs)]

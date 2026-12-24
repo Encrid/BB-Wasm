@@ -229,7 +229,7 @@ Then a thread of `Told` writes `the trees: <done> of <trees> made` each 30 secon
 | `inputs_made(config, values)` | Builds each artifact that makes a file of `inputs`, and the artifacts that make their inputs. |
 | `input_files(config, values, artifact)` | Gives the full path of each file of the `inputs` of an artifact. |
 | `compiled_rows(config, values)` | Gives each artifact of this target whose kind has a step `each`, with its kind and its values. |
-| `sources(config, values, tests)` | Gives a job for each file `.c` of `src` that an artifact of this target compiles, and for each different command `dump` of the file. With the key `dumped`, only its artifacts give jobs: *The steps*. A job holds its command and the set of the parts of the file. With `tests`, it gives the test sources too: *The test sources*. |
+| `sources(config, values, tests, shipped)` | Gives a job for each file `.c` of `src` that an artifact of this target compiles, and for each different command `dump` of the file. With the key `dumped`, only its artifacts give jobs: *The steps*. A job holds its command and the set of the parts of the file. With `tests`, it gives the test sources too: *The test sources*. It adds the key of each job of an artifact with no `test = true` to the set `shipped`, if the caller gives it. |
 | `counted(flag, files, memo, zig)` | Tells if a flag of a dump goes into the key of a job: *The kept trees*. `zig` is the first word of the dump. |
 | `key_of(root, command, memo)` | Gives the key of the tree of a job: *The kept trees*. |
 | `Told(total)` | Counts the trees made. Its thread writes the count each 30 seconds: *The dump phase*. |
@@ -238,7 +238,7 @@ Then a thread of `Told` writes `the trees: <done> of <trees> made` each 30 secon
 | `kept_tree(root, folder, key, command)` | Reads the kept tree of a key, or dumps it and keeps it in `folder`. The dump holds the use of the key in `<folder>/locks`, and 1 use `dumps.<n>`. |
 | `dumping(jobs, told, kept, width)` | Sets the count of the uses `dumps.<n>` to the jobs, and writes the first and the last line of the phase. It runs the thread of `told`: *The dump phase*. |
 | `dumps(root, jobs, width, folder, use)` | Gives the key of each job, and the result of `use` for the tree of each key, `width` keys at the same time. The count of the kept trees takes no key of `UNSCANNED`. Then it runs `pruned`. |
-| `each(config, values, use, tests)` | Gives the result of `use(root, path, tree)` and the sorted parts of the file, for each job of `sources`, from `dumps`. |
+| `each(config, values, use, tests, ships)` | Gives the result of `use(root, path, tree)` and the sorted parts of the file, for each job of `sources`, from `dumps`. If the caller gives the list `ships`, it adds for each job if the shipped build compiles it. |
 | `united(files)` | Gives 1 result of `found` for each file of `files`: the functions that each of its trees uses, their declarations and their ends. |
 | `copied(root, where, more)` | Empties `where`, copies `src` and `include` into it, and writes `c23b_area.c`: *The area*. It also copies the folder of each path of `more` that is not in them. |
 | `plain(kind)` | Gives a type of the syntax tree with each `typedef` replaced, if the dump gives it. The checks of `leaks.py` read it, for example to find a pointer. |
