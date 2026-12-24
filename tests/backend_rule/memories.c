@@ -14,7 +14,9 @@
 **   - with no such memory, a module that imports bridge.private is refused;
 **   - then each memory of the field shared or private is refused when it is
 **     null, of a namespace that is not bridge, or the second of its field.
-** A module of the rule imports bridge.shared, bridge.private, both or none.
+** A module of the rule imports each set of 4 imports: the memories
+** bridge.shared, bridge.private and other.private, and the function
+** bridge.private. Only the memory bridge.private is the private memory.
 ** Each seed makes 1 list of each kind first, then lists that it chooses: 0 to
 ** 4 memories of 2 blocks, of a seeded namespace, field and header size.
 ** Each kind of outcome, and each order of 2 faults, must be reached.
@@ -26,6 +28,9 @@
 
 constexpr int MEM_MOST = 4;
 constexpr int MEM_RANDOM = 18;
+constexpr uint32_t MEM_MODULES = 16;
+constexpr uint32_t MEM_OTHER_PRIVATE = 4;
+constexpr uint32_t MEM_FUNCTION = 8;
 constexpr size_t MEM_SIZE_AT = 132;
 constexpr uint32_t MEM_OLD = 148;
 constexpr uint32_t MEM_SPLIT = 152;
@@ -52,13 +57,16 @@ enum mem_reach : uint8_t {
     R_HEADER_FIRST,
     R_NULL_FIRST,
     R_NAMESPACE_FIRST,
+    R_OTHER_PRIVATE,
+    R_FUNCTION,
     R_COUNT
 };
 
 static const char *const MEM_REACH[R_COUNT] = {
     "made-148", "made-152", "made-none", "made-lent", "size-136",
     "size-other", "bare", "null-private", "null-shared", "namespace", "twice",
-    "header-first", "null-first", "namespace-first"
+    "header-first", "null-first", "namespace-first", "other-private",
+    "function"
 };
 
 typedef struct {
@@ -78,7 +86,7 @@ typedef struct {
     backend_t *be;
     void *block[2];
     backend_memory_t *mem[2];
-    backend_module_t *mod[4];
+    backend_module_t *mod[MEM_MODULES];
 } mem_data_t;
 
 enum mem_model : uint8_t {
@@ -185,6 +193,10 @@ static void count_kinds(rule_t *r, const mem_case_t *c, const char *want,
     r->reach[made && !lent ? R_MADE_NONE : reach]++;
     if (made && lent && (c->imports & 2))
         r->reach[R_MADE_LENT]++;
+    if (made && !lent && (c->imports & MEM_OTHER_PRIVATE))
+        r->reach[R_OTHER_PRIVATE]++;
+    if (made && !lent && (c->imports & MEM_FUNCTION))
+        r->reach[R_FUNCTION]++;
     if (made)
         return;
     (void)predict(c, MODEL_LATE, other, sizeof(other), &late);
@@ -226,6 +238,11 @@ static void make_forced(rule_t *r, int kind, mem_case_t *c)
         c->size[b] = kind == R_MADE_148 ? MEM_OLD : MEM_SPLIT;
     if (kind == R_SIZE_136 || kind == R_SIZE_OTHER || kind == R_HEADER_FIRST)
         c->size[b] = kind == R_SIZE_136 ? 136 : 200 + rule_below(r, 50);
+    if (kind == R_OTHER_PRIVATE || kind == R_FUNCTION) {
+        c->imports = rule_below(r, 2) | (kind == R_FUNCTION ? MEM_FUNCTION
+            : MEM_OTHER_PRIVATE);
+        return;
+    }
     if (kind == R_BARE || kind == R_MADE_NONE || kind == R_NULL_SHARED) {
         c->imports = kind == R_BARE ? 2 | rule_below(r, 2) : rule_below(r, 2);
         put(c, MEM_BRIDGE, MEM_SHARED, kind == R_NULL_SHARED ? -1 : b);
@@ -258,7 +275,7 @@ static void make_random(rule_t *r, mem_case_t *c)
     uint32_t count = rule_below(r, MEM_MOST + 1);
     uint32_t at;
 
-    *c = (mem_case_t){ .imports = rule_below(r, 4) };
+    *c = (mem_case_t){ .imports = rule_below(r, MEM_MODULES) };
     c->size[0] = pick_size(r);
     c->size[1] = pick_size(r);
     at = rule_below(r, 2);
@@ -325,27 +342,40 @@ static int mem_seed(rule_t *r)
     return (fail);
 }
 
-/* A module that imports a memory of 1 page for each bit of imports. */
+/* An import of 1 name: a memory of 1 page, or a function of type 0. */
+static void add_import(rule_buf_t *body, uint32_t bit)
+{
+    rule_name(body, bit == MEM_OTHER_PRIVATE ? MEM_OTHER : MEM_BRIDGE);
+    rule_name(body, bit == 1 ? MEM_SHARED : MEM_PRIVATE);
+    if (bit == MEM_FUNCTION) {
+        rule_byte(body, 0);
+        rule_u32(body, 0);
+        return;
+    }
+    rule_byte(body, 2);
+    rule_byte(body, 0);
+    rule_u32(body, 1);
+}
+
+/* A module with 1 import for each bit of imports, and 1 type of function. */
 static backend_module_t *make_module(rule_t *r, uint32_t imports,
     backend_err_t *err)
 {
     rule_buf_t m = {};
+    rule_buf_t type = {};
     rule_buf_t body = {};
-    uint32_t count = (imports & 1) + (imports >> 1 & 1);
 
     rule_head(&m);
-    rule_u32(&body, count);
-    for (uint32_t bit = 0; bit < 2; bit++) {
-        if (!(imports >> bit & 1))
-            continue;
-        rule_name(&body, MEM_BRIDGE);
-        rule_name(&body, bit ? MEM_PRIVATE : MEM_SHARED);
-        rule_byte(&body, 2);
-        rule_byte(&body, 0);
-        rule_u32(&body, 1);
-    }
-    if (count)
-        rule_section(&m, 2, &body);
+    rule_u32(&type, 1);
+    rule_byte(&type, 0x60);
+    rule_u32(&type, 0);
+    rule_u32(&type, 0);
+    rule_section(&m, 1, &type);
+    rule_u32(&body, (uint32_t)__builtin_popcount(imports));
+    for (uint32_t bit = 1; bit < MEM_MODULES; bit <<= 1)
+        if (imports & bit)
+            add_import(&body, bit);
+    rule_section(&m, 2, &body);
     return (rule_compile(r, ((mem_data_t *)r->data)->be, m.b, m.n, err));
 }
 
@@ -364,7 +394,7 @@ static int mem_start(rule_t *r)
             RULE_PAGE, &err) : nullptr;
         failed |= !d.mem[k];
     }
-    for (uint32_t k = 0; d.be && !failed && k < 4; k++) {
+    for (uint32_t k = 0; d.be && !failed && k < MEM_MODULES; k++) {
         d.mod[k] = make_module(r, k, &err);
         failed |= !d.mod[k];
     }
@@ -377,7 +407,7 @@ static void mem_stop(rule_t *r)
 {
     mem_data_t *d = r->data;
 
-    for (int k = 0; k < 4; k++) {
+    for (uint32_t k = 0; k < MEM_MODULES; k++) {
         if (d->mod[k])
             r->api.module_destroy(d->mod[k]);
     }

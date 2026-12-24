@@ -13,13 +13,20 @@
 static bool imports_private(const backend_module_t *m)
 {
     const wasm_name_t *field;
+    const wasm_name_t *ns;
     size_t k = 0;
     bool found = false;
 
     while (k < m->imports.size) {
         field = wasm_importtype_name(m->imports.data[k]);
+        ns = wasm_importtype_module(m->imports.data[k]);
         found |= field->size == strlen(BRIDGE_PRIVATE)
-            && !memcmp(field->data, BRIDGE_PRIVATE, field->size);
+            && !memcmp(field->data, BRIDGE_PRIVATE, field->size)
+            && ((ns->size == strlen(BRIDGE_NAMESPACE)
+                && !memcmp(ns->data, BRIDGE_NAMESPACE, ns->size))
+                || WASM_ANY_PRIVATE_SPACE)
+            && (wasm_externtype_kind(wasm_importtype_type(m->imports.data[k]))
+                == WASM_EXTERN_MEMORY || WASM_ANY_PRIVATE_KIND);
         k++;
     }
     return (found || WASM_ALL_PRIVATE);
