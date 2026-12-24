@@ -11,7 +11,8 @@
 **   lower:   after a trap, each module whose stack the backend cannot put
 **            back refuses each later call with the text of the source, and a
 **            module with no mutable global, or with a mutable i64
-**            __stack_pointer, runs each later call.
+**            __stack_pointer, runs each later call. The call of the i64
+**            module finds its stack pointer back at its value.
 ** The backend is an argument, so a false variant gives the path of the cut
 ** build, and the name of its cut last: tests/rules/cut_backend.h.
 */

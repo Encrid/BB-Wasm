@@ -804,7 +804,8 @@ static void gen_memories(rule_gen_t *g, bool nonempty, bool memory)
 }
 
 /* An instruction that is no constant: below, between and past the math, and
-** each one after 0xFD but v128.const, which is 12. */
+** one of the 255 after 0xFD that are not v128.const, which is 12. The plan can
+** give that one, as its place less 1. */
 static void put_other(rule_gen_t *g, rule_buf_t *o)
 {
     static const uint8_t OTHERS[RULE_OTHERS] = { 0x20, 0x69, 0x6D, 0x7B, 0x7F,
@@ -814,7 +815,8 @@ static void put_other(rule_gen_t *g, rule_buf_t *o)
 
     put_byte(g, o, OTHERS[k]);
     if (OTHERS[k] == 0xFD) {
-        put_num(g, o, (13 + pick(g, 255)) % 256, NUMBER_U32);
+        put_num(g, o, g->plan->place ? (uint32_t)g->plan->place - 1
+            : (13 + pick(g, 255)) % 256, NUMBER_U32);
         put_raw(g, o, 16);
     }
     put_byte(g, o, 0x0B);
@@ -1895,6 +1897,12 @@ static int rule_seed(uint64_t seed, bool first)
         p = rule_plan(KIND_GLOBAL_OP);
         p.field = o;
         failed |= rule_try(&p, &x, seed);
+    }
+    for (int sub = 0; first && sub < 256; sub++) {
+        p = rule_plan(KIND_GLOBAL_OP);
+        p.field = RULE_OTHERS - 1;
+        p.place = 1 + sub;
+        failed |= sub != 12 && rule_try(&p, &x, seed);
     }
     for (int t = 0; t < RULE_RANDOM; t++) {
         enum rule_kind k = (enum rule_kind)(rule_next(&x) % KIND_KINDS);

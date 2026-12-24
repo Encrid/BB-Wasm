@@ -582,6 +582,14 @@ claims = { status = 0, matches = ["lower: [0-9]+ seeds, 0 fail"] }
 false = { run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm_cut{library}", "{seeds}", "WASM_CUT_NO_LOWER"], refused = ["cut: WASM_CUT_NO_LOWER"] }
 
 [[case]]
+name = "call-after-a-trap-of-each-module-whose-__stack_pointer-is-a-mutable-i64-global-finds-it-back-at-its-value"
+process = "command"
+run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm{library}", "{seeds}"]
+seeds = [1, 2, 3, 4, 5, 6, 7, 8]
+claims = { status = 0, matches = ["lower: [0-9]+ seeds, 0 fail"] }
+false = { run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm_cut{library}", "{seeds}", "WASM_CUT_NO_RESTORE"], refused = ["cut: WASM_CUT_NO_RESTORE"] }
+
+[[case]]
 name = "call-after-a-trap-of-each-module-whose-__stack_pointer-is-an-immutable-global-refuses-each-later-call-with-its-text"
 process = "command"
 run = ["{out}/wasm-adopt-rules{exe}", "lower", "{out}/backends/bridge_wasm{library}", "{seeds}"]
