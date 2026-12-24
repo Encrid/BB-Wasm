@@ -14,9 +14,10 @@
 **   - with no such memory, a module that imports bridge.private is refused;
 **   - then each memory of the field shared or private is refused when it is
 **     null, of a namespace that is not bridge, or the second of its field.
-** A module of the rule imports each set of 4 imports: the memories
-** bridge.shared, bridge.private and other.private, and the function
-** bridge.private. Only the memory bridge.private is the private memory.
+** A module of the rule imports each set of 5 imports: the memories
+** bridge.shared, bridge.private, other.private and beside.private, and the
+** function bridge.private. Only the memory bridge.private is the private
+** memory: the name beside has the length of bridge.
 ** Each seed makes 1 list of each kind first, then lists that it chooses: 0 to
 ** 4 memories of 2 blocks, of a seeded namespace, field and header size.
 ** Each kind of outcome, and each order of 2 faults, must be reached.
@@ -28,9 +29,10 @@
 
 constexpr int MEM_MOST = 4;
 constexpr int MEM_RANDOM = 18;
-constexpr uint32_t MEM_MODULES = 16;
+constexpr uint32_t MEM_MODULES = 32;
 constexpr uint32_t MEM_OTHER_PRIVATE = 4;
 constexpr uint32_t MEM_FUNCTION = 8;
+constexpr uint32_t MEM_BESIDE_PRIVATE = 16;
 constexpr size_t MEM_SIZE_AT = 132;
 constexpr uint32_t MEM_OLD = 148;
 constexpr uint32_t MEM_SPLIT = 152;
@@ -41,6 +43,7 @@ static const char MEM_PRIVATE[] = "private";
 static const char MEM_OTHER_FIELD[] = "block";
 static const char MEM_BRIDGE[] = "bridge";
 static const char MEM_OTHER[] = "other";
+static const char MEM_BESIDE[] = "beside";
 
 enum mem_reach : uint8_t {
     R_MADE_148 = 0,
@@ -59,6 +62,7 @@ enum mem_reach : uint8_t {
     R_NAMESPACE_FIRST,
     R_OTHER_PRIVATE,
     R_FUNCTION,
+    R_BESIDE_PRIVATE,
     R_COUNT
 };
 
@@ -66,7 +70,7 @@ static const char *const MEM_REACH[R_COUNT] = {
     "made-148", "made-152", "made-none", "made-lent", "size-136",
     "size-other", "bare", "null-private", "null-shared", "namespace", "twice",
     "header-first", "null-first", "namespace-first", "other-private",
-    "function"
+    "function", "beside-private"
 };
 
 typedef struct {
@@ -197,6 +201,8 @@ static void count_kinds(rule_t *r, const mem_case_t *c, const char *want,
         r->reach[R_OTHER_PRIVATE]++;
     if (made && !lent && (c->imports & MEM_FUNCTION))
         r->reach[R_FUNCTION]++;
+    if (made && !lent && (c->imports & MEM_BESIDE_PRIVATE))
+        r->reach[R_BESIDE_PRIVATE]++;
     if (made)
         return;
     (void)predict(c, MODEL_LATE, other, sizeof(other), &late);
@@ -238,9 +244,11 @@ static void make_forced(rule_t *r, int kind, mem_case_t *c)
         c->size[b] = kind == R_MADE_148 ? MEM_OLD : MEM_SPLIT;
     if (kind == R_SIZE_136 || kind == R_SIZE_OTHER || kind == R_HEADER_FIRST)
         c->size[b] = kind == R_SIZE_136 ? 136 : 200 + rule_below(r, 50);
-    if (kind == R_OTHER_PRIVATE || kind == R_FUNCTION) {
+    if (kind == R_OTHER_PRIVATE || kind == R_FUNCTION
+        || kind == R_BESIDE_PRIVATE) {
         c->imports = rule_below(r, 2) | (kind == R_FUNCTION ? MEM_FUNCTION
-            : MEM_OTHER_PRIVATE);
+            : kind == R_OTHER_PRIVATE ? MEM_OTHER_PRIVATE
+            : MEM_BESIDE_PRIVATE);
         return;
     }
     if (kind == R_BARE || kind == R_MADE_NONE || kind == R_NULL_SHARED) {
@@ -345,7 +353,8 @@ static int mem_seed(rule_t *r)
 /* An import of 1 name: a memory of 1 page, or a function of type 0. */
 static void add_import(rule_buf_t *body, uint32_t bit)
 {
-    rule_name(body, bit == MEM_OTHER_PRIVATE ? MEM_OTHER : MEM_BRIDGE);
+    rule_name(body, bit == MEM_OTHER_PRIVATE ? MEM_OTHER
+        : bit == MEM_BESIDE_PRIVATE ? MEM_BESIDE : MEM_BRIDGE);
     rule_name(body, bit == 1 ? MEM_SHARED : MEM_PRIVATE);
     if (bit == MEM_FUNCTION) {
         rule_byte(body, 0);
