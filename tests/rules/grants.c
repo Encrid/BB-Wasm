@@ -643,6 +643,7 @@ static int open_world(world_t *w, const char *text, size_t size)
                 ACCESSORS[i].name, strlen(ACCESSORS[i].name), &ext))
             return (memo_say("grants-rules: no %s\n", ACCESSORS[i].name), 1);
         w->func[i] = ext.of.func;
+        wasmtime_extern_delete(&ext);
     }
     for (uint32_t i = 0; i < 2; i++) {
         const char *name = i ? "acc_column_set" : "acc_column_get";
@@ -651,18 +652,21 @@ static int open_world(world_t *w, const char *text, size_t size)
                 strlen(name), &ext))
             return (memo_say("grants-rules: no %s\n", name), 1);
         w->column[i] = ext.of.func;
+        wasmtime_extern_delete(&ext);
     }
     for (uint32_t i = 0; i < 3; i++) {
         if (!wasmtime_instance_export_get(w->ctx, &w->instance, TOGGLES[i],
                 strlen(TOGGLES[i]), &ext))
             return (memo_say("grants-rules: no %s\n", TOGGLES[i]), 1);
         w->toggle[i] = ext.of.func;
+        wasmtime_extern_delete(&ext);
     }
     for (uint32_t i = 0; i < EXTRA_COUNT; i++) {
         if (!wasmtime_instance_export_get(w->ctx, &w->instance, EXTRAS[i],
                 strlen(EXTRAS[i]), &ext))
             return (memo_say("grants-rules: no %s\n", EXTRAS[i]), 1);
         w->extra[i] = ext.of.func;
+        wasmtime_extern_delete(&ext);
     }
     for (uint32_t i = 0; i < 3; i++) {
         static const char *const names[3] = {
@@ -673,6 +677,7 @@ static int open_world(world_t *w, const char *text, size_t size)
                 strlen(names[i]), &ext))
             return (memo_say("grants-rules: no %s\n", names[i]), 1);
         w->more[i] = ext.of.func;
+        wasmtime_extern_delete(&ext);
     }
     return (0);
 }

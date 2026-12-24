@@ -109,6 +109,7 @@ static int open_world(world_t *w, uint64_t stack)
     if (!wasmtime_instance_export_get(w->ctx, &instance, "dive", 4, &ext))
         return (1);
     w->dive = ext.of.func;
+    wasmtime_extern_delete(&ext);
     return (0);
 }
 

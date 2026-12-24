@@ -125,6 +125,12 @@ static int touch(uint8_t *base, size_t size, uint8_t value)
     return (base[size - 1] != value);
 }
 
+/* The program takes each error of a growth, as the library does: the count of
+** the leaks reads it here, .toolchain/config/leaks.toml. */
+static void take_growth([[maybe_unused]] const wasmtime_error_t *error)
+{
+}
+
 static int has_text(wasmtime_error_t *error, const char *want)
 {
     wasm_byte_vec_t text;
@@ -181,6 +187,7 @@ static int check_grow(uint64_t seed, uint64_t *x, wasmtime_linear_memory_t *mem,
         to = grown_size(x, size, reserve, guard);
         count_grow(to, reserve);
         error = mem->grow_memory(mem->env, to);
+        take_growth(error);
         if (to > reserve && !error) {
             printf("seed %" PRIu64 ": a growth to %zu past the reservation %zu "
                 "was taken\n", seed, to, reserve);

@@ -354,6 +354,7 @@ static int open_world(world_t *w, const char *text, size_t size)
                 CALL_NAMES[i], strlen(CALL_NAMES[i]), &ext))
             return (memo_say("storage-rules: no %s\n", CALL_NAMES[i]), 1);
         w->func[i] = ext.of.func;
+        wasmtime_extern_delete(&ext);
     }
     return (0);
 }
