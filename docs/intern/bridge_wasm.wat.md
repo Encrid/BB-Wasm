@@ -103,7 +103,7 @@ Thus the false of each cut runs the checks of this file.
 A line that starts with `;;` is a comment of the text format, so the blocks change nothing in the build.
 
 The block `t-order` in `acc_set_toggle` holds no check, only lines of its name. Its cut puts back the old write check before the slot check, and then the order rule of `tests/twin/order/twin_order.h` must fail.
-That rule draws each kind of storage, and calls `acc_has` too. The cut `store` lets a call to a message type run, and the cut `has-store` gives 1 for one.
+That rule draws each kind of storage, and calls `acc_has` too. The cut `store` stops a call to a message type with the unknown check, and the cut `has-store` gives 1 for one.
 
 The same rule also calls `acc_get_location`, `acc_get_rows` and `acc_copy_to_private`, after the calls of `resolve` and `column` of each seed. These cuts reach them, and the cells of `resolve`:
 
