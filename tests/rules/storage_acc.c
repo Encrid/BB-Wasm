@@ -316,7 +316,7 @@ static void write_layout(seed_t *e)
 
 static int open_world(world_t *w, const char *text, size_t size)
 {
-    wasm_byte_vec_t bin;
+    wasm_byte_vec_t bin = {};
     wasmtime_module_t *module = nullptr;
     wasmtime_extern_t imports[4];
     wasmtime_extern_t ext;
