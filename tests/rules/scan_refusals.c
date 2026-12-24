@@ -50,6 +50,7 @@
 ** does not know, so the check refuses the module. No cut of the
 ** stack of frames fails by the claim: a recursion in its place overflows
 ** the C stack and crashes.
+** The first seed also makes 1 global-op for each opcode after 0xFD but 12.
 ** Each seed makes 1 input of each kind, of each place of a cut, of each
 ** instruction of a role, and of each offset first, then inputs of a kind that
 ** the seed chooses. One section-cut of each seed is inside a name of an
@@ -93,19 +94,28 @@ static uint8_t *rule_pages;
 static size_t rule_rw;
 static volatile uint32_t rule_faults;
 
+/* The seed and the input of the scan that runs, or no input. */
+static uint64_t rule_seed_now;
+static const char *volatile rule_what;
+
 static bool rule_in_guard(uintptr_t at)
 {
     return (at >= (uintptr_t)rule_pages + rule_rw
         && at < (uintptr_t)rule_pages + rule_rw + RULE_GRANULE);
 }
 
-/* An access outside the guard, after a read in it: the check ran on past the
-** module, so the seed fails here with its line, and not by a crash. */
+/* Ends a scan that read past the module and then faulted outside the guard,
+** with the line of its input. Without it, such a scan ends by a crash, which
+** proves no claim. A fault with no read past the module before it, and each
+** fault outside a scan, stays a crash. The fault comes from an access of the
+** scan, so no call of the standard output is open here. */
 static void rule_ran_on(void)
 {
-    if (!rule_faults)
+    if (!rule_faults || !rule_what)
         return;
-    printf("a read past the end of the module, and then one past its guard\n");
+    printf("seed %llu: %s: a read past the end of the module, and then a "
+        "fault outside its guard\n", (unsigned long long)rule_seed_now,
+        rule_what);
     fflush(stdout);
     _Exit(1);
 }
@@ -120,15 +130,19 @@ static void rule_guard(bool open)
         open ? PAGE_READONLY : PAGE_NOACCESS, &old);
 }
 
-/* A read in the guard: count it, open the guard, and run the read again. */
+/* A read in the guard: count it, open the guard, and run the read again. A
+** second fault in the open guard is a write, so it stays a crash. */
 static LONG CALLBACK rule_caught(EXCEPTION_POINTERS *e)
 {
+    bool in;
+
     if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION)
         return (EXCEPTION_CONTINUE_SEARCH);
-    if (!rule_in_guard((uintptr_t)e->ExceptionRecord->ExceptionInformation[1])) {
+    in = rule_in_guard((uintptr_t)e->ExceptionRecord->ExceptionInformation[1]);
+    if (!in)
         rule_ran_on();
+    if (!in || rule_faults)
         return (EXCEPTION_CONTINUE_SEARCH);
-    }
     rule_faults++;
     rule_guard(true);
     return (EXCEPTION_CONTINUE_EXECUTION);
@@ -153,12 +167,16 @@ static void rule_guard(bool open)
         open ? PROT_READ : PROT_NONE);
 }
 
-/* A read in the guard: count it, open the guard, and run the read again. */
+/* A read in the guard: count it, open the guard, and run the read again. A
+** second fault in the open guard is a write, so it stays a crash. */
 static void rule_caught(int sig, siginfo_t *info, void *context)
 {
+    bool in = rule_in_guard((uintptr_t)info->si_addr);
+
     (void)context;
-    if (!rule_in_guard((uintptr_t)info->si_addr)) {
+    if (!in)
         rule_ran_on();
+    if (!in || rule_faults) {
         signal(sig, SIG_DFL);
         return;
     }
@@ -1640,7 +1658,10 @@ static int rule_check(const uint8_t *m, size_t len, enum rule_text t,
     rule_want(want, t, n);
     memcpy(at, m, len);
     rule_faults = 0;
+    rule_seed_now = seed;
+    rule_what = what;
     got = scan_refused(at, len, why, &got_mutables);
+    rule_what = nullptr;
     if (rule_faults) {
         rule_faults = 0;
         rule_guard(false);
