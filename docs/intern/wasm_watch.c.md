@@ -15,7 +15,7 @@ For a call that it ticked, the time is `retick`, which `tick` sets to 1 ms after
 With it, `wasm_pick_watch` reads only the calls of the thread that starts or ends a call, as the backend did before. After a tick it reads no call.
 The nest rule of `tests/cases/rules_nest.toml` fails with it: a call of another thread runs past its timeout.
 
-`WASM_CUT_NO_RETICK` drops each call that the watchdog ticked, so a call gets 1 tick only.
+`WASM_CUT_NO_RETICK` drops each call that the watchdog ticked, so the watchdog never wakes again for that call.
 The rule of `tests/rules/watch_rules.c` fails with it: `docs/intern/wasm_engine.c.md`, *The rule of the ticks*.
 
 ## Functions

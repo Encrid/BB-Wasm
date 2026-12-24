@@ -10,10 +10,12 @@
 ** no call it sleeps with no end.
 ** Usage: watch-rules <seed file>
 ** This program links wasm_engine.c and wasm_watch.c, and runs the loop of the
-** watchdog on its own thread. It stands in for the lock, the clock, the event
-** and the epoch. A call can start or end at each point where the watchdog
-** does not hold the lock, as a call of another thread does. So each step has
-** 1 result on each machine.
+** watchdog on its 1 thread. It stands in for the lock, the clock, the event
+** and the epoch. Each call has an engine of its own here, so a tick names its
+** call: wasm_on_epoch protects the other calls of an engine that calls share.
+** A call can start or end at each point where the watchdog does not hold the
+** lock, as a call of another thread does. So each step has 1 result on each
+** machine.
 ** Each kind of step must be reached across the seeds, else the rule fails.
 */
 #include <inttypes.h>

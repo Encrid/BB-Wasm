@@ -585,7 +585,7 @@
     ;;=o-top       (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24))))
     ;;=o-top   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
     ;;=o-width (if (i32.or
-    ;;=o-width       (i32.gt_u (i32.add (local.get $at) (i32.const 1)) (i32.load $private (i32.const 32)))
+    ;;=o-width       (i64.gt_u (i64.add (i64.extend_i32_u (local.get $at)) (i64.const 1)) (i64.load32_u $private (i32.const 32)))
     ;;=o-width       (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
     ;;=o-width         (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
     ;;=o-width   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))

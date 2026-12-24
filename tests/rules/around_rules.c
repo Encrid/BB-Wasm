@@ -6,9 +6,10 @@
 /*
 ** Rule: the call around a call is the latest running call of the same backend
 ** on the same thread, and a call has the nearer of its own end and the end of
-** that call. An end past 64 bits is the last time of the clock. The chain of a backend holds each running timed call, and no
-** other call. A timed call takes the lock 1 time at its start and 1 time at
-** its end, and a call that is not timed takes no lock.
+** that call. An end past 64 bits is the last time of the clock. The chain of a
+** backend holds each running timed call, and no other call. A timed call takes
+** the lock 1 time at its start and 1 time at its end, and a call that is not
+** timed takes no lock.
 ** Usage: around-rules <seed file>
 ** 3 threads start and end calls of 2 backends, in an order that the seed
 ** gives, 1 step at a time. The calls of 1 thread end in reverse order, and

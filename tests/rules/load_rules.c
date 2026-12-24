@@ -328,7 +328,7 @@ static void make_spec(spec_t *s, uint64_t *x, enum kind k, bool forced,
     s->grows = pick(x, 2);
     snprintf(s->field, sizeof(s->field), "f%u", pick(x, 100));
     make_limits(s, x, forced);
-    if (!forced && pick(x, 6) == 0)
+    if (forced ? k == KIND_LOADED && seed & 1 : pick(x, 6) == 0)
         s->limit |= 1ull << 63;
     make_shape(s, x, forced, seed);
     if (k == KIND_IMPORT_FUNC)
@@ -659,7 +659,8 @@ static void count_reach(rule_t *r, const spec_t *s)
     r->reach[EDGE_FAIL_START] += s->fail_start;
     r->reach[EDGE_FAIL_ZERO] += s->import == IMPORT_FAIL && !s->code;
     r->reach[EDGE_FAIL_PAST] += s->code > BRIDGE_CHECKS;
-    r->reach[EDGE_PAST_63] += s->limit >> 63 && s->own && s->grows;
+    r->reach[EDGE_PAST_63] += s->kind == KIND_LOADED && s->limit >> 63
+        && s->own && s->grows;
     r->reach[EDGE_NEAR_NAME] += s->exported == EXPORT_NEAR;
 }
 
