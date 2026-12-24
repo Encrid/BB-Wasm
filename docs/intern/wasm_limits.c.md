@@ -24,6 +24,10 @@ wasmtime takes the bound of the bytes and the bound of the elements for each mem
 Its header `wasmtime/store.h` of wasmtime 48.0.5 says so at line 91: "the maximum number of elements in a table".
 Thus one own memory and one own table make `memory_limit` and `element_limit` bounds of the whole module.
 
+`wasmtime_store_limiter` takes each bound as an `int64_t`, and a negative value is no bound.
+A limit of 2^63 or more becomes negative there. No memory and no table is that large, so no bound gives the same result.
+The load rule gives some modules such a memory limit.
+
 The bound of the memories also counts the lent memories, since wasmtime counts each memory that an instance of the store defines.
 The source is `bump_resource_counts` in the file `crates/wasmtime/src/runtime/store.rs` of wasmtime 48.0.5.
 Each lent memory comes from a holder, which is an instance in the store of the module: `docs/intern/wasm_holder.c.md`.

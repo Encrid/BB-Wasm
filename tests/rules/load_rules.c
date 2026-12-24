@@ -15,6 +15,7 @@
 **      the start function fails it with the text of the code;
 **   4. else init answers 7 for a growth past memory_limit, plus 1 when the
 **      start function ran, plus the byte of its data segment.
+** A limit past 63 bits is past each memory, so it refuses nothing.
 ** module_list_imports gives the kind of each import: a function, a memory,
 ** and each other kind as BACKEND_IMPORT_OTHER.
 ** Usage: wasm-load-rules <folder> <suffix> <seeds>, then 1 row a line on the
@@ -81,6 +82,7 @@ enum edge : uint8_t {
     EDGE_FAIL_START,
     EDGE_FAIL_ZERO,
     EDGE_FAIL_PAST,
+    EDGE_PAST_63,
     EDGE_COUNT
 };
 
@@ -89,7 +91,7 @@ static const char *const REACH_NAMES[EDGE_COUNT] = {
     "tables", "import-func", "import-global", "import-memory", "trap",
     "params", "result", "results", "no-export", "not-func", "fail", "start",
     "data", "out-of-bounds", "unreachable", "near-name", "fail-start",
-    "fail-zero", "fail-past"
+    "fail-zero", "fail-past", "limit-past-63-bits"
 };
 
 static const char *const CHECK_TEXTS[] = { BRIDGE_CHECK_TEXTS };
@@ -326,6 +328,8 @@ static void make_spec(spec_t *s, uint64_t *x, enum kind k, bool forced,
     s->grows = pick(x, 2);
     snprintf(s->field, sizeof(s->field), "f%u", pick(x, 100));
     make_limits(s, x, forced);
+    if (!forced && pick(x, 6) == 0)
+        s->limit |= 1ull << 63;
     make_shape(s, x, forced, seed);
     if (k == KIND_IMPORT_FUNC)
         s->import = IMPORT_FUNC;
@@ -655,6 +659,7 @@ static void count_reach(rule_t *r, const spec_t *s)
     r->reach[EDGE_FAIL_START] += s->fail_start;
     r->reach[EDGE_FAIL_ZERO] += s->import == IMPORT_FAIL && !s->code;
     r->reach[EDGE_FAIL_PAST] += s->code > BRIDGE_CHECKS;
+    r->reach[EDGE_PAST_63] += s->limit >> 63 && s->own && s->grows;
     r->reach[EDGE_NEAR_NAME] += s->exported == EXPORT_NEAR;
 }
 
