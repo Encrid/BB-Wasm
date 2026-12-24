@@ -99,6 +99,17 @@ static bool rule_in_guard(uintptr_t at)
         && at < (uintptr_t)rule_pages + rule_rw + RULE_GRANULE);
 }
 
+/* An access outside the guard, after a read in it: the check ran on past the
+** module, so the seed fails here with its line, and not by a crash. */
+static void rule_ran_on(void)
+{
+    if (!rule_faults)
+        return;
+    printf("a read past the end of the module, and then one past its guard\n");
+    fflush(stdout);
+    _Exit(1);
+}
+
 #ifdef _WIN32
 
 static void rule_guard(bool open)
@@ -112,9 +123,12 @@ static void rule_guard(bool open)
 /* A read in the guard: count it, open the guard, and run the read again. */
 static LONG CALLBACK rule_caught(EXCEPTION_POINTERS *e)
 {
-    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION
-        || !rule_in_guard((uintptr_t)e->ExceptionRecord->ExceptionInformation[1]))
+    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION)
         return (EXCEPTION_CONTINUE_SEARCH);
+    if (!rule_in_guard((uintptr_t)e->ExceptionRecord->ExceptionInformation[1])) {
+        rule_ran_on();
+        return (EXCEPTION_CONTINUE_SEARCH);
+    }
     rule_faults++;
     rule_guard(true);
     return (EXCEPTION_CONTINUE_EXECUTION);
@@ -144,6 +158,7 @@ static void rule_caught(int sig, siginfo_t *info, void *context)
 {
     (void)context;
     if (!rule_in_guard((uintptr_t)info->si_addr)) {
+        rule_ran_on();
         signal(sig, SIG_DFL);
         return;
     }
@@ -1627,6 +1642,7 @@ static int rule_check(const uint8_t *m, size_t len, enum rule_text t,
     rule_faults = 0;
     got = scan_refused(at, len, why, &got_mutables);
     if (rule_faults) {
+        rule_faults = 0;
         rule_guard(false);
         printf("seed %llu: %s: a read past the end of the module\n",
             (unsigned long long)seed, what);
