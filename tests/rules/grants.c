@@ -605,7 +605,7 @@ static int named(const world_t *w, enum reason why, uint64_t seed,
 
 static int open_world(world_t *w, const char *text, size_t size)
 {
-    wasm_byte_vec_t bin;
+    wasm_byte_vec_t bin = {};
     wasmtime_module_t *module = nullptr;
     wasmtime_extern_t imports[4];
     wasmtime_extern_t ext;

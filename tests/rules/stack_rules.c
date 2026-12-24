@@ -78,7 +78,7 @@ static uint64_t next(uint64_t *x)
 
 static int open_world(world_t *w, uint64_t stack)
 {
-    wasm_byte_vec_t bin;
+    wasm_byte_vec_t bin = {};
     wasmtime_module_t *module = nullptr;
     wasmtime_instance_t instance;
     wasmtime_extern_t ext;
