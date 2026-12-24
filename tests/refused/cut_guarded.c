@@ -49,6 +49,7 @@
 #define SCAN_CUT_SHORT 1
 #define SCAN_CUT_SKIP 1
 #define SCAN_CUT_NUMBER 1
+#define SCAN_CUT_GLOBAL_OP 1
 #define SCAN_CUT_INIT_SUB 1
 #define SCAN_CUT_U32_LONG 1
 #define SCAN_CUT_U64_WIDE 1
