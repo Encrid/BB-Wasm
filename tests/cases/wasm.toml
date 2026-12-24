@@ -470,6 +470,8 @@ rows = [
     { name = "acc_column-each-span-with-values-past-the-own-memory-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-own" },
     { name = "acc_column-each-span-with-values-that-end-at-the-own-memory-runs", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut c-own-edge" },
     { name = "acc-each-accessor-column-and-toggle-call-fails-the-first-check-that-fails-in-the-order-of-bb-native", in = "order", claims = { matches = ["the order of the checks: [0-9]+ seeds, [0-9]+ calls, 0 fail"] }, false = "order cut t-order" },
+    { name = "acc-each-get-and-set-of-a-message-type-stops-with-the-check-of-a-value-that-no-entity-has", in = "order", claims = { matches = ["the order of the checks: [0-9]+ seeds, [0-9]+ calls, 0 fail"] }, false = "order cut store" },
+    { name = "acc_has-each-id-of-a-message-type-has-no-value", in = "order", claims = { matches = ["the order of the checks: [0-9]+ seeds, [0-9]+ calls, 0 fail"] }, false = "order cut has-store" },
 ]
 
 [[case]]

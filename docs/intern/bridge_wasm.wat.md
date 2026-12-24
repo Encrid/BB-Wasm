@@ -26,12 +26,13 @@ It takes a slot, a packed location, a field, a width, and a flag that tells a st
    It traps for a generation that is not the generation of the entry.
 7. For a sparse set, it reads the cell for the id, and traps when the cell is 0.
 8. For a direct-indexed type, it tests the presence bit of the id, then takes the cell.
+9. A message type stores no value, and Bridge gives 0 as its kept cell. It traps for each id, as an entity without the type.
 
 Each branch adds the field, and each one traps when a bound does not hold.
 
 Before each trap, the accessors call the import `bridge.fail` with the code of the check, and the comment beside the code names it: `docs/extern/bridge_check.h.md`.
 So a trap of an accessor gives the same reason as the check of BB-Native: `docs/intern/wasm_check.c.md`.
-A location that names no kind of slot is the unknown check, code 0.
+A trap of step 9 comes after the checks of the id, as in `bridge_native_resolve_kept` of BB-Native.
 
 `$check_access` reads `access` of the header, at offset 128. It is 0 while no system runs, and then only the grant counts.
 Else it is the private offset of the row of the system or the observer that runs, with a byte for each slot.
@@ -48,7 +49,7 @@ Each accessor below builds on `$resolve` or reads the header the same way:
   Each bound adds in 64 bits. If the width is the stride, the accessor makes one `memory.copy`. Else it copies 4 bytes at a time, then the bytes left.
 - `acc_get_location` gives the table and the row of an id, or all ones when the id is dead. `acc_get_entity` gives the id of a row, from the block of its table.
 - `acc_get_rows` gives the row count of a table. It traps when the id is past the tables of the header.
-- `acc_has` tells whether a sparse, direct-indexed, or singleton slot holds a value for an id.
+- `acc_has` tells whether a sparse, direct-indexed, or singleton slot holds a value for an id. Each other kind gives 0, a message type too.
 - `acc_is_on` and `acc_set_toggle` read and write the presence bit of a row of a toggle. `$toggle_bits` checks the row, after `$toggle_column` checks the slot, the access, the write of a set, the kind and the table.
   This is the order of `bridge_native_check_cell` of BB-Native, so a call that fails 2 checks names the same check on both backends.
   `acc_set_toggle` checks the row itself, and keeps the column. When it flips the bit, it adds or takes 1 from the count 12 bytes before the column.
@@ -102,6 +103,7 @@ Thus the false of each cut runs the checks of this file.
 A line that starts with `;;` is a comment of the text format, so the blocks change nothing in the build.
 
 The block `t-order` in `acc_set_toggle` holds no check, only lines of its name. Its cut puts back the old write check before the slot check, and then the order rule of `tests/twin/order/twin_order.h` must fail.
+That rule draws each kind of storage, and calls `acc_has` too. The cut `store` lets a call to a message type run, and the cut `has-store` gives 1 for one.
 
 The same rule also calls `acc_get_location`, `acc_get_rows` and `acc_copy_to_private`, after the calls of `resolve` and `column` of each seed. These cuts reach them, and the cells of `resolve`:
 

@@ -600,6 +600,7 @@ typedef struct {
     wasmtime_func_t func[ACCESSOR_COUNT];
     wasmtime_func_t column[2];
     wasmtime_func_t toggle[3];
+    wasmtime_func_t has;
     uint32_t failed;
     wasmtime_func_t extra[EXTRA_COUNT];
     wasmtime_func_t more[3];
@@ -674,6 +675,11 @@ static int open_world(world_t *w, const char *text, size_t size)
         w->toggle[i] = ext.of.func;
         wasmtime_extern_delete(&ext);
     }
+    if (!wasmtime_instance_export_get(w->ctx, &w->instance, "acc_has", 7,
+            &ext))
+        return (memo_say("grants-rules: no acc_has\n"), 1);
+    w->has = ext.of.func;
+    wasmtime_extern_delete(&ext);
     for (uint32_t i = 0; i < EXTRA_COUNT; i++) {
         if (!wasmtime_instance_export_get(w->ctx, &w->instance, EXTRAS[i],
                 strlen(EXTRAS[i]), &ext))
@@ -1664,13 +1670,57 @@ static uint32_t order_toggle(world_t *w, const twin_order_call_t *c)
     return (order_trap(w, error, trap));
 }
 
-/* Runs a call of the order rule: gives 0 when it passes, or the code of its trap. */
+/* Gives whether acc_get_location knows the id. The id 0 is never alive. */
+static bool order_alive(world_t *w, uint64_t id)
+{
+    wasmtime_val_t arg = { .kind = WASMTIME_I64, .of.i64 = (int64_t)id };
+    wasmtime_val_t result = { .of.i64 = -1 };
+    wasm_trap_t *trap = nullptr;
+
+    return (id != 0 && !order_trap(w, wasmtime_func_call(w->ctx, &w->more[0],
+        &arg, 1, &result, 1, &trap), trap) && result.of.i64 != -1);
+}
+
+/*
+** Runs a has of the order rule, as bridge_has of include/bridge_wasm_kept.h
+** does: acc_has answers for each id of a singleton, and for a live id of a
+** type with a value for an id.
+*/
+static uint32_t order_has(world_t *w, const twin_order_call_t *c)
+{
+    twin_order_world_t o = { .priv = wasmtime_memory_data(w->ctx,
+        &w->mem[1]) };
+    bool known = c->slot < twin_order_header(&o, offsetof(bridge_header_t,
+        types)) && twin_order_get(o.priv, TWIN_ORDER_KINDS + 4u * c->slot)
+        != BRIDGE_SINGLETON;
+    wasmtime_val_t args[2] = {
+        { .kind = WASMTIME_I32, .of.i32 = (int32_t)c->slot },
+        { .kind = WASMTIME_I32, .of.i32 = (int32_t)c->row }
+    };
+    wasmtime_val_t result = { .of.i32 = 0 };
+    wasm_trap_t *trap = nullptr;
+    uint32_t failed;
+
+    if (known && !order_alive(w, ((uint64_t)c->table << 32) | c->row))
+        return (0);
+    w->failed = 0;
+    failed = order_trap(w, wasmtime_func_call(w->ctx, &w->has, args, 2,
+        &result, 1, &trap), trap);
+    return (failed ? failed : result.of.i32 ? TWIN_ORDER_TRUE : 0);
+}
+
+/*
+** Runs a call of the order rule: gives 0 when it passes, or the code of its
+** trap, and the answer of a has.
+*/
 static uint32_t order_run(void *ctx, const twin_order_call_t *c)
 {
     world_t *w = ctx;
     uint32_t i = (uint32_t)__builtin_ctz(c->width ? c->width : 1);
     uint64_t out = 0;
 
+    if (c->call == TWIN_ORDER_HAS)
+        return (order_has(w, c));
     if (c->call >= TWIN_ORDER_IS_ON)
         return (order_toggle(w, c));
     if (c->call >= TWIN_ORDER_COLUMN_GET)
