@@ -54,20 +54,6 @@ binaryen_sha256 = "89c07ea56faf38d0fbecf36ca8ec0721756716185f265b568e133d427f299
 bridge_sha256 = "3b945076555615a51c15efd0b99062a2f7f949af70d9456160a3f1ce176e8adc"
 bridge_os_sha256 = "ea4741ee01e57b17b4b171036ca099d36603e3a88306578344131362992cb9fd"
 
-[targets.x86_64-macos]
-system_defines = ["-D_DARWIN_C_SOURCE"]
-system_libraries = []
-wasmtime_archive = "wasmtime-v48.0.5-x86_64-macos-c-api.tar.xz"
-wasmtime_top = "wasmtime-v48.0.5-x86_64-macos-c-api"
-wasmtime_sha256 = "47789d6be9ae03d4ba0ff13821e1d069bbaa3a8926bcd4b701482c3149539556"
-wasmtime_link = ["-L{wasmtime}/lib", "-lwasmtime"]
-wasmtime_import = []
-wasmtime_runtime = "lib/libwasmtime.dylib"
-binaryen_archive = "binaryen-version_133-x86_64-macos.tar.gz"
-binaryen_sha256 = "13a9b90be775c6389ce3d1f879cb8627bea56708ba8c122983941d53a8199b95"
-bridge_sha256 = "87ba771dec9e564d327e2b5fde0a6073a0bf50a6582f8fb9a2e362d3a39b593c"
-bridge_os_sha256 = "a8060f7dbf3137f9a89833df80bd38cf6598d7325db23b9cc6458656bc4b4e3f"
-
 [targets.aarch64-windows-gnu]
 system_defines = []
 system_libraries = []
