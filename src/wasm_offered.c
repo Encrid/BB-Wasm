@@ -77,7 +77,7 @@ void wasm_make_types(wasm_valtype_vec_t *vec,
     wasm_valtype_vec_new_uninitialized(vec, count);
     while (k < count) {
         if ((kinds[k] == BACKEND_I32 && !WASM_TYPE_NO_I32)
-            || (kinds[k] != BACKEND_I32 && WASM_TYPE_NO_I64))
+            || (WASM_TYPE_NO_I64 && kinds[k] != BACKEND_I32))
             vec->data[k] = wasm_valtype_new(WASM_I32);
         else
             vec->data[k] = wasm_valtype_new(WASM_I64);
