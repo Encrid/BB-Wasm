@@ -10,7 +10,8 @@
 **            round of each seed moves the stack pointer for good first.
 **   lower:   after a trap, each module whose stack the backend cannot put
 **            back refuses each later call with the text of the source, and a
-**            module with no mutable global runs each later call.
+**            module with no mutable global, or with a mutable i64
+**            __stack_pointer, runs each later call.
 ** The backend is an argument, so a false variant gives the path of the cut
 ** build, and the name of its cut last: tests/rules/cut_backend.h.
 */
@@ -56,6 +57,8 @@ typedef struct {
 static const rule_module_t RULE_MODULES[] = {
     { MODULE_DIR "/stack-globals.wasm", true },
     { MODULE_DIR "/stack-immutable.wasm", true },
+    { MODULE_DIR "/stack-float.wasm", true },
+    { MODULE_DIR "/stack-long.wasm", false },
     { MODULE_DIR "/stack-func.wasm", false }
 };
 

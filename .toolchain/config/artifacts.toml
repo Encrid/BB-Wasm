@@ -237,6 +237,20 @@ folder = "wasm"
 sources = ["tests/modules/stack_immutable.wat"]
 
 [[artifact]]
+name = "stack-float"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/stack_float.wat"]
+
+[[artifact]]
+name = "stack-long"
+kind = "wasm_text"
+test = true
+folder = "wasm"
+sources = ["tests/modules/stack_long.wat"]
+
+[[artifact]]
 name = "host"
 kind = "wasm_text"
 test = true
