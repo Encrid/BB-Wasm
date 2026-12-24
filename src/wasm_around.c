@@ -10,7 +10,9 @@ static thread_local wasm_around_t *latest;
 static void bound_call(wasm_around_t *a, uint64_t nanos)
 {
     const backend_instance_t *i = a->i;
-    uint64_t own = nanos ? os_get_now() + nanos : 0;
+    uint64_t now = nanos ? os_get_now() : 0;
+    uint64_t own = nanos > UINT64_MAX - now && !WASM_END_WRAP ? UINT64_MAX
+        : now + nanos;
     wasm_around_t *o = latest;
 
     while (o && o->i->b != i->b && !WASM_ANY_BACKEND)
