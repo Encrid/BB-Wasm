@@ -692,6 +692,7 @@ rows = [
     { name = "acc_copy_to_private-each-copy-below-the-scratch-arena-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut copy-scratch" },
     { name = "acc_copy_to_private-each-copy-past-the-published-table-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut copy-table" },
     { name = "acc_copy_to_private-each-copy-inside-the-scratch-region-copies-its-bytes", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut copy-bytes" },
+    { name = "acc_copy_to_private-each-copy-that-ends-past-32-bits-fails-the-check-of-the-private-memory", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut copy-wrap" },
 ]
 
 [[case]]
@@ -1145,6 +1146,10 @@ rows = [
     { name = "acc_copy_from_private-each-copy-across-the-published-table-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut p-top" },
     { name = "acc_copy_to_shared-each-copy-outside-the-owned-ranges-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut s-to" },
     { name = "acc_copy_from_shared-each-copy-outside-the-arena-bounds-traps-and-writes-nothing", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut s-from" },
+    { name = "acc_set_own_32-each-store-that-ends-past-32-bits-fails-the-check-of-the-private-memory", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut o-wrap" },
+    { name = "acc_copy_from_private-each-copy-that-ends-past-32-bits-fails-the-check-of-the-private-memory", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut p-wrap" },
+    { name = "acc_copy_to_shared-each-copy-that-ends-past-32-bits-fails-the-check-of-the-owned-ranges", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut s-to-wrap" },
+    { name = "acc_copy_from_shared-each-copy-that-ends-past-32-bits-fails-the-check-of-the-arena", in = "rule", claims = { matches = ["the grants of the accessors: [0-9]+ seeds, 0 fail"] }, false = "rule cut s-from-wrap" },
 ]
 
 # group g8_tail

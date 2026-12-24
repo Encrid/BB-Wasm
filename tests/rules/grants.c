@@ -25,6 +25,8 @@
 **                 accessors, the column calls and the toggle calls: each call
 **                 fails the first of its checks that fail. BB-Native runs the
 **                 same rule on its header. "order cut <c>" cuts as above.
+** A store or a copy whose end is past 32 bits fails the same check as one that
+** ends past its bound: it reaches no memory, and its trap has a code.
 ** Each reason to trap, and each edge of a call that runs, must be reached
 ** across the seeds, else the rule fails: a cut that the seeds do not reach
 ** proves nothing. The bytes past each count hold values that pass the checks,
@@ -162,6 +164,10 @@ enum reason : uint8_t {
     REASON_BELOW,
     REASON_LOW_EDGE,
     REASON_HIGH_EDGE,
+    REASON_STORE_WRAP,
+    REASON_COPY_WRAP,
+    REASON_TO_WRAP,
+    REASON_FROM_WRAP,
     REASON_COUNT
 };
 
@@ -174,7 +180,12 @@ static const uint32_t CODES[REASON_COUNT] = {
     [REASON_FIELD] = 3, [REASON_WRAP] = 3, [REASON_ONE] = 8, [REASON_KIND] = 5,
     [REASON_TABLE] = 4, [REASON_BASE] = 5, [REASON_ROW] = 6, [REASON_OWN] = 40,
     [REASON_ZERO_ID] = 7, [REASON_SPARSE_ID] = 7, [REASON_DIRECT_ID] = 7,
-    [REASON_MASKED_ID] = 7, [REASON_GEN] = 7, [REASON_ABSENT] = 8
+    [REASON_MASKED_ID] = 7, [REASON_GEN] = 7, [REASON_ABSENT] = 8,
+    [REASON_LOW] = 41, [REASON_STORE_TOP] = 41, [REASON_STORE_ACROSS] = 41,
+    [REASON_STORE_WRAP] = 41, [REASON_COPY_LOW] = 41, [REASON_COPY_TOP] = 41,
+    [REASON_COPY_WRAP] = 41, [REASON_BELOW] = 41, [REASON_PAST] = 41,
+    [REASON_SHARED_TO] = 10, [REASON_TO_WRAP] = 10, [REASON_SHARED_FROM] = 11,
+    [REASON_FROM_WRAP] = 11
 };
 
 static const char *const REASONS[REASON_COUNT] = {
@@ -186,7 +197,8 @@ static const char *const REASONS[REASON_COUNT] = {
     "masked-id", "gen", "absent", "entity-row", "entity-edge", "rows-table",
     "toggle-row", "low", "store-top", "store-across", "store-edge", "copy-low",
     "copy-top", "shared-to", "shared-from", "load-row", "store-row", "stale",
-    "past", "live-edge", "some-rows", "below", "low-edge", "high-edge"
+    "past", "live-edge", "some-rows", "below", "low-edge", "high-edge",
+    "store-wrap", "copy-wrap", "to-wrap", "from-wrap"
 };
 
 /* The reasons and edges that the seeds must reach, for each kind of call. */
@@ -199,10 +211,11 @@ static const char COLUMN_NEEDS[] = "runs slot grant write field kind table "
     "get-rows set-rows get-tail set-tail idle-set idle-write";
 static const char REACH_NEEDS[] = "runs entity-row entity-edge rows-table "
     "toggle-row store-top store-across store-edge copy-low copy-top shared-to "
-    "shared-from";
+    "shared-from store-wrap copy-wrap to-wrap from-wrap";
 static const char LOCATION_NEEDS[] = "runs stale past live-edge";
 static const char ROWS_NEEDS[] = "runs table last-table some-rows";
-static const char COPY_NEEDS[] = "runs below past low-edge high-edge";
+static const char COPY_NEEDS[] = "runs below past low-edge high-edge "
+    "copy-wrap";
 
 enum call_kind : uint8_t {
     CALL_ACC = 0,
@@ -1020,6 +1033,7 @@ static int call_extra(world_t *w, const extra_t *c, bool answers,
         args[i].kind = WASMTIME_I32;
         args[i].of.i32 = (int32_t)c->arg[i];
     }
+    w->failed = 0;
     error = wasmtime_func_call(w->ctx, &w->extra[c->which], args, c->args,
         &result, answers ? 1 : 0, &trap);
     if (error)
@@ -1107,7 +1121,7 @@ static void want_store(const extra_t *c, want_t *w)
     uint64_t at = c->arg[0];
 
     w->traps = true;
-    w->why = REASON_STORE_TOP;
+    w->why = at + 4 > UINT32_MAX ? REASON_STORE_WRAP : REASON_STORE_TOP;
     if (at >= TOP)
         return;
     w->why = REASON_STORE_ACROSS;
@@ -1132,7 +1146,7 @@ static void want_from_private(const extra_t *c, want_t *w)
     w->why = REASON_COPY_LOW;
     if (from < SCRATCH)
         return;
-    w->why = REASON_COPY_TOP;
+    w->why = from + len > UINT32_MAX ? REASON_COPY_WRAP : REASON_COPY_TOP;
     if (from + len > TOP)
         return;
     w->why = REASON_OWN;
@@ -1156,7 +1170,7 @@ static void want_to_shared(const seed_t *e, const extra_t *c, want_t *w)
         inside |= l->range_at[i] <= to
             && to + len <= (uint64_t)l->range_at[i] + l->range_size[i];
     w->traps = true;
-    w->why = REASON_SHARED_TO;
+    w->why = to + len > UINT32_MAX ? REASON_TO_WRAP : REASON_SHARED_TO;
     if (!inside)
         return;
     w->why = REASON_OWN;
@@ -1175,7 +1189,7 @@ static void want_from_shared(const seed_t *e, const extra_t *c, want_t *w)
     uint64_t len = c->arg[2];
 
     w->traps = true;
-    w->why = REASON_SHARED_FROM;
+    w->why = from + len > UINT32_MAX ? REASON_FROM_WRAP : REASON_SHARED_FROM;
     if (from < e->l.lo || from + len > e->l.hi)
         return;
     w->why = REASON_OWN;
@@ -1208,10 +1222,10 @@ static void aim_toggle(seed_t *e, extra_t *c)
     }
 }
 
-/* An address of a store: at the edge, across it, past it, or low. */
+/* An address of a store: at the edge, across it, past it, low, or at 2^32. */
 static uint32_t store_at(seed_t *e)
 {
-    switch (pick(&e->s, 6)) {
+    switch (pick(&e->s, 7)) {
     case 0:
         return (TOP - 4);
     case 1:
@@ -1222,6 +1236,8 @@ static uint32_t store_at(seed_t *e)
         return (pick(&e->s, 2) ? 12 : 24);
     case 4:
         return (SCRATCH - 1 - pick(&e->s, 64));
+    case 5:
+        return (UINT32_MAX - pick(&e->s, 4));
     default:
         return (SCRATCH + pick(&e->s, TOP - SCRATCH - 3));
     }
@@ -1244,16 +1260,45 @@ static uint32_t span_at(seed_t *e, uint32_t lo, uint32_t hi, uint32_t len)
     }
 }
 
-static void make_extra(seed_t *e, extra_t *c)
+/*
+** A length that ends the copy past 32 bits, in 1 copy of 8. Its sum in 32 bits
+** is at most the start, so a check that wraps lets the copy run.
+*/
+static uint32_t wrap_len(seed_t *e, uint32_t at, uint32_t len)
+{
+    if (!at || pick(&e->s, 8) != 0)
+        return (len);
+    return (UINT32_MAX - at + 1 + pick(&e->s, at < 64 ? at : 64));
+}
+
+static void make_copy(seed_t *e, extra_t *c, uint32_t len)
 {
     const layout_t *l = &e->l;
     uint32_t r = pick(&e->s, l->ranges);
+    uint32_t bound = 1;
+
+    c->arg[0] = BUFFER + pick(&e->s, 1024);
+    if (c->which == EXTRA_FROM_PRIVATE)
+        c->arg[1] = span_at(e, SCRATCH, TOP, len);
+    else if (c->which == EXTRA_FROM_SHARED)
+        c->arg[1] = span_at(e, l->lo, l->hi, len);
+    else {
+        bound = 0;
+        c->arg[0] = span_at(e, l->range_at[r], l->range_at[r]
+            + l->range_size[r], len);
+        c->arg[1] = BUFFER + pick(&e->s, 1024);
+    }
+    c->arg[2] = wrap_len(e, c->arg[bound], len);
+}
+
+static void make_extra(seed_t *e, extra_t *c)
+{
+    const layout_t *l = &e->l;
     uint32_t len = pick(&e->s, 64);
 
     memset(c, 0, sizeof(*c));
     c->which = (enum extra)pick(&e->s, EXTRA_COUNT);
     c->args = 3;
-    c->arg[2] = len;
     if (c->which == EXTRA_ENTITY || c->which == EXTRA_ROWS) {
         c->args = c->which == EXTRA_ENTITY ? 2 : 1;
         c->arg[0] = pick(&e->s, l->tables + 2);
@@ -1268,17 +1313,8 @@ static void make_extra(seed_t *e, extra_t *c)
         c->args = 2;
         c->arg[0] = store_at(e);
         c->arg[1] = (uint32_t)next(&e->s);
-    } else if (c->which == EXTRA_FROM_PRIVATE) {
-        c->arg[0] = BUFFER + pick(&e->s, 1024);
-        c->arg[1] = span_at(e, SCRATCH, TOP, len);
-    } else if (c->which == EXTRA_TO_SHARED) {
-        c->arg[0] = span_at(e, l->range_at[r], l->range_at[r] + l->range_size[r],
-            len);
-        c->arg[1] = BUFFER + pick(&e->s, 1024);
-    } else {
-        c->arg[0] = BUFFER + pick(&e->s, 1024);
-        c->arg[1] = span_at(e, l->lo, l->hi, len);
-    }
+    } else
+        make_copy(e, c, len);
 }
 
 static void want_extra(const seed_t *e, const extra_t *c, want_t *w)
@@ -1324,6 +1360,9 @@ static int check_extra(seed_t *e)
             (unsigned long long)e->seed, EXTRAS[c.which], c.arg[0], c.arg[1],
             c.arg[2], trapped ? "trapped inside its bounds"
             : "ran outside its bounds"), 1);
+    if (w.traps && c.which >= EXTRA_STORE && named(e->w, w.why, e->seed,
+        EXTRAS[c.which]))
+        return (1);
     e->extra_reach[w.why]++;
     e->extra_reach[REASON_ENTITY_EDGE] += c.which == EXTRA_ENTITY && !w.traps
         && c.arg[1] + 1 == e->l.rows[c.arg[0]];
@@ -1370,10 +1409,13 @@ static int call_more(seed_t *e, uint32_t i, const wasmtime_val_t *args,
     size_t count, wasmtime_val_t *result)
 {
     wasm_trap_t *trap = nullptr;
-    wasmtime_error_t *error = wasmtime_func_call(e->w->ctx, &e->w->more[i],
-        args, count, result, result ? 1 : 0, &trap);
-    int trapped = error || trap;
+    wasmtime_error_t *error;
+    int trapped;
 
+    e->w->failed = 0;
+    error = wasmtime_func_call(e->w->ctx, &e->w->more[i], args, count, result,
+        result ? 1 : 0, &trap);
+    trapped = error || trap;
     if (error)
         wasmtime_error_delete(error);
     if (trap)
@@ -1452,10 +1494,13 @@ static int check_rows(seed_t *e)
     return (0);
 }
 
-/* A copy inside the scratch region, at 1 of its 2 edges, or past 1 of them. */
+/*
+** A copy inside the scratch region, at 1 of its 2 edges, past 1 of them, or
+** with an end past 32 bits.
+*/
 static int check_copy(seed_t *e, const more_t *m)
 {
-    uint32_t kind = pick(&e->s, 5);
+    uint32_t kind = pick(&e->s, 6);
     uint32_t len = 1 + pick(&e->s, 256);
     uint32_t from = pick(&e->s, PAGE - len + 1);
     uint32_t to = m->scratch + pick(&e->s, m->published - m->scratch - len + 1);
@@ -1471,8 +1516,12 @@ static int check_copy(seed_t *e, const more_t *m)
         to = m->scratch;
     else if (kind == 4)
         to = m->published - len;
+    else if (kind == 5)
+        len = UINT32_MAX - to + len;
     if (to < m->scratch)
         why = REASON_BELOW;
+    else if ((uint64_t)to + len > UINT32_MAX)
+        why = REASON_COPY_WRAP;
     else if ((uint64_t)to + len > m->published)
         why = REASON_PAST;
     for (int i = 0; i < 3; i++)
@@ -1488,6 +1537,8 @@ static int check_copy(seed_t *e, const more_t *m)
         return (memo_say("seed %llu: acc_copy_to_private to %u of %u bytes, "
             "with the region %u to %u, %s\n", (unsigned long long)e->seed, to,
             len, m->scratch, m->published, trapped ? "trapped" : "ran"), 1);
+    if (trapped && named(e->w, why, e->seed, "acc_copy_to_private"))
+        return (1);
     if (why == REASON_RUNS)
         memcpy(before_private + to, before_own + from, len);
     if (memcmp(before_shared, e->shared, PAGE) != 0

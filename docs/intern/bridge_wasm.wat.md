@@ -60,6 +60,7 @@ Each accessor below builds on `$resolve` or reads the header the same way:
 - Each of these accessors reads the start of the scratch arena from the field `scratch` of the header, at offset 4.
   It reads the start of the published table from offset 32. So it holds no copy of the place that Bridge gives the arena.
 - `acc_copy_to_shared` copies into the shared memory, and stays inside one owned range. `acc_copy_from_shared` copies out, inside the arena bounds.
+- `acc_set_own_32` and each of the 4 copies add the place and the length in 64 bits. So an end past 32 bits fails the check of its accessor, with its code. A sum in 32 bits wraps to a small end, and the copy then traps with no code.
 
 ## The cells of a list
 
@@ -131,6 +132,16 @@ These cuts remove a step of a column copy or of `$check_access`, and not a check
 | `g-tail`, `s-tail` | The bytes of a field past its last whole word of 4 bytes. |
 
 The `g-` cuts are of `acc_column_get`, the `s-` cuts of `acc_column_set`.
+
+These cuts put a sum of 32 bits back. An end past 32 bits then wraps, so the check lets it pass. The access itself traps, but with no code of a check, and the rule compares the code:
+
+| Cut | Function |
+| --- | --- |
+| `o-wrap` | `acc_set_own_32` |
+| `copy-wrap` | `acc_copy_to_private` |
+| `p-wrap` | `acc_copy_from_private` |
+| `s-to-wrap` | `acc_copy_to_shared` |
+| `s-from-wrap` | `acc_copy_from_shared` |
 
 ## The build
 

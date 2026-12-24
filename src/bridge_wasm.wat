@@ -575,9 +575,9 @@
   (func (export "acc_get_own_32") (param i32) (result i32) (i32.load $private (local.get 0)))
   (func (export "acc_get_own_64") (param i32) (result i64) (i64.load $private (local.get 0)))
   (func (export "acc_set_own_32") (param $at i32) (param $v i32)
-    ;; cut o-top o-width o-top-edge
+    ;; cut o-top o-width o-top-edge o-wrap
     (if (i32.or
-          (i32.gt_u (i32.add (local.get $at) (i32.const 4)) (i32.load $private (i32.const 32)))
+          (i64.gt_u (i64.add (i64.extend_i32_u (local.get $at)) (i64.const 4)) (i64.load32_u $private (i32.const 32)))
           (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
             (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
       (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
@@ -590,19 +590,27 @@
     ;;=o-width         (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
     ;;=o-width   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
     ;;=o-top-edge (if (i32.or
-    ;;=o-top-edge       (i32.ge_u (i32.add (local.get $at) (i32.const 4)) (i32.load $private (i32.const 32)))
+    ;;=o-top-edge       (i64.ge_u (i64.add (i64.extend_i32_u (local.get $at)) (i64.const 4)) (i64.load32_u $private (i32.const 32)))
     ;;=o-top-edge       (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
     ;;=o-top-edge         (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
     ;;=o-top-edge   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=o-wrap (if (i32.or
+    ;;=o-wrap       (i32.gt_u (i32.add (local.get $at) (i32.const 4)) (i32.load $private (i32.const 32)))
+    ;;=o-wrap       (i32.and (i32.lt_u (local.get $at) (i32.load $private (i32.const 4)))
+    ;;=o-wrap         (i32.and (i32.ne (local.get $at) (i32.const 12)) (i32.ne (local.get $at) (i32.const 24)))))
+    ;;=o-wrap   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
     ;; cut end
     (i32.store $private (local.get $at) (local.get $v)))
   (func (export "acc_copy_to_private") (param $to i32) (param $from i32) (param $len i32)
-    ;; cut copy-scratch copy-table
+    ;; cut copy-scratch copy-table copy-wrap
     (if (i32.or (i32.lt_u (local.get $to) (i32.load $private (i32.const 4)))
-          (i32.gt_u (i32.add (local.get $to) (local.get $len)) (i32.load $private (i32.const 32))))
+          (i64.gt_u (i64.add (i64.extend_i32_u (local.get $to)) (i64.extend_i32_u (local.get $len))) (i64.load32_u $private (i32.const 32))))
       (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
-    ;;=copy-scratch (if (i32.gt_u (i32.add (local.get $to) (local.get $len)) (i32.load $private (i32.const 32)))
+    ;;=copy-scratch (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $to)) (i64.extend_i32_u (local.get $len))) (i64.load32_u $private (i32.const 32)))
     ;;=copy-scratch   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=copy-wrap (if (i32.or (i32.lt_u (local.get $to) (i32.load $private (i32.const 4)))
+    ;;=copy-wrap       (i32.gt_u (i32.add (local.get $to) (local.get $len)) (i32.load $private (i32.const 32))))
+    ;;=copy-wrap   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
     ;;=copy-table (if (i32.lt_u (local.get $to) (i32.load $private (i32.const 4)))
     ;;=copy-table   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
     ;; cut end
@@ -611,21 +619,27 @@
     ;;=copy-bytes )
     ;; cut end
   (func (export "acc_copy_from_private") (param $to i32) (param $from i32) (param $len i32)
-    ;; cut p-low p-top
+    ;; cut p-low p-top p-wrap
     (if (i32.or (i32.lt_u (local.get $from) (i32.load $private (i32.const 4)))
-          (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 32))))
+          (i64.gt_u (i64.add (i64.extend_i32_u (local.get $from)) (i64.extend_i32_u (local.get $len))) (i64.load32_u $private (i32.const 32))))
       (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
-    ;;=p-low (if (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 32)))
+    ;;=p-low (if (i64.gt_u (i64.add (i64.extend_i32_u (local.get $from)) (i64.extend_i32_u (local.get $len))) (i64.load32_u $private (i32.const 32)))
     ;;=p-low   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
+    ;;=p-wrap (if (i32.or (i32.lt_u (local.get $from) (i32.load $private (i32.const 4)))
+    ;;=p-wrap       (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 32))))
+    ;;=p-wrap   (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
     ;;=p-top (if (i32.lt_u (local.get $from) (i32.load $private (i32.const 4))) (then (call $fail (i32.const 41) (; PRIVATE ;)) (unreachable)))
     ;; cut end
     (memory.copy $own $private (local.get $to) (local.get $from) (local.get $len)))
 
   (func (export "acc_copy_to_shared") (param $to i32) (param $from i32) (param $len i32)
-    (local $o i32) (local $n i32) (local $i i32) (local $at i32) (local $end i32)
+    (local $o i32) (local $n i32) (local $i i32) (local $at i32) (local $end i64)
     (local.set $o (i32.load $private (i32.const 104)))
     (local.set $n (i32.load $private (local.get $o)))
-    (local.set $end (i32.add (local.get $to) (local.get $len)))
+    ;; cut s-to-wrap
+    (local.set $end (i64.add (i64.extend_i32_u (local.get $to)) (i64.extend_i32_u (local.get $len))))
+    ;;=s-to-wrap (local.set $end (i64.extend_i32_u (i32.add (local.get $to) (local.get $len))))
+    ;; cut end
     ;; cut s-to
     (block $ok
       (loop $next
@@ -633,17 +647,20 @@
         (local.set $at (i32.load $private
           (i32.add (local.get $o) (i32.add (i32.const 4) (i32.mul (local.get $i) (i32.const 8))))))
         (if (i32.and (i32.le_u (local.get $at) (local.get $to))
-              (i32.le_u (local.get $end) (i32.add (local.get $at) (i32.load $private
-                (i32.add (local.get $o) (i32.add (i32.const 8) (i32.mul (local.get $i) (i32.const 8))))))))
+              (i64.le_u (local.get $end) (i64.extend_i32_u (i32.add (local.get $at) (i32.load $private
+                (i32.add (local.get $o) (i32.add (i32.const 8) (i32.mul (local.get $i) (i32.const 8)))))))))
           (then (br $ok)))
         (local.set $i (i32.add (local.get $i) (i32.const 1)))
         (br $next)))
     ;; cut end
     (memory.copy $shared $own (local.get $to) (local.get $from) (local.get $len)))
   (func (export "acc_copy_from_shared") (param $to i32) (param $from i32) (param $len i32)
-    ;; cut s-from
+    ;; cut s-from s-from-wrap
     (if (i32.or (i32.lt_u (local.get $from) (i32.load $private (i32.const 108)))
-          (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 112))))
+          (i64.gt_u (i64.add (i64.extend_i32_u (local.get $from)) (i64.extend_i32_u (local.get $len))) (i64.load32_u $private (i32.const 112))))
       (then (call $fail (i32.const 11) (; ARENA ;)) (unreachable)))
+    ;;=s-from-wrap (if (i32.or (i32.lt_u (local.get $from) (i32.load $private (i32.const 108)))
+    ;;=s-from-wrap       (i32.gt_u (i32.add (local.get $from) (local.get $len)) (i32.load $private (i32.const 112))))
+    ;;=s-from-wrap   (then (call $fail (i32.const 11) (; ARENA ;)) (unreachable)))
     ;; cut end
     (memory.copy $own $shared (local.get $to) (local.get $from) (local.get $len))))
