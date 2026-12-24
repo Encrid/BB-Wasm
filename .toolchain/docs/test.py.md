@@ -33,6 +33,8 @@
 | `unclaimed(config, said, texts)` | Gives each refusal of the output that no text of `texts` names: *Refusals*. |
 | `abnormal(code)` | Tells if a status is no normal end: a signal, or a number past 255, such as a crash of Windows. |
 | `killed_by(code)` | Tells if a kill ended a command: the signal 1, 2, 9 or 15, or 129, 130, 137 or 143, as a shell gives. On Windows, a killed program ends with 1, which is also a normal end, so it finds no such kill. |
+| `crashed(code, said)` | Tells if a status is a crash. That is a signal, 128 plus a signal of a crash, or a fault of Windows, such as `0xC0000005`. The status 3 is a crash if the output has a line `thread <n> panic: ` of the runtime of zig. A small negative number of Windows is no crash. |
+| `crash_of(run)` | Gives the verdict `crashed: the program <name> ended with <status>` for the command or its helper, or nothing. Only a claim of the same `status` states a crash. For the command of a false variant, `crash = true` states it, and then an end with no crash gives `states a crash, and the program <name> ended with <status>`. |
 | `end_claimed(claims, code)` | Tells if the case claims how its command ends, and the claim is true. |
 | `answers_of(said, code)` | Cuts the output of a table at the lines `row <n>:` and `row <n> done`. It gives the text outside each answer, the answers, and the numbers of the lines `row <n>:`. An answer with no end, and each answer after it, goes to the text outside. With `abnormal`, so does the last answer. |
 | `source_of(item, outputs, values)` | Gives the file of an artifact, or a file of the project. |
@@ -53,7 +55,7 @@
 | `meant_of(use, broken, order, values)` | Gives the texts of `refused` of the false variant of a case, or of each row with its false input, with the variables replaced: *Refusals*. |
 | `tried(config, values, outputs, where, case, broken, counted, failing, part, order)` | Runs one case. With `order`, the case is a table, and the command gets the inputs of its rows in that order. With `counted`, it sets the variable `C23_LEAKS` of the case. `failing` gives the variables and the artifacts of the run `fail`, or `None`. `part` is the part of the case, or `False`. |
 | `graded(held, broken)` | Gives the verdict of claims that hold or not. With `broken`, the claims must fail. |
-| `judged(config, group, broken, run)` | Gives the verdict of one run of a case. A run that `stopped` names fails. If a kill ended the command, not its helper, and the case does not claim that end, the verdict is `has no result: the command ended with <status>`, also with `--break`. A crash of a false variant is a result: the false variant fails, as it must. A refusal that no claim names fails it: *Refusals*. |
+| `judged(config, group, broken, run)` | Gives the verdict of one run of a case. A run that `stopped` names fails. If a kill ended the command, not its helper, and the case does not claim that end, the verdict is `has no result: the command ended with <status>`, also with `--break`. A crash that the case does not state gives the verdict of `crash_of`. A refusal that no claim names fails it: *Refusals*. |
 | `stopped(config, run)` | Gives why a run of a table fails as a whole: it wrote into the build output, or it did not end in time. Else it gives nothing. |
 | `answered(config, group, broken, run, rows, order)` | Gives the verdict of each row of a table from one run, as *A table* tells, and the refusals outside each answer. |
 | `owned(found, tail, owner, flipped)` | `tail` is a refusal outside each answer, and the false rows whose `refused` names it. It gives the refusal to the row `owner`, if that row failed by its claim and does not name it. With no owner, it gives it to each such row of `flipped`. With `SELF`, each row that passed fails: *Refusals*. |
@@ -184,6 +186,7 @@ A file with no case gives no group.
 - has a key that a case does not have, or its false variant or its helper has such a key,
 - holds a step or a value of `ignore` that `allowed` of `signals.py` refuses, also in its false variant: `.toolchain/docs/signals.py.md`, *The checks*,
 - claims nothing: `<path>: the case <name> claims nothing`,
+- states `crash` in its false variant with a value that is not true or false: `<path>: the false variant of the case <name> states crash, and it must be true or false`,
 - has no false variant: `<path>: the case <name> has no false variant`,
 - states a `process` that is no reason: `<path>: the case <name> states the process <word>, and a process is status, signal, helper, command, state, script`,
 - states the process `script` with no key `script` and no key `stdin`: `<path>: the case <name> states the process script, and it has no script and no stdin`,
