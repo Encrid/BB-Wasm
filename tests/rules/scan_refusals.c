@@ -84,6 +84,7 @@ constexpr uint32_t RULE_FNS = 8;
 constexpr uint32_t RULE_ROLES = 16;
 constexpr uint8_t RULE_NAMED = 1;
 constexpr int RULE_SUB = 1;
+constexpr int RULE_WIDE = 1;
 constexpr int RULE_OTHERS = 7;
 constexpr int RULE_RANDOM = 48;
 
@@ -303,9 +304,9 @@ static const char *const RULE_ROLE_NAMES[ROLE_KINDS] = {
 
 static const char *const RULE_NAME_NAMES[1] = { "role-name" };
 
-static const char *const RULE_PLACE_NAMES[5] = {
+static const char *const RULE_PLACE_NAMES[6] = {
     "u32-in-a-body", "u32-outside", "eleven-in-a-body", "eleven-outside",
-    "u32-after-0xFD-in-a-global"
+    "u32-after-0xFD-in-a-global", "eleven-of-64-bits"
 };
 
 enum rule_valid : uint8_t {
@@ -433,7 +434,7 @@ constexpr int REACH_SECTION = REACH_LABEL + LABEL_COUNT;
 constexpr int REACH_FIELD = REACH_SECTION + SEC_COUNT;
 constexpr int REACH_ROLE = REACH_FIELD + FIELD_KINDS;
 constexpr int REACH_PLACE = REACH_ROLE + ROLE_KINDS;
-constexpr int REACH_VALID = REACH_PLACE + 5;
+constexpr int REACH_VALID = REACH_PLACE + 6;
 constexpr int REACH_NAME = REACH_VALID + VALID_KINDS;
 constexpr int REACH_COUNT = REACH_NAME + 1;
 
@@ -658,6 +659,12 @@ static bool plan_sub(const rule_plan_t *p)
     return (p->kind == KIND_U32 && p->label == RULE_SUB);
 }
 
+/* A number of 11 bytes that no rule of 32 bits refuses too. */
+static bool plan_wide(const rule_plan_t *p)
+{
+    return (p->kind == KIND_ELEVEN && p->label == RULE_WIDE);
+}
+
 /* A cut inside a name of an import that the check compares to a role. */
 static bool plan_named(const rule_plan_t *p)
 {
@@ -820,6 +827,12 @@ static void put_init(rule_gen_t *g, rule_buf_t *o)
 
     if (plan_sub(g->plan))
         k = 8;
+    if (plan_wide(g->plan)) {
+        put_byte(g, o, 0x42);
+        put_num(g, o, signed_some(g) & INT64_MAX, NUMBER_S64);
+        put_byte(g, o, 0x0B);
+        return;
+    }
     if (k < 4)
         put_byte(g, o, (uint8_t)(0x41 + k));
     if (k < 2)
@@ -852,7 +865,8 @@ static void gen_globals(rule_gen_t *g, bool nonempty)
 {
     rule_buf_t *o = &g->sec[SEC_GLOBALS];
     bool other = g->plan->kind == KIND_GLOBAL_OP;
-    uint32_t count = pick(g, 4) + (nonempty || plan_sub(g->plan) || other);
+    uint32_t count = pick(g, 4) + (nonempty || other || plan_sub(g->plan)
+        || plan_wide(g->plan));
     uint32_t at = other ? pick(g, count) : count;
 
     put_num(g, o, count, NUMBER_U32);
@@ -1511,7 +1525,9 @@ static bool rule_target(rule_gen_t *g, uint64_t *x)
 
         if ((g->plan->kind == KIND_U32 ? s->kind == NUMBER_U32 : s->plain)
             && (g->plan->place == 0 || (g->plan->place == 1) == body)
-            && (!plan_sub(g->plan) || s->sub))
+            && (!plan_sub(g->plan) || s->sub)
+            && (!plan_wide(g->plan) || s->kind == NUMBER_U64
+                || s->kind == NUMBER_S64))
             list[n++] = i;
     }
     if (!n)
@@ -1542,6 +1558,7 @@ static void rule_count(const rule_gen_t *g, enum rule_text t)
             + (g->target_function < 0)]++;
     if (k == KIND_U32 && g->spots[g->target].sub)
         rule_reach[REACH_PLACE + 4]++;
+    rule_reach[REACH_PLACE + 5] += plan_wide(g->plan);
     if (k != KIND_VALID)
         return;
     for (int op = 0; op < 3; op++)
@@ -1890,6 +1907,9 @@ static int rule_seed(uint64_t seed, bool first)
     p = rule_plan(KIND_U32);
     p.label = RULE_SUB;
     failed |= rule_try(&p, &x, seed);
+    p = rule_plan(KIND_ELEVEN);
+    p.label = RULE_WIDE;
+    failed |= rule_try(&p, &x, seed);
     return (failed);
 }
 
@@ -1920,7 +1940,7 @@ static int rule_reached(void)
             SEC_COUNT)
         | rule_group("fields", REACH_FIELD, RULE_FIELD_NAMES, FIELD_KINDS)
         | rule_group("roles", REACH_ROLE, RULE_ROLE_NAMES, ROLE_KINDS)
-        | rule_group("places", REACH_PLACE, RULE_PLACE_NAMES, 5)
+        | rule_group("places", REACH_PLACE, RULE_PLACE_NAMES, 6)
         | rule_group("valid", REACH_VALID, RULE_VALID_NAMES, VALID_KINDS)
         | rule_group("names", REACH_NAME, RULE_NAME_NAMES, 1));
 }
