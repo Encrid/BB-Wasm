@@ -274,6 +274,7 @@ enum rule_label : uint8_t {
     LABEL_V128,
     LABEL_LANE,
     LABEL_MEMARG_LANE,
+    LABEL_TARGETS,
     LABEL_COUNT
 };
 
@@ -281,7 +282,7 @@ static const char *const RULE_LABEL_NAMES[LABEL_COUNT] = {
     "locals", "op", "block", "label", "labels", "call", "call_indirect",
     "index", "memarg", "memory", "i32", "i64", "f32", "f64", "types",
     "ref_type", "prefix_fc", "prefix_fd", "init", "copy", "two", "v128",
-    "lane", "memarg_lane"
+    "lane", "memarg_lane", "targets"
 };
 
 enum rule_role : uint8_t {
@@ -1137,6 +1138,12 @@ static uint32_t emit_flow(rule_gen_t *g, rule_buf_t *o, int label)
         o->label = LABEL_LABELS;
         put_num(g, o, count, NUMBER_U32);
         put_index(g, o, LABEL_LABELS, count + 1);
+    } else if (label == LABEL_TARGETS) {
+        put_op(g, o, 0x0E);
+        o->label = LABEL_LABELS;
+        put_num(g, o, count + 2, NUMBER_U32);
+        put_index(g, o, LABEL_TARGETS, count + 1);
+        put_index(g, o, LABEL_LABELS, 2);
     } else if (label == LABEL_CALL_INDIRECT) {
         put_op(g, o, 0x11);
         put_index(g, o, LABEL_CALL_INDIRECT, 2);
