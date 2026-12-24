@@ -12,7 +12,7 @@ It keeps the export only if `is_stack` finds a mutable global of `i32` or `i64`.
 
 `wasm_save_stack` reads the value of the global before each call. Thus a module that moves its stack for good keeps the moved value.
 After a trap, `wasm_mend_stack` sets the global back to that value.
-If wasmtime refuses the set, it sets `lowered`, as for a module with no stack pointer.
+wasmtime refuses a set only for a global that is not mutable or has another type, and `is_stack` keeps no such global. So the set has no failure to handle.
 
 The backend cannot read a global that the module does not export, so it cannot put such a stack pointer back.
 The check at load counts the mutable globals of the module: `docs/intern/wasm_scan_globals.c.md`.
@@ -68,7 +68,7 @@ A rule case of `wasm-adopt-rules` gives the path of `bridge_wasm_cut` and the na
 | --- | --- |
 | `WASM_CUT_NO_RESTORE` | No set of the global after a trap. |
 | `WASM_CUT_NO_LOWER` | No `lowered` after a trap. |
-| `WASM_CUT_STACK_OLD` | The check by name only, and a refused set is dropped. |
+| `WASM_CUT_STACK_OLD` | The check by name only, so the engine refuses the set of a global that is not mutable. |
 | `WASM_CUT_SAVE_ONCE` | One read at the first call, and not one before each call. |
 | `WASM_CUT_LOWER_ALL` | A trap lowers a module with no mutable global too. The rule `lower` of `wasm-adopt-rules` runs it. |
 | `WASM_CUT_NO_REASON` | `bridge.fail` keeps no code, so a failed check gives the text of the trap: `docs/intern/wasm_check.c.md`. |

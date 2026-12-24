@@ -46,7 +46,7 @@ Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
 | Function | Result |
 | --- | --- |
 | `imports_private` | Gives whether the module imports a memory of the field `private`. |
-| `refuse_bare` | Writes the error for an instance with no private memory, or for a null private memory, and gives false. |
+| `refuse_bare` | Writes the error for an instance with no private memory, or for a null private memory, and gives `taken`. Only a cut makes `taken` true. |
 | `knows_header` | Gives whether the instance can make its header known, and writes the error if not. |
 | `take_one` | Gives whether one memory is good, marks its field as seen, and writes the error if not. |
 | `wasm_takes_memories` | Gives whether the header and each memory are good, and writes the error of the first fault. |

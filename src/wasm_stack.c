@@ -45,7 +45,6 @@ void wasm_mend_stack(backend_instance_t *i)
 
     if (i->stacked && !WASM_NO_RESTORE)
         error = wasmtime_global_set(i->ctx, &i->stack, &i->stack_start);
-    lower |= error && !WASM_STACK_OLD;
     wasm_drop(error);
     if (lower && !WASM_NO_LOWER)
         i->lowered = true;

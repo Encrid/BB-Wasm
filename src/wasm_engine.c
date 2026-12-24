@@ -57,7 +57,7 @@ void wasm_watch(void *arg)
 
 int wasm_start_watch(backend_t *b, backend_err_t *err)
 {
-    bool silent;
+    int failed;
 
     b->wake = os_event_create();
     b->lock = os_mutex_create();
@@ -66,11 +66,12 @@ int wasm_start_watch(backend_t *b, backend_err_t *err)
             (size_t)b->settings.watchdog_stack);
     if (b->watchdog)
         return (0);
-    silent = (WASM_SILENT_EVENT && !b->wake)
+    failed = wasm_fail(err, (WASM_SILENT_EVENT && !b->wake)
         || (WASM_SILENT_MUTEX && b->wake && !b->lock)
-        || (WASM_SILENT_THREAD && b->wake && b->lock);
+        || (WASM_SILENT_THREAD && b->wake && b->lock) ? ""
+        : "the operating system gave no event, mutex or thread to the "
+        "watchdog", nullptr, nullptr);
     os_event_free(b->wake);
     os_mutex_free(b->lock);
-    return (wasm_fail(err, silent ? "" : "the operating system gave no "
-        "event, mutex or thread to the watchdog", nullptr, nullptr));
+    return (failed);
 }

@@ -129,13 +129,6 @@ col = 19
 side = "false"
 why = "Giving an adopted memory never traps, so this never reports a trap."
 
-[[branches.exception]]
-path = "src/wasm_own.c"
-line = 26
-col = 10
-side = "true"
-why = "wasmtime grows a memory that may not move only inside the capacity that get_own reports, which is the reserve, so it never asks for more."
-
 [[dup.exception]]
 paths = ["docs/contributing/coding_style.md", "docs/contributing/coding_style_cxx.md"]
 why = "Each coding guide states each of its rules in full, for a reader of one language."

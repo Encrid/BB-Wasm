@@ -25,7 +25,7 @@ static bool imports_private(const backend_module_t *m)
     return (found || WASM_ALL_PRIVATE);
 }
 
-static bool refuse_bare(const backend_memory_import_t *mi,
+static bool refuse_bare(const backend_memory_import_t *mi, bool taken,
     backend_err_t *err)
 {
     if (mi)
@@ -34,7 +34,7 @@ static bool refuse_bare(const backend_memory_import_t *mi,
     else
         snprintf(err->text, sizeof(err->text), "the instance has no private "
             "memory, so it has no header");
-    return (false);
+    return (taken);
 }
 
 static bool knows_header(const backend_module_t *m,
@@ -47,10 +47,10 @@ static bool knows_header(const backend_module_t *m,
     while (k < count && strcmp(memories[k].field, BRIDGE_PRIVATE))
         k++;
     if (k < count && !memories[k].memory)
-        return (WASM_NO_NULL_PRIVATE || refuse_bare(&memories[k], err));
+        return (refuse_bare(&memories[k], WASM_NO_NULL_PRIVATE, err));
     if (k == count)
-        return (!imports_private(m) || WASM_NO_BARE
-            || refuse_bare(nullptr, err));
+        return (imports_private(m)
+            ? refuse_bare(nullptr, WASM_NO_BARE, err) : true);
     memcpy(&size, (const uint8_t *)memories[k].memory->ptr
         + offsetof(bridge_header_t, size), sizeof(size));
     if ((size == sizeof(bridge_header_t) && !WASM_NO_HEADER_148)
@@ -72,9 +72,9 @@ static bool take_one(const backend_memory_import_t *mi, bool seen[2],
     if (at < 0)
         return (true);
     if (!mi->memory && !WASM_NO_NULL_TEXT)
-        return (refuse_bare(mi, err));
-    if (mi->memory && (!strcmp(mi->ns, BRIDGE_NAMESPACE) || WASM_NO_NAMESPACE)
-        && !seen[at]) {
+        return (refuse_bare(mi, false, err));
+    if ((!WASM_NO_NULL_TEXT || mi->memory) && !seen[at]
+        && (!strcmp(mi->ns, BRIDGE_NAMESPACE) || WASM_NO_NAMESPACE)) {
         seen[at] = !WASM_NO_TWICE;
         return (true);
     }
