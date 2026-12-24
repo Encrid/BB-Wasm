@@ -282,7 +282,8 @@ static inline void twin_order_slot(twin_order_world_t *w, uint32_t k,
 
 /*
 ** Writes the header of a seed, its lists, and the columns in the shared
-** memory. 5 types or more, so that 8 seeds reach each step of each call.
+** memory. 5 types or more, so that the seeds 1 to 8 reach each step of each
+** call. Other seeds, or a change of the draws, can miss a step: the rule fails.
 */
 static inline void twin_order_make_world(twin_order_world_t *w, uint64_t seed)
 {
