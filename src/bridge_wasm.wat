@@ -128,7 +128,10 @@
         (return (i32.add (local.get $base)
           (i32.add (i32.mul (local.get $a) (local.get $stride)) (local.get $field))))))
     ;; cut end
-    (call $fail (i32.const 0) (; UNKNOWN ;)) (unreachable))
+    ;; cut store
+    (call $fail (i32.const 8) (; KEPT ;)) (unreachable))
+    ;;=store (return (local.get $field)))
+    ;; cut end
 
   (func (export "acc_get_i8")  (param $slot i32)(param $ab i64)(param $field i32)(result i32)
     (i32.load8_s  $shared (call $resolve (local.get $slot)(local.get $ab)(local.get $field)(i32.const 1)(i32.const 0))))
@@ -484,7 +487,10 @@
         (i64.load $shared (i32.add (i32.load $shared (i32.sub (local.get $base) (i32.const 16)))
           (i32.mul (i32.shr_u (local.get $id) (i32.const 6)) (i32.const 8))))
         (i64.extend_i32_u (i32.and (local.get $id) (i32.const 63))))) (i32.const 1)))))
+    ;; cut has-store
     (i32.const 0))
+    ;;=has-store (i32.const 1))
+    ;; cut end
 
   (func $toggle_column (param $slot i32) (param $table i32) (param $need i32) (result i32)
     (local $types i32) (local $base i32)
