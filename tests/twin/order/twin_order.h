@@ -280,7 +280,10 @@ static inline void twin_order_slot(twin_order_world_t *w, uint32_t k,
     twin_order_kept(w, k, at);
 }
 
-/* Writes the header of a seed, its lists, and the columns in the shared memory. */
+/*
+** Writes the header of a seed, its lists, and the columns in the shared
+** memory. 5 types or more, so that 8 seeds reach each step of each call.
+*/
 static inline void twin_order_make_world(twin_order_world_t *w, uint64_t seed)
 {
     uint32_t at = TWIN_ORDER_DATA;
@@ -290,7 +293,7 @@ static inline void twin_order_make_world(twin_order_world_t *w, uint64_t seed)
     w->state = seed * 0x2545'F491'4F6C'DD1Du;
     memset(w->priv, 0, TWIN_ORDER_PRIVATE);
     memset(w->shared, 0, TWIN_ORDER_SHARED);
-    types = 1 + twin_order_pick(w, TWIN_ORDER_TYPES);
+    types = 5 + twin_order_pick(w, TWIN_ORDER_TYPES - 4);
     tables = 1 + twin_order_pick(w, TWIN_ORDER_TABLES);
     twin_order_put(w->priv, offsetof(bridge_header_t, types), types);
     twin_order_put(w->priv, offsetof(bridge_header_t, tables), tables);
