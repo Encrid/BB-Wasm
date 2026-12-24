@@ -50,7 +50,7 @@ A slot past the last type traps before the read.
 
 A sort takes 16 bytes for each row of the query, from the free scratch arena, aligned on 8.
 The records stay until the call returns, so each sort of a call takes its own records.
-If the free scratch arena is smaller, `bridge_take_scratch` traps, and Bridge fails the call.
+If the free scratch arena is smaller, `bridge_take_for` fails the check `BRIDGE_CHECK_SORT`, and Bridge fails the call.
 The size of the scratch arena is the setting `scratch` of the module.
 
 A query has fewer than 2^28 rows, since the shared memory is under 4 GiB.
