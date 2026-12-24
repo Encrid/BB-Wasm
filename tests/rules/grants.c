@@ -1165,12 +1165,17 @@ static void want_to_shared(const seed_t *e, const extra_t *c, want_t *w)
     uint64_t from = c->arg[1];
     uint64_t len = c->arg[2];
     bool inside = false;
+    bool starts = false;
+    uint64_t end;
 
-    for (uint32_t i = 0; i < l->ranges; i++)
-        inside |= l->range_at[i] <= to
-            && to + len <= (uint64_t)l->range_at[i] + l->range_size[i];
+    for (uint32_t i = 0; i < l->ranges; i++) {
+        end = (uint64_t)l->range_at[i] + l->range_size[i];
+        starts |= l->range_at[i] <= to && to < end;
+        inside |= l->range_at[i] <= to && to + len <= end;
+    }
     w->traps = true;
-    w->why = to + len > UINT32_MAX ? REASON_TO_WRAP : REASON_SHARED_TO;
+    w->why = starts && to + len > UINT32_MAX ? REASON_TO_WRAP
+        : REASON_SHARED_TO;
     if (!inside)
         return;
     w->why = REASON_OWN;
@@ -1189,7 +1194,8 @@ static void want_from_shared(const seed_t *e, const extra_t *c, want_t *w)
     uint64_t len = c->arg[2];
 
     w->traps = true;
-    w->why = from + len > UINT32_MAX ? REASON_FROM_WRAP : REASON_SHARED_FROM;
+    w->why = from >= e->l.lo && from + len > UINT32_MAX ? REASON_FROM_WRAP
+        : REASON_SHARED_FROM;
     if (from < e->l.lo || from + len > e->l.hi)
         return;
     w->why = REASON_OWN;
