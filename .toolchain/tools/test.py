@@ -37,7 +37,7 @@ KILLED = (128 + 1, 128 + 2, 128 + 9, 128 + 15)
 SHELL_CRASHES = tuple(128 + signal for signal in (4, 5, 6, 7, 8, 10, 11, 31))
 FATAL_EXIT = 0x40000015
 PANIC_EXIT = 3
-PANIC = re.compile(r'^thread \d+ panic: ', re.M)
+PANIC = re.compile(r'thread \d+ panic: ')
 NONE = 'has no result'
 RUN = time.strftime('%Y%m%d-%H%M%S') + '-%d-%s' % (os.getpid(), os.urandom(4).hex())
 
@@ -475,7 +475,9 @@ def answered(config, group, broken, run, rows, order):
     if not why and numbers != list(range(1, len(numbers) + 1)):
         why = 'is in a run whose answers are not row 1: to row %d: in order' % len(numbers)
     lacks = [rule['lacks'] for rule in config['test'].get('rule', []) if group not in rule.get('exempt', [])]
-    why = why or no_result(claims[0], code, len(numbers), rows, order) or crash_of(run)
+    why = why or no_result(claims[0], code, len(numbers), rows, order)
+    if not why and len(blocks) == len(rows):
+        why = crash_of(run)
     if not why and not all(holds(claim, lacks, end, text, mine) for claim, (end, text) in zip(claims, ends)):
         why = 'is in a run that differs'
     outer = named_of(claims, mine)
@@ -898,6 +900,9 @@ def groups_of(config, values, folder):
             signals.allowed(made_false(case), path)
             if not case.get('claims'):
                 die('%s: the case %s claims nothing' % (path, case['name']))
+            if not isinstance(case.get('false', {}).get('crash', False), bool):
+                die('%s: the false variant of the case %s states crash, and it must be true or false'
+                    % (path, case['name']))
             if 'rows' in case:
                 rowed(case, path)
             elif 'false' not in case:
