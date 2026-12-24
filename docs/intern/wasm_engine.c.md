@@ -15,10 +15,19 @@ Then it sets `retick`, and picks the watch again.
 
 The increment reaches each store of the engine with a deadline. `wasm_on_epoch` then stops only a call past its own end: `docs/intern/wasm_fuel.c.md`.
 A marked call gets a tick about each 1 ms, by the resolution of the system timer, until it ends. Thus a call in a host entry, or a call whose tick came while it read its own end, still stops.
-No case proves this second tick. The race that needs it is inside wasmtime, after `wasm_on_epoch` reads the time, so a hold cannot force it.
+
+The race that needs this second tick is inside wasmtime, after `wasm_on_epoch` reads the time. So a hold cannot force it. The rule of the ticks proves the tick itself.
 
 `tick` reads only the calls that are on the chain under its lock. A call that ended is not on the chain, so a late wake never ticks it.
 A call starts and sets its deadline under the same lock, so no tick comes between the two.
+
+## The rule of the ticks
+
+`tests/rules/watch_rules.c` links this file and `src/wasm_watch.c`, and runs `wasm_watch` with its own clock, lock, event and epoch.
+Calls start and end in a seeded order, at each point where the watchdog does not hold the lock.
+The rule computes each sleep from the calls that run, and compares it with the time that the watchdog gives to `os_event_wait`.
+After each tick, each call past its end has 1 tick more, and no other call has one.
+So a tick at a wrong time, a tick of the wrong call and a missing tick each fail the rule. No result depends on the speed of the machine.
 
 ## The case of a late raise
 
@@ -66,6 +75,7 @@ Each cut of the next table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
 
 | Define | Constant | Rule | Cut |
 | --- | --- | --- | --- |
+| `WASM_CUT_TICK_ALL` | `WASM_TICK_ALL` | ticks | A tick reaches each call on the chain, also one before its end. |
 | `WASM_CUT_SAY_EVENT` | `WASM_SILENT_EVENT` | refuse | A refused event of the watchdog gives no text. |
 | `WASM_CUT_SAY_MUTEX` | `WASM_SILENT_MUTEX` | refuse | A refused mutex of the watchdog gives no text. |
 | `WASM_CUT_SAY_THREAD` | `WASM_SILENT_THREAD` | refuse | A refused thread of the watchdog gives no text. |
