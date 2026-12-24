@@ -16,7 +16,7 @@ static void skip_other(scan_t *s, uint8_t op)
 {
     bool other = op == 0xFD ? scan_u32(s) != 12 : !is_math(op);
 
-    s->bad = other || (s->bad && !SCAN_NO_SUB_KEEP);
+    s->bad = (other && !SCAN_NO_GLOBAL_OP) || (s->bad && !SCAN_NO_SUB_KEEP);
     scan_skip(s, op == 0xFD && !s->bad ? 16 : 0);
 }
 

@@ -142,6 +142,9 @@
     #if defined(SCAN_CUT_NAME) && !defined(TEST_BUILD)
         #error "SCAN_CUT_NAME is a cut of a test build only"
     #endif
+    #if defined(SCAN_CUT_GLOBAL_OP) && !defined(TEST_BUILD)
+        #error "SCAN_CUT_GLOBAL_OP is a cut of a test build only"
+    #endif
     #if defined(SCAN_CUT_INIT_SUB) && !defined(TEST_BUILD)
         #error "SCAN_CUT_INIT_SUB is a cut of a test build only"
     #endif
@@ -463,6 +466,13 @@ constexpr bool SCAN_NO_LANE = true;
 extern bool SCAN_NO_LANE;
     #else
 constexpr bool SCAN_NO_LANE = false;
+    #endif
+    #ifdef SCAN_CUT_GLOBAL_OP
+constexpr bool SCAN_NO_GLOBAL_OP = true;
+    #elif defined(TEST_BUILD)
+extern bool SCAN_NO_GLOBAL_OP;
+    #else
+constexpr bool SCAN_NO_GLOBAL_OP = false;
     #endif
     #ifdef SCAN_CUT_INIT_SUB
 constexpr bool SCAN_NO_SUB_KEEP = true;

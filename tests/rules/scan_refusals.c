@@ -17,7 +17,8 @@
 **           Bridge".
 ** The generator makes a valid module: imports of each kind and each role,
 ** 0 to 6 functions with bodies of each kind of instruction, memories, globals,
-** exports and data segments, and numbers of 1 to 10 bytes. Then it puts 1
+** exports and data segments, and numbers of 1 to 10 bytes. An imported memory
+** can have a name near a role: main.m and bridge.fail are no role. Then it puts 1
 ** fault in a place that the seed chooses:
 **   section-cut   a section cut inside a field, its size the cut, last;
 **   body-cut      the last body cut inside a field, its size the cut;
@@ -34,7 +35,9 @@
 **   unknown       an opcode that the check does not know;
 **   fc, fd        an opcode past 17 after 0xFC, past 255 after 0xFD;
 **   role          an instruction on a memory that is not there;
-**   tail          bytes after the last end of a body.
+**   tail          bytes after the last end of a body;
+**   global-op     an instruction that is no constant in the value of a
+**                 global.
 ** The valid kinds: valid, edge (65536 functions), export-past (an export of
 ** the memory 16, which is no memory of Bridge), split (the accessor module
 ** with each group of locals of 2 or more cut into 2 groups of 1 type), and
@@ -81,6 +84,7 @@ constexpr uint32_t RULE_FNS = 8;
 constexpr uint32_t RULE_ROLES = 16;
 constexpr uint8_t RULE_NAMED = 1;
 constexpr int RULE_SUB = 1;
+constexpr int RULE_OTHERS = 6;
 constexpr int RULE_RANDOM = 48;
 
 /* The pages of the modules: rw bytes, then 1 granule that no read may reach. */
@@ -190,6 +194,7 @@ enum rule_kind : uint8_t {
     KIND_FD,
     KIND_ROLE,
     KIND_TAIL,
+    KIND_GLOBAL_OP,
     KIND_KINDS
 };
 
@@ -197,7 +202,7 @@ static const char *const RULE_KIND_NAMES[KIND_KINDS] = {
     "valid", "split", "edge", "export-past", "chain", "section-cut",
     "body-cut", "u32", "eleven", "most", "second", "count", "mode",
     "offset-op", "offset-end", "import-kind", "export-bridge", "data-bridge",
-    "unknown", "fc", "fd", "role", "tail"
+    "unknown", "fc", "fd", "role", "tail", "global-op"
 };
 
 enum rule_text : uint8_t {
@@ -694,9 +699,11 @@ static void put_const(rule_gen_t *g, rule_buf_t *o, bool narrow)
 */
 static void emit_import(rule_gen_t *g, rule_buf_t *o, uint8_t kind)
 {
-    static const char *const MODULES[4] = { "env", "bridge", "bridge", "main" };
-    static const char *const FIELDS[4] = { "m", "shared", "private", "memory" };
-    uint8_t role = kind == 4 ? (uint8_t)(1 + pick(g, 2)) : (uint8_t)pick(g, 4);
+    static const char *const MODULES[6] = { "env", "bridge", "bridge", "main",
+        "main", "bridge" };
+    static const char *const FIELDS[6] = { "m", "shared", "private", "memory",
+        "m", "fail" };
+    uint8_t role = kind == 4 ? (uint8_t)(1 + pick(g, 2)) : (uint8_t)pick(g, 6);
     uint8_t two[2] = { 0x7F, (uint8_t)pick(g, 2) };
     bool memory = kind == 2 || kind == 4;
 
@@ -719,7 +726,7 @@ static void emit_import(rule_gen_t *g, rule_buf_t *o, uint8_t kind)
         put(g, o, two, 2, FIELD_SKIP);
     else {
         g->s.wide[g->s.memories] = put_limits(g, o);
-        g->s.roles[g->s.memories++] = role;
+        g->s.roles[g->s.memories++] = role > SCAN_OWN ? SCAN_OTHER : role;
     }
 }
 
@@ -788,6 +795,18 @@ static void gen_memories(rule_gen_t *g, bool nonempty, bool memory)
     }
 }
 
+/* An instruction that is no constant: below, between and past the math. */
+static void put_other(rule_gen_t *g, rule_buf_t *o)
+{
+    static const uint8_t OTHERS[RULE_OTHERS] = { 0x20, 0x69, 0x6D, 0x7B, 0x7F,
+        0xFC };
+    uint32_t k = g->plan->field >= 0 ? (uint32_t)g->plan->field
+        : pick(g, RULE_OTHERS);
+
+    put_byte(g, o, OTHERS[k]);
+    put_byte(g, o, 0x0B);
+}
+
 static void put_init(rule_gen_t *g, rule_buf_t *o)
 {
     static const uint8_t MATH[6] = { 0x6A, 0x6B, 0x6C, 0x7C, 0x7D, 0x7E };
@@ -826,7 +845,9 @@ static void put_init(rule_gen_t *g, rule_buf_t *o)
 static void gen_globals(rule_gen_t *g, bool nonempty)
 {
     rule_buf_t *o = &g->sec[SEC_GLOBALS];
-    uint32_t count = pick(g, 4) + (nonempty || plan_sub(g->plan));
+    bool other = g->plan->kind == KIND_GLOBAL_OP;
+    uint32_t count = pick(g, 4) + (nonempty || plan_sub(g->plan) || other);
+    uint32_t at = other ? pick(g, count) : count;
 
     put_num(g, o, count, NUMBER_U32);
     for (uint32_t i = 0; i < count; i++) {
@@ -835,7 +856,10 @@ static void gen_globals(rule_gen_t *g, bool nonempty)
         put_byte(g, o, RULE_VALTYPES[pick(g, 7)]);
         put_byte(g, o, mut);
         g->s.mutables += mut;
-        put_init(g, o);
+        if (i == at)
+            put_other(g, o);
+        else
+            put_init(g, o);
     }
 }
 
@@ -1836,6 +1860,11 @@ static int rule_seed(uint64_t seed, bool first)
         p.label = r < ROLE_KINDS ? r : -1;
         p.place = r < ROLE_KINDS || r >= ROLE_KINDS + 4 ? 0 : 1 + r % 2;
         p.offset = r >= ROLE_KINDS + 4 ? r - ROLE_KINDS - 4 : -1;
+        failed |= rule_try(&p, &x, seed);
+    }
+    for (int o = 0; o < RULE_OTHERS; o++) {
+        p = rule_plan(KIND_GLOBAL_OP);
+        p.field = o;
         failed |= rule_try(&p, &x, seed);
     }
     for (int t = 0; t < RULE_RANDOM; t++) {
