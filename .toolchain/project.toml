@@ -8,3 +8,6 @@ timeout = 120
 copies = 6
 tables = true
 writers = ["snprintf"]
+
+[branches]
+cuts = ["src/wasm_inside.h", "src/wasm_scan.h"]

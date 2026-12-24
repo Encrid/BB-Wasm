@@ -500,6 +500,14 @@ why = "A case claims a made-up path of a library, which no machine holds."
 
 `.toolchain/docs/paths.py.md`, *Exceptions*, tells the faults of an exception.
 
+## [branches]
+
+| Key | Value |
+| --- | --- |
+| `cuts` | The files that declare the cuts of the project, for example `["src/cuts.h"]`: `.toolchain/docs/cuts.py.md`. With no `cuts`, `--branches` leaves out no outcome of a cut. |
+
+If the project has no such file, the run ends with `.toolchain/project.toml: [branches] cuts names no file: <file>`.
+
 ## [[branches.exception]]
 
 An exception lets a project keep a defensive branch that no case can reach, for `test --branches`.

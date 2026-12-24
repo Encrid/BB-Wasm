@@ -4,6 +4,7 @@
 import fnmatch
 from pathlib import Path
 
+import cuts
 import fail
 import rewrite
 from shared import die, part_of
@@ -106,8 +107,9 @@ def traced(top):
 
 
 class Probing:
-    def __init__(self, root):
+    def __init__(self, root, cut_files=()):
         self.root = root
+        self.cuts = cuts.Marks(cut_files)
         self.edits = {}
         self.skips = {}
         self.texts = {}
@@ -130,23 +132,29 @@ class Probing:
         kind = node.get('kind')
         if kind == 'VarDecl' and node.get('constexpr') and not is_reference(node['type']):
             self.constants.add(node.get('id'))
+        if kind == 'VarDecl' and self.cuts.headers and not inside:
+            self.cuts.declared(node, placed(node.get('loc'), False, self.root)[1])
         stored = node.get('storageClass') == 'static' or node.get('constexpr')
         if kind in UNMEASURED or (kind == 'VarDecl' and stored):
             return
         raw = node.get('inner', [])
         if kind == 'FunctionDecl':
             return self.function(node, raw, depth)
+        arms, held = self.cuts.arms(node, raw), self.cuts.held
         joining = kind == 'BinaryOperator' and node.get('opcode') in LOGICAL
         if inside and kind in DECIDED:
             self.condition(child(raw, DECIDED[kind]), depth)
         elif inside and joining:
-            for operand in raw[:2]:
+            for at, operand in enumerate(raw[:2]):
+                self.cuts.held = held + arms.get(at, [])
                 self.condition(operand, depth + 1)
         elif inside and kind in ('CaseStmt', 'DefaultStmt'):
             self.label(node, raw)
-        for one in raw:
+        for at, one in enumerate(raw):
             if isinstance(one, dict) and one:
+                self.cuts.held = held + arms.get(at, [])
                 self.walk(one, inside, depth + 1)
+        self.cuts.held = held
 
     def function(self, node, raw, depth):
         body = next((one for one in raw if isinstance(one, dict) and one.get('kind') == 'CompoundStmt'), None)
@@ -172,6 +180,7 @@ class Probing:
             self.skip(node.get('range', {}).get('begin'), 'case')
         elif isinstance(at, int) and isinstance(shown, int) and path:
             self.add(path, ('case', at), ('case', at, shown))
+            self.cuts.keep(path, ('case', at))
 
     def condition(self, node, depth):
         if not isinstance(node, dict) or not node or is_logical(node):
@@ -188,6 +197,7 @@ class Probing:
         if fixed:
             return self.decided.setdefault(path, set()).add((begin, end))
         self.add(path, ('condition', begin, end), ('condition', begin, end, depth))
+        self.cuts.keep(path, ('condition', begin, end), node)
 
     def fixed(self, node):
         kind, kids = node.get('kind'), [kid for kid in node.get('inner', []) if isinstance(kid, dict) and kid]
@@ -230,8 +240,8 @@ class Probing:
         return start
 
 
-def walked(root, path, found):
-    probing = Probing(root)
+def walked(root, path, found, cut_files=()):
+    probing = Probing(root, cut_files)
     probing.walk(found)
     return probing
 
@@ -271,11 +281,21 @@ def mine(config, path, named, claimed=None):
     return not named or (top in ('src', 'include') and part_of(config, inner) in named)
 
 
+def cut_files_of(config, root):
+    files = config.get('branches', {}).get('cuts', [])
+    for file in files:
+        if not (root / file).is_file():
+            die('.toolchain/project.toml: [branches] cuts names no file: %s' % file)
+    return files
+
+
 def probed(config, values, named=(), claimed=None):
-    calls, root = fail.listed(config, values), Path(values['root'])
-    edits, skips, outers, decided = {}, {}, {}, {}
-    trees = rewrite.each(config, values, lambda top, path, tree: (walked(top, path, tree),
-                                                                  rewrite.found(top, path, tree, calls)))
+    calls, root, ships = fail.listed(config, values), Path(values['root']), []
+    edits, skips, outers, decided, cut_files = {}, {}, {}, {}, cut_files_of(config, root)
+    trees = rewrite.each(config, values, lambda top, path, tree: (walked(top, path, tree, cut_files),
+                                                                  rewrite.found(top, path, tree, calls)), ships=ships)
+    _, left = cuts.left_out([(probing.cuts, one) for ((probing, _), _), one in zip(trees, ships)]) \
+        if cut_files else ({}, {})
     for (probing, _), _ in trees:
         for path, table in probing.edits.items():
             edits.setdefault(path, {}).update(table)
@@ -288,7 +308,17 @@ def probed(config, values, named=(), claimed=None):
     edits = {path: table for path, table in edits.items() if mine(config, path, named, claimed)}
     skips = {path: table for path, table in skips.items() if mine(config, path, named, claimed)}
     decided = {path: spots for path, spots in decided.items() if mine(config, path, named, claimed)}
-    return written(root, rewrite.new_tree(values, 'branches'), edits, skips, outers, decided)
+    probes, gaps = written(root, rewrite.new_tree(values, 'branches'), edits, skips, outers, decided)
+    for path, rows in probes.items():
+        mark_cuts(rows, edits[path], left.get(path, {}))
+    return probes, gaps
+
+
+def mark_cuts(rows, edits, left):
+    keys = sorted((key for key, one in edits.items() if one[0] != 'macro'), key=lambda key: (edits[key][1], key[0]))
+    for key, row in zip(keys, rows):
+        if key in left:
+            row['cut'] = sorted(left[key])
 
 
 def written(root, where, edits, skips, outers, decided):
@@ -348,6 +378,22 @@ def excused(listed, system, name, line, col, said):
     return False
 
 
+def outcomes_of(probes, hits):
+    seen, outcomes, every, cut = joined(probes, hits), [], [], 0
+    for name, rows in probes.items():
+        bits = seen[name]
+        for number, row in enumerate(rows):
+            sides = SAID[row['kind']]
+            for side, said in zip(range(2 - len(sides), 2), sides):
+                if side in row.get('cut', ()) and bits[2 * number + side] == '0':
+                    cut += 1
+                    continue
+                every.append((name, row['line'], row['col'], said))
+                if bits[2 * number + side] == '0':
+                    outcomes.append((name, row['line'], row['col'], said))
+    return outcomes, every, cut
+
+
 def reported(probes, gaps, hits, excepted=(), system=None, named=()):
     if named:
         print('branches: measured parts %s' % ', '.join(named))
@@ -357,15 +403,9 @@ def reported(probes, gaps, hits, excepted=(), system=None, named=()):
         print('%s:%d:%d: the build decides this condition, so it has no probe' % spot)
     if decided:
         print('branches: conditions with no probe, because the build decides them: %d' % len(decided))
-    seen, outcomes, every = joined(probes, hits), [], []
-    for name, rows in probes.items():
-        bits = seen[name]
-        for number, row in enumerate(rows):
-            sides = SAID[row['kind']]
-            for side, said in zip(range(2 - len(sides), 2), sides):
-                every.append((name, row['line'], row['col'], said))
-                if bits[2 * number + side] == '0':
-                    outcomes.append((name, row['line'], row['col'], said))
+    outcomes, every, cut = outcomes_of(probes, hits)
+    if cut:
+        print('branches: outcomes left out, because the shipped build turns their cut off: %d' % cut)
     total = len(every)
     gapped = [(name, row['line'], row['col'], 'this %s %s' % (row['kind'], MACRO))
               for name, rows in gaps.items() for row in rows if row['kind'] != DECIDES]
