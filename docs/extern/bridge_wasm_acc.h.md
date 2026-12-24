@@ -7,6 +7,7 @@ This header declares the host calls a module imports and the accessors that reac
 
 `BRIDGE_IMPORT`, `BRIDGE_ACC` and `BRIDGE_EXPORT` mark a function as a host call, an accessor, or a module export.
 The host calls are the load-time and phase entries: declare, add_system, observe, spawn, destroy, attach, detach, alloc, describe, find, queued, holders, clone, resize and send.
+The host call of a failed check is `bridge.fail`, below.
 `BRIDGE_HEADER` reads a field of the private header by its offset.
 
 ## The import bridge.fail

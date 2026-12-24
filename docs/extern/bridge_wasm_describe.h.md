@@ -3,7 +3,7 @@
 This header copies the description of a type of the world into the module's own memory, through the entry `describe`.
 It finds the slot of a type through the entry `find`, and copies the queue of the module through the entry `queued`.
 `include/bridge_wasm.h` includes it.
-The entry and the layout of a description are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.10.0/docs/extern/bridge_abi.h.md#describe.
+The entry and the layout of a description are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#describe.
 
 ## A copy
 
@@ -16,7 +16,7 @@ It takes `room` bytes of the scratch arena for the description. When the size is
 Else it copies nothing: a size of 0 tells that no type has the name or the index. A size above `room` tells the room to ask for.
 
 It puts `scratch_used` back as it found it, so a walk of each type does not fill the arena.
-It traps when the arena has no room for the name, for `room` or for the lookup, as `bridge_put` does: `docs/extern/bridge_wasm_scratch.h.md`. The lookup states its size in `struct_size`.
+With no room in the arena for the name or for `room`, it fails the check `BRIDGE_CHECK_SCRATCH`. With no room for the lookup, it fails the check of `bridge_put`: `docs/extern/bridge_wasm_scratch.h.md`. The lookup states its size in `struct_size`.
 
 It writes into `out` the offset in the private memory where Bridge wrote the description.
 Each offset of a description is an offset into the private memory. So are the offsets of the rows of the fields and of the constants, and of each text.

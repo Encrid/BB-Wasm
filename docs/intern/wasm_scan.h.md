@@ -65,7 +65,6 @@ The rule of `tests/rules/scan_refusals.c` holds the table of the texts of `scan_
 | `SCAN_CUT_MERGE` | `SCAN_NO_MERGE` | `src/wasm_scan_walk.c` | Each group of locals is a run of its own, also after a group of the same type. |
 | `SCAN_CUT_NAME` | `SCAN_NO_NAME_END` | `src/wasm_scan_names.c` | A cut name keeps its length, so its compare reads past the module. |
 | `SCAN_CUT_GLOBAL_OP` | `SCAN_NO_GLOBAL_OP` | `src/wasm_scan_globals.c` | An instruction that is no constant is taken in a value of a global. |
-| `SCAN_CUT_INIT_SUB` | `SCAN_NO_SUB_KEEP` | `src/wasm_scan_globals.c` | The opcode after `0xFD` in a value of a global clears the bad mark of its own read. |
 
 A number reads its bytes from bit 0, 7 bits each. The shift of a byte keeps its low 6 bits. Thus in the build of `SCAN_CUT_ELEVEN`, a number of 11 bytes shifts by less than 64. The clean build never shifts past 63, so the mask changes no value.
 
