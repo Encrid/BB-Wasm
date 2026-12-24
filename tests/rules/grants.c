@@ -22,9 +22,11 @@
 **                 names its cuts. The cut of a name removes the block, but
 **                 keeps its lines ";;=<name> ", without that mark.
 **   order         runs the order rule of tests/twin/order/twin_order.h on the
-**                 accessors, the column calls and the toggle calls: each call
-**                 fails the first of its checks that fail. BB-Native runs the
-**                 same rule on its header. "order cut <c>" cuts as above.
+**                 accessors, the column calls, the toggle calls, acc_has and
+**                 acc_get_location: each call fails the first of its checks
+**                 that fail, and acc_has gives the answer of the model.
+**                 BB-Native runs the same rule on its header.
+**                 "order cut <c>" cuts as above.
 ** A store or a copy whose end is past 32 bits fails the same check as one that
 ** ends past its bound: it reaches no memory, and its trap has a code.
 ** Each reason to trap, and each edge of a call that runs, must be reached
