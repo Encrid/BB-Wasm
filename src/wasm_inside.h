@@ -81,6 +81,12 @@
     #if defined(WASM_CUT_END_WRAP) && !defined(TEST_BUILD)
         #error "WASM_CUT_END_WRAP is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_PRIVATE_SPACE) && !defined(TEST_BUILD)
+        #error "WASM_CUT_PRIVATE_SPACE is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_PRIVATE_KIND) && !defined(TEST_BUILD)
+        #error "WASM_CUT_PRIVATE_KIND is a cut of a test build only"
+    #endif
     #if defined(WASM_CUT_ANY_BACKEND) && !defined(TEST_BUILD)
         #error "WASM_CUT_ANY_BACKEND is a cut of a test build only"
     #endif
@@ -479,6 +485,20 @@ constexpr bool WASM_END_WRAP = true;
 extern bool WASM_END_WRAP;
     #else
 constexpr bool WASM_END_WRAP = false;
+    #endif
+    #ifdef WASM_CUT_PRIVATE_SPACE
+constexpr bool WASM_ANY_PRIVATE_SPACE = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ANY_PRIVATE_SPACE;
+    #else
+constexpr bool WASM_ANY_PRIVATE_SPACE = false;
+    #endif
+    #ifdef WASM_CUT_PRIVATE_KIND
+constexpr bool WASM_ANY_PRIVATE_KIND = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_ANY_PRIVATE_KIND;
+    #else
+constexpr bool WASM_ANY_PRIVATE_KIND = false;
     #endif
     #ifdef WASM_CUT_ANY_BACKEND
 constexpr bool WASM_ANY_BACKEND = true;
