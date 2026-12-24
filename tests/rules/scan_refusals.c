@@ -84,7 +84,7 @@ constexpr uint32_t RULE_FNS = 8;
 constexpr uint32_t RULE_ROLES = 16;
 constexpr uint8_t RULE_NAMED = 1;
 constexpr int RULE_SUB = 1;
-constexpr int RULE_OTHERS = 6;
+constexpr int RULE_OTHERS = 7;
 constexpr int RULE_RANDOM = 48;
 
 /* The pages of the modules: rw bytes, then 1 granule that no read may reach. */
@@ -795,15 +795,20 @@ static void gen_memories(rule_gen_t *g, bool nonempty, bool memory)
     }
 }
 
-/* An instruction that is no constant: below, between and past the math. */
+/* An instruction that is no constant: below, between and past the math, and
+** each one after 0xFD but v128.const, which is 12. */
 static void put_other(rule_gen_t *g, rule_buf_t *o)
 {
     static const uint8_t OTHERS[RULE_OTHERS] = { 0x20, 0x69, 0x6D, 0x7B, 0x7F,
-        0xFC };
+        0xFC, 0xFD };
     uint32_t k = g->plan->field >= 0 ? (uint32_t)g->plan->field
         : pick(g, RULE_OTHERS);
 
     put_byte(g, o, OTHERS[k]);
+    if (OTHERS[k] == 0xFD) {
+        put_num(g, o, (13 + pick(g, 255)) % 256, NUMBER_U32);
+        put_raw(g, o, 16);
+    }
     put_byte(g, o, 0x0B);
 }
 
