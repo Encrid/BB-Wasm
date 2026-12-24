@@ -130,7 +130,7 @@
     ;; cut end
     ;; cut store
     (call $fail (i32.const 8) (; KEPT ;)) (unreachable))
-    ;;=store (return (local.get $field)))
+    ;;=store (call $fail (i32.const 0) (; UNKNOWN ;)) (unreachable))
     ;; cut end
 
   (func (export "acc_get_i8")  (param $slot i32)(param $ab i64)(param $field i32)(result i32)
