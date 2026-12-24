@@ -19,6 +19,8 @@ The latest call around it on its instance has its epoch deadline again.
 
 `wasm_arm` takes the timeout that `instance_set_timeout` kept, and clears it.
 `bound_call` finds the call around it, and sets the end of the call.
+The end is the time now plus the timeout. A sum past 64 bits is `UINT64_MAX`, the last time of the clock, so a very long timeout never ends a call at once.
+
 Each thread keeps its latest call in `latest`, a variable of the thread, and each call keeps the call before it in `outer`. Thus this step needs no lock.
 The calls of a thread end in reverse order. A host that moves a running call to another thread, or changes fibers inside a host entry, breaks this rule and is not supported.
 
@@ -56,6 +58,7 @@ That rule links this file alone, and starts and ends calls of 2 backends on 3 th
 | `WASM_CUT_NO_TIME_MIN` | The end of the call around it: a call has its own timeout only. |
 | `WASM_CUT_FIRST_OFF` | The search on the chain: the end of a call takes off each call that started after it. |
 | `WASM_CUT_ANY_BACKEND` | The check of the backend: a call of another backend can be the call around it. |
+| `WASM_CUT_END_WRAP` | The bound of the end of a call: a sum past 64 bits wraps to an end that is past. |
 | `WASM_CUT_LOCK_ALL` | The path with no lock: each call goes on the chain, under the lock. |
 
 ## Functions

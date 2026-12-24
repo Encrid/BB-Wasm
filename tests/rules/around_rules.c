@@ -6,7 +6,7 @@
 /*
 ** Rule: the call around a call is the latest running call of the same backend
 ** on the same thread, and a call has the nearer of its own end and the end of
-** that call. The chain of a backend holds each running timed call, and no
+** that call. An end past 64 bits is the last time of the clock. The chain of a backend holds each running timed call, and no
 ** other call. A timed call takes the lock 1 time at its start and 1 time at
 ** its end, and a call that is not timed takes no lock.
 ** Usage: around-rules <seed file>
@@ -41,6 +41,7 @@ enum reach : uint8_t {
     REACH_MIDDLE,
     REACH_FIRST,
     REACH_BACK,
+    REACH_PAST_64,
     REACH_COUNT
 };
 
@@ -48,7 +49,7 @@ static const char *const REACH_NAMES[REACH_COUNT] = {
     "a-timed-call", "a-call-that-is-not-timed", "an-end-of-the-call-around",
     "an-own-end-that-is-nearer", "a-call-inside-a-call-of-another-backend",
     "an-end-behind-a-later-call", "an-end-of-the-latest-call",
-    "a-deadline-given-back"
+    "a-deadline-given-back", "a-timeout-whose-end-is-past-64-bits"
 };
 
 /* What the rule expects of a running call. */
@@ -186,7 +187,8 @@ static int find_around(const worker_t *w, const backend_t *b)
 static void expect(worker_t *w, uint64_t nanos)
 {
     frame_t *f = &w->f[w->depth];
-    uint64_t own = nanos ? now + nanos : 0;
+    bool past = nanos > UINT64_MAX - now;
+    uint64_t own = past ? UINT64_MAX : nanos ? now + nanos : 0;
     uint64_t end = 0;
 
     f->around = find_around(w, f->i->b);
@@ -195,6 +197,7 @@ static void expect(worker_t *w, uint64_t nanos)
     f->timed = f->until && f->i->m->kind == WASM_INTERRUPTIBLE;
     f->order = ++started;
     reach[f->timed ? REACH_TIMED : REACH_FREE]++;
+    reach[REACH_PAST_64] += past;
     reach[REACH_BOUND] += end && f->until == end;
     reach[REACH_FAR_END] += end && f->until != end;
     reach[REACH_OTHER_BACKEND] += w->depth && f->around != w->depth - 1;
@@ -248,11 +251,21 @@ static int check_step(bool timed)
     return (check_chain(&backends[0]) || check_chain(&backends[1]));
 }
 
+/* No timeout, a short one, or one that ends near or past the last time. */
+static uint64_t pick_nanos(uint64_t *x)
+{
+    if (pick(x, 2))
+        return (0);
+    if (pick(x, 6))
+        return (1 + pick(x, 1'000));
+    return (UINT64_MAX - pick(x, 2 * (size_t)now));
+}
+
 static int start_one(uint64_t *x, worker_t *w)
 {
     frame_t *f = &w->f[w->depth];
     const wasm_around_t *around = nullptr;
-    uint64_t nanos = pick(x, 2) ? 1 + pick(x, 1'000) : 0;
+    uint64_t nanos = pick_nanos(x);
 
     f->i = &w->i[pick(x, BACKENDS)][pick(x, KINDS)];
     f->i->deadline = nanos;

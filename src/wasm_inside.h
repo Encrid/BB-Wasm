@@ -78,6 +78,9 @@
     #if defined(WASM_CUT_FIRST_OFF) && !defined(TEST_BUILD)
         #error "WASM_CUT_FIRST_OFF is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_END_WRAP) && !defined(TEST_BUILD)
+        #error "WASM_CUT_END_WRAP is a cut of a test build only"
+    #endif
     #if defined(WASM_CUT_ANY_BACKEND) && !defined(TEST_BUILD)
         #error "WASM_CUT_ANY_BACKEND is a cut of a test build only"
     #endif
@@ -469,6 +472,13 @@ constexpr bool WASM_FIRST_OFF = true;
 extern bool WASM_FIRST_OFF;
     #else
 constexpr bool WASM_FIRST_OFF = false;
+    #endif
+    #ifdef WASM_CUT_END_WRAP
+constexpr bool WASM_END_WRAP = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_END_WRAP;
+    #else
+constexpr bool WASM_END_WRAP = false;
     #endif
     #ifdef WASM_CUT_ANY_BACKEND
 constexpr bool WASM_ANY_BACKEND = true;
