@@ -2157,6 +2157,17 @@ link = ["{bridge_os}/os.a"]
 variants = [{ name = "wasm-around-rules-cut", sources = ["tests/rules/around_rules.c", "src/wasm_around.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1", "os_mutex_lock=around_lock", "os_mutex_unlock=around_unlock", "os_get_now=around_now"] }]
 
 [[artifact]]
+name = "wasm-watch-rules"
+kind = "program"
+test = true
+sources = ["tests/rules/watch_rules.c", "src/wasm_engine.c", "src/wasm_watch.c"]
+include = ["{bridge}/include", "include", "src", "{bridge_os}/include", "{wasmtime}/include"]
+defines = ["os_mutex_lock=watch_lock", "os_mutex_unlock=watch_unlock", "os_get_now=watch_now", "os_event_wait=watch_wait", "wasmtime_engine_increment_epoch=watch_raise"]
+flags = ["{quiet}", "{system_defines}", "{system_libraries}"]
+link = ["{bridge_os}/os.a"]
+variants = [{ name = "wasm-watch-rules-cut", sources = ["tests/rules/watch_rules.c", "src/wasm_engine.c", "src/wasm_watch.c", "tests/cuts/wasm_cut.c"], defines = ["TEST_BUILD=1", "os_mutex_lock=watch_lock", "os_mutex_unlock=watch_unlock", "os_get_now=watch_now", "os_event_wait=watch_wait", "wasmtime_engine_increment_epoch=watch_raise"] }]
+
+[[artifact]]
 name = "wasm-own-rules"
 kind = "program"
 test = true

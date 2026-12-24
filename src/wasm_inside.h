@@ -81,6 +81,12 @@
     #if defined(WASM_CUT_END_WRAP) && !defined(TEST_BUILD)
         #error "WASM_CUT_END_WRAP is a cut of a test build only"
     #endif
+    #if defined(WASM_CUT_NO_RETICK) && !defined(TEST_BUILD)
+        #error "WASM_CUT_NO_RETICK is a cut of a test build only"
+    #endif
+    #if defined(WASM_CUT_TICK_ALL) && !defined(TEST_BUILD)
+        #error "WASM_CUT_TICK_ALL is a cut of a test build only"
+    #endif
     #if defined(WASM_CUT_PRIVATE_SPACE) && !defined(TEST_BUILD)
         #error "WASM_CUT_PRIVATE_SPACE is a cut of a test build only"
     #endif
@@ -485,6 +491,20 @@ constexpr bool WASM_END_WRAP = true;
 extern bool WASM_END_WRAP;
     #else
 constexpr bool WASM_END_WRAP = false;
+    #endif
+    #ifdef WASM_CUT_NO_RETICK
+constexpr bool WASM_NO_RETICK = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_NO_RETICK;
+    #else
+constexpr bool WASM_NO_RETICK = false;
+    #endif
+    #ifdef WASM_CUT_TICK_ALL
+constexpr bool WASM_TICK_ALL = true;
+    #elif defined(TEST_BUILD)
+extern bool WASM_TICK_ALL;
+    #else
+constexpr bool WASM_TICK_ALL = false;
     #endif
     #ifdef WASM_CUT_PRIVATE_SPACE
 constexpr bool WASM_ANY_PRIVATE_SPACE = true;
