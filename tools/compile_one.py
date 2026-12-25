@@ -17,18 +17,19 @@ def toolchain_fetch():
     spec = importlib.util.spec_from_file_location('fetch', TOOLS / 'fetch.py')
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
+    return module, sys.modules['shared']
 
 
 def main(args):
     if not args:
         sys.exit('usage: python tools/compile_one.py <source> [<include folder>...]')
     zig_config = tomllib.loads((ROOT / '.toolchain' / 'toolchain.toml').read_text(encoding='utf-8'))['zig']
-    zig = toolchain_fetch().zig_found(zig_config)
+    fetch, shared = toolchain_fetch()
+    zig = fetch.zig_found(zig_config)
     if not zig:
         sys.exit('compile_one: zig %s is neither fetched nor on the path' % zig_config['version'])
-    with tempfile.TemporaryDirectory() as folder_out:
-        command = [zig, 'cc', '-target', 'wasm32-freestanding', '-std=c23',
+    with tempfile.TemporaryDirectory(dir=shared.inside(ROOT)) as folder_out:
+        command = [zig, 'cc', '-target', 'wasm32-freestanding', '-std=c23', '-ferror-limit=0',
                    '-c', args[0], '-o', str(Path(folder_out) / 'one.o')]
         for folder in args[1:]:
             command += ['-I', folder]

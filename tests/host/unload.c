@@ -68,12 +68,3 @@ void test_unload_declarer(host_t *h)
     test_load_spawnless(h, "game:retype@0.1.0", h->arg);
     host_close(h);
 }
-
-void test_unload_nobody(host_t *h)
-{
-    if (host_open(h))
-        return;
-    test_load_small(h, "ok");
-    host_unload(h, h->arg);
-    host_close(h);
-}

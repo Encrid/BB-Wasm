@@ -6,13 +6,25 @@
 #ifndef BRIDGE_WASM_KEPT_H
     #define BRIDGE_WASM_KEPT_H
 
+    #if defined(BRIDGE_KEPT_CUT_TABLE) && !defined(BB_WASM_TEST_BUILD)
+        #error "BRIDGE_KEPT_CUT_TABLE is a cut of a test build only"
+    #endif
+
     #include "bridge_wasm_acc.h"
     #include "bridge_wasm_entity.h"
 
+    #ifdef BRIDGE_KEPT_CUT_TABLE
+constexpr bool BRIDGE_KEPT_NO_TABLE = true;
+    #else
+constexpr bool BRIDGE_KEPT_NO_TABLE = false;
+    #endif
+
 static inline int bridge_has_column(uint32_t slot, uint32_t table)
 {
+    uint32_t row = BRIDGE_KEPT_NO_TABLE ? 0u : table;
+
     return (acc_get_own_32(BRIDGE_HEADER(column_base)
-        + (table * BRIDGE_HEADER(types) + slot) * 4u) != 0);
+        + (row * BRIDGE_HEADER(types) + slot) * 4u) != 0);
 }
 
 static inline int bridge_has(uint32_t slot, uint64_t id)

@@ -6,10 +6,16 @@ When a tool imports it, `shared.py` sets the output and the errors of the tool t
 Thus a tool writes each character on each system, also into a file or a pipe.
 A tool that reads the output of a tool reads it as UTF-8.
 
+Then each tool but `clean.py` calls `inside()`. Thus a tool that runs alone also keeps its children out of the folders of the user.
+
 ## Constants
 
 | Name | Value |
 | --- | --- |
+| `CACHES` | The variable of each cache of zig, with its folder in `[build] cache`: `global` and `local`. |
+| `TEMPS` | The variables of the temporary folder: `TMP`, `TEMP` and `TMPDIR`. |
+| `OUTSIDE` | The scripts that do not call `inside()` when they import `shared.py`: `clean.py`, as it removes `build`, and `project.py`, which only reads `local`. |
+| `LOCAL` | The name of the file of the settings of one machine in `.toolchain/config`: `toolchain.local.toml`. |
 | `HERE` | The folder of `project.py`, which holds `.toolchain`, zig and the caches of zig. It is the default root. |
 | `NAME` | The pattern of a variable: a name in braces, with an optional separator after a colon. |
 | `KEYS` | The keys of a step, a case, a false variant, a helper, a step of a script, the claims, a source and a part. It also gives the keys of a kind of `[leaks.kinds]`. |
@@ -21,10 +27,16 @@ A tool that reads the output of a tool reads it as UTF-8.
 
 | Function | Result |
 | --- | --- |
+| `local(root)` | Gives the folder of `zig_global_cache` in `LOCAL` of `root`. It is a whole path that is not the home folder, and is out of `user_caches(home)`, with the home folder of `home_folder()`. It does not make it. Gives none with no file or no key. It stops with a message of `.toolchain/docs/project.py.md`, *The settings of one machine*. |
+| `home_folder()` | Gives the home folder of the user. It stops when Python cannot find it: `.toolchain/docs/project.py.md`, *The settings of one machine*. |
+| `folded(path)` | Gives the path as text, without case on Windows and macOS, for a comparison. |
+| `user_caches(home)` | Gives the cache folders of the user, with the home folder `home`. They are `LOCALAPPDATA` or `AppData/Local` of `home`, `XDG_CACHE_HOME` or `.cache` of `home`, and `Library/Caches` of `home`. |
+| `caches(root, cache)` | Gives the folder of each variable of `CACHES`: `global` and `local` in `cache` of `root`. `cache` is `[build] cache` when not given. The folder of `local(root)` replaces the global folder. |
+| `inside(root)` | Sets `CACHES` and `TEMPS` of this run and of its children to the build tree of `root`: `.toolchain/docs/project.py.md`, *The environment of the tools*. It gives the temporary folder, or nothing if `root` has no `.toolchain/toolchain.toml`. |
 | `die(why)` | Stops the tool with the message `<tool>: <why>`, where `<tool>` is the file name of the tool. |
 | `known(table, what, where)` | Gives `table`. It stops if `table` has a key that `KEYS[what]` does not have. |
 | `merged(into, more, name, whence, above)` | Adds the keys of `more`, the file `name`, to `into`, as the section *The configuration* tells. `whence` gives the file of each key. |
-| `config(root, every)` | Gives the configuration of the project in `root`. It keeps only the targets of `[project] targets`, unless `every` is set. |
+| `config(root, every)` | Gives the configuration of the project in `root`, with no file whose name ends with `.local.toml`. It keeps only the targets of `[project] targets`, unless `every` is set. |
 | `picked(whole)` | Gives the targets of `[project] targets`, or stops with a fault of `.toolchain/docs/project.toml.md`, *[project]*. |
 | `held(path, folder)` | Tells if a path is the folder of a part, or is in it. |
 | `part_of(config, path)` | Gives the part whose folder holds the path, or `None`. With nested folders, the longest folder wins. |
@@ -47,7 +59,8 @@ A tool that reads the output of a tool reads it as UTF-8.
 | `header(mark)` | Gives a pattern for the lines of `.toolchain/header.txt`, each one after `mark`, as the section *The legal notice* tells. |
 | `project_name(config)` | Gives `[project] name`, as the section *The name of the project* tells. |
 | `document(path)` | Gives the document of a file, as the section *The documents* tells. |
-| `repository(root)` | Tells if the root is the top folder of a git repository. |
+| `repository(root)` | Tells if the root is the top folder of a git repository. With no program `git`, it gives false, as `fetch.py` does. |
+| `cache_made(folder)` | Makes the folder of the global cache. An error of the system stops the run with the path: `.toolchain/docs/project.py.md`, *The settings of one machine*. |
 | `base(root, branch)` | Gives the base of `HEAD` against a branch, as the section *The files of the project* tells. |
 | `ours(root, tests)` | Gives the files of the project, as the section *The files of the project* tells. |
 | `report(faults, count, items)` | Writes the faults of a check, and ends the check, as the section *The report of a check* tells. |
@@ -149,6 +162,8 @@ The check of the layout and the check of the cover use `document`.
 If `repository` tells that the root is the top folder of a git repository, `ours` asks git for its files.
 These are the files that git tracks, and the files that git does not ignore.
 Else, `ours` walks the folders of the root, as `.gitignore` tells: it skips `build` at the root, and each `__pycache__`.
+It also skips each `*.local.toml` in `.toolchain/config`, as git ignores it.
+
 `ours` gives only the files that exist, as paths from the root.
 It leaves out the files of `tests`, and of `.toolchain/tests` in the repository `mc23t`. Thus no check reads the tests of the project or of the toolchain.
 

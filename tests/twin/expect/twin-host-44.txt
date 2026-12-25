@@ -1,0 +1,62 @@
+== edge-21
+record[3] -/-: module 'game:edge@0.1.0' did not load: observe: its statement has 36 bytes, and this Bridge reads 40 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-22
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: describe: its statement has 20 bytes, and this Bridge reads 24 0 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-23
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: clone: its statement has 12 bytes, and this Bridge reads 16 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-24
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: resize: its statement has 20 bytes, and this Bridge reads 24 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-25
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[3] game:edge@0.1.0/act: system 'act' failed: holders: its statement has 20 bytes, and this Bridge reads 24 0 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+record[6] game:edge@0.1.0/act: resized 2 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-29
+record[6] game:edge@0.1.0/-: raw 5 1
+game:edge@0.1.0: loaded
+act 1 gives 0
+record[6] game:edge@0.1.0/act: described 2 124
+record[6] game:edge@0.1.0/act: cloned 2 1
+record[6] game:edge@0.1.0/act: resized 2 0
+record[6] game:edge@0.1.0/act: holders 2 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive

@@ -15,10 +15,25 @@ The check is a `_Generic` on `&(text)`. Only an array of `char` gives a pointer 
 `bridge_lend` writes bytes past the used arena but leaves the used length as it was, for a value an entry reads during the call.
 `bridge_take_scratch` rounds the used length up to eight and reserves a run of bytes.
 
+A take or a put past the room fails the check `BRIDGE_CHECK_SCRATCH_ROOM`, so the module stops there. BB-Native gives 0 in its place.
+The raw layer of the arena is of each backend. A call of the API names its own check: `docs/extern/bridge_wasm_room.h.md`.
+
 ## A value attached
 
 `bridge_attach_sized(id, slot, bytes, len)` reads the stride of the slot from the header, and traps when `len` is not that stride.
 Then it lends the bytes and calls `attach`. A slot past the last type reaches `attach`, and Bridge refuses it.
+
+## The cuts
+
+A define of the table takes 1 step out of `bridge_lend`.
+Only a module built with `BB_WASM_TEST_BUILD` may set it.
+The module `wscratch-cut-<cut>` sets both, and a rule case of `tests/rules/scratch_rule.c` loads it as its false:
+
+| Define | Constant | Cut |
+| --- | --- | --- |
+| `BRIDGE_SCRATCH_CUT_LEND` | `BRIDGE_SCRATCH_NO_LEND` | A lend moves the used length past its bytes. |
+
+The cuts of a take are in `docs/extern/bridge_wasm_room.h.md`.
 
 ## Functions
 

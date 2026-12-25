@@ -17,7 +17,7 @@ static void check_all(scan_job_t *job)
         if (job->broken)
             scan_refuse(&job->m, "its function", job->m.imported + f,
                 "holds code that the check cannot read");
-        else if (job->touched[f] && job->match[f] < 0)
+        else if (job->touched[f] && job->match[f] < 0 && !SCAN_NO_REACH)
             scan_refuse(&job->m, "its function", job->m.imported + f,
                 "reaches a memory of Bridge outside the accessors");
         f++;
@@ -25,8 +25,9 @@ static void check_all(scan_job_t *job)
 }
 
 const char *scan_refused(const uint8_t *bytes, size_t len, char *why,
-    size_t size)
+    uint32_t *mutables)
 {
+    const size_t size = SCAN_REFUSED_WHY;
     scan_job_t job;
     bool loaded = scan_load(&job, bytes, len);
 
@@ -40,6 +41,7 @@ const char *scan_refused(const uint8_t *bytes, size_t len, char *why,
     else if (job.m.refused)
         snprintf(why, size, "the module is refused: %s", job.m.why);
     loaded = loaded && !job.m.refused;
+    *mutables = loaded ? job.m.mutables : 0;
     scan_free_job(&job);
     return (loaded ? nullptr : why);
 }

@@ -11,7 +11,7 @@ Do not change `project.py` or the files of `.toolchain`.
 - Python 3.11 or a later version.
 - zig at the version of `[zig] version` in `.toolchain/toolchain.toml`. The command `fetch` downloads this zig.
 
-The tools use the zig in `../zig/<version>` beside the folder of `project.py` first.
+The tools use the zig in `../zig/<version>`, beside the folder of `project.py`, first.
 It lies outside the project: zig names the files of its own folder by the working folder when that folder holds them.
 Thus a build run from another folder, as a test case does, would compile the C runtime of the target again.
 If that zig is not there, the tools use the zig on the path.
@@ -32,7 +32,7 @@ python project.py <command> [<option> ...]
 | `test` | `.toolchain/tools/test.py` | Builds all the artifacts. Then runs all the cases. |
 | `check` | `.toolchain/tools/check.py` | Runs all the checks of the project. |
 | `clean` | `.toolchain/tools/clean.py` | Removes what the build made, but keeps zig and the sources that `fetch` downloaded. |
-| `distclean` | `.toolchain/tools/clean.py --all` | Removes the output folder, also zig and the sources that `fetch` downloaded. |
+| `distclean` | `.toolchain/tools/clean.py --all` | Removes the output folder, also the sources that `fetch` downloaded. |
 | `cla` | `.toolchain/tools/cla.py` | Checks that the author of a pull request signed `cla.md`. |
 
 `project.py` gives its options to the tool without a change.
@@ -40,6 +40,71 @@ It ends with the exit status of the tool.
 You can also run a tool alone, for example `python .toolchain/tools/build.py --debug`.
 If the command is not in the table, `project.py` stops with the message
 `project.py: name a command: fetch build pack join test check clean distclean cla`.
+
+## The environment of the tools
+
+`project.py` gives each tool the environment of the machine with 5 changes. So no build and no case writes to a folder of the user:
+
+- `ZIG_GLOBAL_CACHE_DIR` and `ZIG_LOCAL_CACHE_DIR` are `global` and `local` in `[build] cache` of `.toolchain/toolchain.toml`, unless the settings of the machine give the global cache;
+- `TMP`, `TEMP` and `TMPDIR` are `tmp` in `[build] folder`, in the folder of `project.py`.
+
+Each child of a tool gets them too, such as zig and the commands of the cases.
+
+`shared.py` sets the same 5 variables when a tool imports it: `.toolchain/docs/shared.py.md`. Thus a tool that runs alone keeps out of the folders of the user too.
+
+`clean` and `distclean` keep the environment of the machine, as they remove the folder `build`.
+They do not remove a global cache of zig outside the tree.
+`fetch` puts zig in `../zig/<version>` beside the clone. So the shared toolchain is in a folder that the user chose, not in a folder of the user.
+The case `tests/build/child_env.py` proves it with the grandchildren of zig and of Python. Its false rows keep the folders of the user.
+
+## The settings of one machine
+
+`toolchain.local.toml` in `.toolchain/config` holds the settings of one machine.
+The line `/.toolchain/config/*.local.toml` of `.gitignore` makes git ignore it. It covers the folder `.toolchain/config` only, not its subfolders.
+`layout.py` refuses a tracked file whose name ends with `.local.toml`, in each folder.
+With no git, the walk of `ours` in `shared.py` leaves it out too.
+
+It holds one key: `zig_global_cache` of `[build]`, the whole path of the folder of the global cache of zig.
+A relative path is refused, so that the folder does not depend on the tree or on the folder of the command.
+
+The home folder itself is refused. Each cache folder of the user is refused, with each folder in it.
+Thus the setting cannot bring back the cache of the user.
+The cache folders are `LOCALAPPDATA` (else `AppData/Local` of the home folder), `XDG_CACHE_HOME` (else `.cache` of the home folder) and `Library/Caches` of the home folder.
+A project and its cache can be in the home folder, out of these folders.
+On Windows and macOS, `shared.py` compares the paths without case, as the usual file system of these systems ignores case.
+
+A folder outside the project is the purpose of the key, so it is allowed.
+`build.py` makes the folder when a build needs it. `check` and `layout` do not make it.
+`project.py` and the tools read the file with that same function. So they take and refuse the same values.
+
+```toml
+[build]
+zig_global_cache = "/opt/zig-cache"
+```
+
+With the key, the worktrees and clones of a machine share 1 global cache of zig. So each tree does not build the same files again.
+
+zig locks each manifest of its cache while it writes it. So 2 trees, or 2 runs at the same time, can use 1 cache safely.
+The locks of mc23t do not cover this: they are in the git folder of 1 clone, and 2 clones have 2 such folders.
+The cache only grows. To clear it, remove the folder while no build runs. The next build fills it again.
+
+The local cache of zig stays in the tree. With no file, the global cache is in the tree too.
+The configuration of the project does not read a file of `.toolchain/config` whose name ends with `.local.toml`.
+
+A tool stops with one of these messages, after the path of the file from the root:
+
+- `is no TOML: <error>. Write a path of Windows in '...', or with forward slashes`: a backslash in `"..."` starts an escape of TOML;
+- `holds only [build] zig_global_cache`;
+- `: zig_global_cache is a text, the path of a folder`;
+- `: zig_global_cache is empty: write the path of a folder, or remove the key`;
+- `: zig_global_cache is <path>, a relative path: write the absolute path of a folder`;
+- `: zig_global_cache names <path>, which is the home folder or in a cache folder of the user: write a folder outside them`;
+- `: zig_global_cache names <path>, which is a file and not a folder`;
+- `: zig_global_cache names <path>, and the folder cannot be made: <error>`, from `build.py`.
+
+When Python cannot find the home folder, a tool stops with no path of a file: `the home folder of the user is not known (<error>): set HOME, or USERPROFILE on Windows`.
+
+The case `tests/build/child_env.py` proves it through `project.py`, through a tool alone, through `prepared` of `build.py`, and through `compile_one.py` where the project has it. Its rows also prove each refusal, the line of `.gitignore` and the walk with no git. Each false row cuts what it proves.
 
 ## Options
 
@@ -69,7 +134,8 @@ If the command is not in the table, `project.py` stops with the message
 The command `fetch` always uses the target of this machine.
 The command `test` runs only on a machine of the target.
 With `--root`, the tools of one project can work on a different project, for example a project in `tests`.
-zig and its caches stay in the folder of `project.py`.
+The local cache of zig stays in the folder of `project.py`, and zig stays beside it.
+The global cache stays there too, unless the settings of one machine name its folder.
 
 ## Parts
 
@@ -104,13 +170,13 @@ The workflow `release.yml` gives `--tag` in place of `--part`: `.toolchain/docs/
 - `join` writes `<build>/<name>.zip` for each part of `--part`, with a folder for each target.
 - Each case runs in its own empty folder, `<build>/<target>/cases/<group>/<number>`.
 - `test` writes the output of the commands of all the cases into `<build>/<target>/said.txt`, but not with `--break`.
-- `test --branches` puts the sources with the probes into `<build>/branches/tree`, and its build, its cases and the
+- `test --branches` puts the sources with the probes into `<build>/branches/tree`, through `<build>/branches/tree.new`, and its build, its cases and the
   file of the hits `hits.bin` into `<build>/branches/<target>`.
-- `test --leaks` puts the sources with the counts into `<build>/leaks/tree`, and its build and its cases into
+- `test --leaks` puts the sources with the counts into `<build>/leaks/tree`, through `<build>/leaks/tree.new`, and its build and its cases into
   `<build>/leaks/<target>`. The lines of a case are in `<build>/leaks/<target>/cases/<group>/<number>.leaks`.
-- For the cases that state `fail`, `test` puts the sources with the layers into `<build>/fail/tree`, and their build and
+- For the cases that state `fail`, `test` puts the sources with the layers into `<build>/fail/tree`, through `<build>/fail/tree.new`, and their build and
   these cases into `<build>/fail/<target>`.
-- The caches of zig are in `build/zig-cache` of the folder of `project.py`. Thus a build does not use a cache of the machine.
+- The caches of zig are in `build/zig-cache` of the folder of `project.py`. The settings of one machine can move the global cache to a folder that the trees of the machine share. A build never uses the cache of the user.
 
 `build` writes the path of each artifact.
 `pack` also writes what `packed` writes: `.toolchain/docs/build.py.md`, *The zip*.

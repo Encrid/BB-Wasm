@@ -29,7 +29,7 @@ typedef struct host {
     const char *what;
     const char *arg;
     void *kept;
-    bridge_setting_t settings[HOST_SETTINGS];
+    bridge_setting_t settings[HOST_SETTINGS + 1];
     bridge_backend_t backends[1];
     const char *phases[2];
     bridge_config_t cfg;

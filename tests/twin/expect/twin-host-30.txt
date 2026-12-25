@@ -1,0 +1,9 @@
+== sched-110
+game:sched@0.1.0: loaded
+idle
+record[6] game:sched@0.1.0/idler: idler ran 0 0
+work
+record[6] game:sched@0.1.0/marker: queued 0 0
+record[6] game:sched@0.1.0/marker: queued the slot 0 0
+record[6] game:sched@0.1.0/see: see rows 0 0
+alive

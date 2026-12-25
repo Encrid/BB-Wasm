@@ -4,6 +4,14 @@ This file writes the canonical form of a function, and keeps the reason of a ref
 
 The canonical form is a growing array of bytes. A number in it takes 8 bytes, so 2 encodings of 1 number give the same form.
 
+## The cuts
+
+Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `SCAN_CUT_SAY_PUT` | `SCAN_SILENT_PUT` | refuse | A refused realloc of a form drops the bytes, and is not out of memory. |
+
 ## Functions
 
 | Function | Result |

@@ -74,7 +74,8 @@ BACKEND_EXPORT backend_memory_t *memory_adopt([[maybe_unused]] backend_t *b,
     }
     m = calloc(1, sizeof(*m));
     if (!m) {
-        wasm_fail(err, WASM_NO_MEMORY, nullptr, nullptr);
+        wasm_fail(err, WASM_SILENT_ADOPT ? "" : WASM_NO_MEMORY, nullptr,
+            nullptr);
         return (nullptr);
     }
     m->ptr = ptr;

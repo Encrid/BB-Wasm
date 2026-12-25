@@ -1,0 +1,38 @@
+== query-11
+record[3] -/-: module 'game:query@0.1.0' did not load: add_system: its statement has 48 bytes, and this Bridge reads 52 0 0
+game:query@0.1.0: not loaded
+grow
+look
+grow
+look
+grow
+look
+alive
+== sort-4096-times-in-a-call
+game:sort@0.1.0: loaded
+order
+record[3] game:sort@0.1.0/order: system 'order' failed: the module failed a check: a scratch arena too small for the sort 0 0
+alive
+== column-25
+game:column@0.1.0: loaded
+copy
+record[6] game:column@0.1.0/copy: check passed 25 0
+look
+record[6] game:column@0.1.0/look: look 36 3600
+record[3] game:column@0.1.0/-: module 'game:column@0.1.0': its shutdown the module failed a check: a write of a type that the module cannot write; its teardown continues 0 0
+alive
+== edge-0
+game:edge@0.1.0: loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive
+== edge-0a
+record[3] -/-: module 'game:edge@0.1.0' is refused: it wants ABI 2 and this is ABI 1 0 0
+game:edge@0.1.0: not loaded
+act 1 gives 0
+act 2 gives 0
+act 3 gives 0
+act 4 gives 0
+alive

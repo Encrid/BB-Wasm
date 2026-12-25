@@ -2,7 +2,7 @@
 
 This header copies the settings that Bridge gives a module before `init` and before `reload` into the module's own memory.
 `include/bridge_wasm.h` includes it.
-The list and its layout are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.12.0/docs/extern/bridge_abi.h.md#the-settings.
+The list and its layout are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#the-settings.
 
 ## A copy
 
@@ -20,6 +20,23 @@ Thus the list ends with the last text of the last setting: its key, its text, or
 Each offset of the list counts from the start of the private memory. `bridge_get_given_at(c, at)` turns it into an address in the copy.
 `bridge_find_given(c, key, key_len)` gives the setting of a key in the copy, or `nullptr`.
 `bridge_is_given_key(c, g, key, key_len)` gives whether the setting `g` has that key. A key and a text end with no zero byte.
+
+## The cuts
+
+Each define of the table is a cut of a test build: with no `BB_WASM_TEST_BUILD`, the header stops the build. The name of the project keeps the guard apart from the defines of a module.
+The module `wgiven-sum-cut-<cut>` sets the define and `BB_WASM_TEST_BUILD`, and a rule case of `tests/rules/given_rule.c` loads it as its false:
+
+| Define | Constant | Cut |
+| --- | --- | --- |
+| `BRIDGE_GIVEN_CUT_NONE` | `BRIDGE_GIVEN_NO_NONE` | A list of 0 settings reads a last setting. |
+| `BRIDGE_GIVEN_CUT_TEXT` | `BRIDGE_GIVEN_NO_TEXT` | A text that is last ends with its key. |
+| `BRIDGE_GIVEN_CUT_LIST` | `BRIDGE_GIVEN_NO_LIST` | A list of texts that is last ends with its key. |
+| `BRIDGE_GIVEN_CUT_EMPTY` | `BRIDGE_GIVEN_NO_EMPTY` | An empty list of texts that is last reads an item. |
+| `BRIDGE_GIVEN_CUT_ITEM` | `BRIDGE_GIVEN_NO_ITEM` | A list of integers that is last reads its last item as a text. |
+| `BRIDGE_GIVEN_CUT_VALUE` | `BRIDGE_GIVEN_NO_VALUE` | A bool, an integer or a float that is last reads its value as a text. |
+| `BRIDGE_GIVEN_CUT_ROOM` | `BRIDGE_GIVEN_NO_ROOM` | A copy fills the room even when the settings do not fit in it. |
+| `BRIDGE_GIVEN_CUT_ROOM_EDGE` | `BRIDGE_GIVEN_NO_ROOM_EDGE` | A room of exactly the size copies nothing. |
+| `BRIDGE_GIVEN_CUT_KEY` | `BRIDGE_GIVEN_NO_KEY` | `bridge_find_given` matches a key by its length only. |
 
 ## Types
 

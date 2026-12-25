@@ -1,0 +1,775 @@
+code = ["include/**", "src/**", "tests/**", ".toolchain/config/**", ".toolchain/project.toml"]
+
+[[case]]
+name = "twin-host-1"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-1.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_MODULE-defines-the-table-that-init-sets", in = "BRIDGE_MODULE-defines-the-table-that-init-sets", claims = { has = ["the transcript of BRIDGE_MODULE-defines-the-table-that-init-sets matches"] }, false = "twin-a-step-of-4:BRIDGE_MODULE-defines-the-table-that-init-sets" },
+    { name = "BRIDGE_FUNC-init-sets-the-table-and-a-system-runs", in = "BRIDGE_FUNC-init-sets-the-table-and-a-system-runs", claims = { has = ["the transcript of BRIDGE_FUNC-init-sets-the-table-and-a-system-runs matches"] }, false = "twin-a-step-of-4:BRIDGE_FUNC-init-sets-the-table-and-a-system-runs" },
+    { name = "BRIDGE_COMPONENT-declared-through-the-table", in = "BRIDGE_COMPONENT-declared-through-the-table", claims = { has = ["the transcript of BRIDGE_COMPONENT-declared-through-the-table matches"] }, false = "twin-a-step-of-4:BRIDGE_COMPONENT-declared-through-the-table" },
+    { name = "BRIDGE_ADD_SYSTEM-a-system-of-the-table-runs", in = "BRIDGE_ADD_SYSTEM-a-system-of-the-table-runs", claims = { has = ["the transcript of BRIDGE_ADD_SYSTEM-a-system-of-the-table-runs matches"] }, false = "twin-a-step-of-4:BRIDGE_ADD_SYSTEM-a-system-of-the-table-runs" },
+    { name = "BRIDGE_SPANS-the-spans-of-a-query", in = "BRIDGE_SPANS-the-spans-of-a-query", claims = { has = ["the transcript of BRIDGE_SPANS-the-spans-of-a-query matches"] }, false = "twin-a-step-of-4:BRIDGE_SPANS-the-spans-of-a-query" },
+    { name = "BRIDGE_SPAN_TABLE-the-table-of-a-span", in = "BRIDGE_SPAN_TABLE-the-table-of-a-span", claims = { has = ["the transcript of BRIDGE_SPAN_TABLE-the-table-of-a-span matches"] }, false = "twin-a-step-of-4:BRIDGE_SPAN_TABLE-the-table-of-a-span" },
+]
+
+[[case]]
+name = "twin-host-2"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-2.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_ROWS-the-rows-of-a-table", in = "BRIDGE_ROWS-the-rows-of-a-table", claims = { has = ["the transcript of BRIDGE_ROWS-the-rows-of-a-table matches"] }, false = "twin-a-step-of-4:BRIDGE_ROWS-the-rows-of-a-table" },
+    { name = "BRIDGE_GET-a-float-of-a-table-read", in = "BRIDGE_GET-a-float-of-a-table-read", claims = { has = ["the transcript of BRIDGE_GET-a-float-of-a-table-read matches"] }, false = "twin-a-step-of-4:BRIDGE_GET-a-float-of-a-table-read" },
+    { name = "BRIDGE_SET-a-float-of-a-table-written", in = "BRIDGE_SET-a-float-of-a-table-written", claims = { has = ["the transcript of BRIDGE_SET-a-float-of-a-table-written matches"] }, false = "twin-a-step-of-4:BRIDGE_SET-a-float-of-a-table-written" },
+    { name = "BRIDGE_LOG-a-line-through-the-table", in = "BRIDGE_LOG-a-line-through-the-table", claims = { has = ["the transcript of BRIDGE_LOG-a-line-through-the-table matches"] }, false = "twin-a-step-of-4:BRIDGE_LOG-a-line-through-the-table" },
+    { name = "BRIDGE_COPY_GIVEN-the-settings-copied-in-init", in = "BRIDGE_COPY_GIVEN-the-settings-copied-in-init", claims = { has = ["the transcript of BRIDGE_COPY_GIVEN-the-settings-copied-in-init matches"] }, false = "twin-a-step-of-4:BRIDGE_COPY_GIVEN-the-settings-copied-in-init" },
+    { name = "BRIDGE_FIND_GIVEN-an-integer-found-by-its-key", in = "BRIDGE_FIND_GIVEN-an-integer-found-by-its-key", claims = { has = ["the transcript of BRIDGE_FIND_GIVEN-an-integer-found-by-its-key matches"] }, false = "twin-a-step-of-4:BRIDGE_FIND_GIVEN-an-integer-found-by-its-key" },
+]
+
+[[case]]
+name = "twin-host-3"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-3.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_GIVEN_AT-the-text-of-a-setting-in-the-copy", in = "BRIDGE_GIVEN_AT-the-text-of-a-setting-in-the-copy", claims = { has = ["the transcript of BRIDGE_GIVEN_AT-the-text-of-a-setting-in-the-copy matches"] }, false = "twin-a-label-of-help:BRIDGE_GIVEN_AT-the-text-of-a-setting-in-the-copy" },
+    { name = "BRIDGE_ALLOC-bytes-of-the-persistent-arena", in = "BRIDGE_ALLOC-bytes-of-the-persistent-arena", claims = { has = ["the transcript of BRIDGE_ALLOC-bytes-of-the-persistent-arena matches"] }, false = "twin-a-label-of-help:BRIDGE_ALLOC-bytes-of-the-persistent-arena" },
+    { name = "BRIDGE_COPY_TO_SHARED-a-text-written-into-owned-bytes", in = "BRIDGE_COPY_TO_SHARED-a-text-written-into-owned-bytes", claims = { has = ["the transcript of BRIDGE_COPY_TO_SHARED-a-text-written-into-owned-bytes matches"] }, false = "twin-a-label-of-help:BRIDGE_COPY_TO_SHARED-a-text-written-into-owned-bytes" },
+    { name = "BRIDGE_COPY_FROM_SHARED-a-text-read-from-the-arena", in = "BRIDGE_COPY_FROM_SHARED-a-text-read-from-the-arena", claims = { has = ["the transcript of BRIDGE_COPY_FROM_SHARED-a-text-read-from-the-arena matches"] }, false = "twin-a-label-of-help:BRIDGE_COPY_FROM_SHARED-a-text-read-from-the-arena" },
+    { name = "BRIDGE_OBSERVER-an-observer-of-the-table-told", in = "BRIDGE_OBSERVER-an-observer-of-the-table-told", claims = { has = ["the transcript of BRIDGE_OBSERVER-an-observer-of-the-table-told matches"] }, false = "twin-a-mark-of-8:BRIDGE_OBSERVER-an-observer-of-the-table-told" },
+    { name = "BRIDGE_TRIGGERS-the-triggers-of-an-observer", in = "BRIDGE_TRIGGERS-the-triggers-of-an-observer", claims = { has = ["the transcript of BRIDGE_TRIGGERS-the-triggers-of-an-observer matches"] }, false = "twin-a-mark-of-8:BRIDGE_TRIGGERS-the-triggers-of-an-observer" },
+]
+
+[[case]]
+name = "twin-host-4"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-4.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_TRIGGER_ID-the-id-of-a-trigger", in = "BRIDGE_TRIGGER_ID-the-id-of-a-trigger", claims = { has = ["the transcript of BRIDGE_TRIGGER_ID-the-id-of-a-trigger matches"] }, false = "twin-a-mark-of-8:BRIDGE_TRIGGER_ID-the-id-of-a-trigger" },
+    { name = "BRIDGE_LOCATION-the-table-and-the-row-of-a-live-id", in = "BRIDGE_LOCATION-the-table-and-the-row-of-a-live-id", claims = { has = ["the transcript of BRIDGE_LOCATION-the-table-and-the-row-of-a-live-id matches"] }, false = "twin-a-mark-of-8:BRIDGE_LOCATION-the-table-and-the-row-of-a-live-id" },
+    { name = "BRIDGE_LOCATION_TABLE-the-table-of-a-location", in = "BRIDGE_LOCATION_TABLE-the-table-of-a-location", claims = { has = ["the transcript of BRIDGE_LOCATION_TABLE-the-table-of-a-location matches"] }, false = "twin-a-mark-of-8:BRIDGE_LOCATION_TABLE-the-table-of-a-location" },
+    { name = "BRIDGE_LOCATION_ROW-the-row-of-a-location", in = "BRIDGE_LOCATION_ROW-the-row-of-a-location", claims = { has = ["the transcript of BRIDGE_LOCATION_ROW-the-row-of-a-location matches"] }, false = "twin-a-mark-of-8:BRIDGE_LOCATION_ROW-the-row-of-a-location" },
+    { name = "BRIDGE_SPAWN-an-entity-made-in-init", in = "BRIDGE_SPAWN-an-entity-made-in-init", claims = { has = ["the transcript of BRIDGE_SPAWN-an-entity-made-in-init matches"] }, false = "twin-a-mark-of-8:BRIDGE_SPAWN-an-entity-made-in-init" },
+    { name = "BRIDGE_ATTACH-a-value-attached-in-init", in = "BRIDGE_ATTACH-a-value-attached-in-init", claims = { has = ["the transcript of BRIDGE_ATTACH-a-value-attached-in-init matches"] }, false = "twin-a-mark-of-8:BRIDGE_ATTACH-a-value-attached-in-init" },
+]
+
+[[case]]
+name = "twin-host-5"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-5.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "twin-a-step-of-4", in = "twin-a-step-of-4", claims = { has = ["the transcript of twin-a-step-of-4 matches"] }, false = "BRIDGE_GET-a-float-of-a-table-read:twin-a-step-of-4" },
+    { name = "twin-a-label-of-help", in = "twin-a-label-of-help", claims = { has = ["the transcript of twin-a-label-of-help matches"] }, false = "BRIDGE_COPY_FROM_SHARED-a-text-read-from-the-arena:twin-a-label-of-help" },
+    { name = "twin-a-mark-of-8", in = "twin-a-mark-of-8", claims = { has = ["the transcript of twin-a-mark-of-8 matches"] }, false = "BRIDGE_TRIGGER_ID-the-id-of-a-trigger:twin-a-mark-of-8" },
+    { name = "BRIDGE_FUNC-reload-sets-the-table-of-the-new-instance", in = "BRIDGE_FUNC-reload-sets-the-table-of-the-new-instance", claims = { has = ["the transcript of BRIDGE_FUNC-reload-sets-the-table-of-the-new-instance matches"] }, false = "BRIDGE_FUNC-init-sets-the-table-and-a-system-runs:BRIDGE_FUNC-reload-sets-the-table-of-the-new-instance" },
+    { name = "BRIDGE_DECLARE-a-singleton-declared-with-its-kind", in = "BRIDGE_DECLARE-a-singleton-declared-with-its-kind", claims = { has = ["the transcript of BRIDGE_DECLARE-a-singleton-declared-with-its-kind matches"] }, false = "reach-ticks-from-5:BRIDGE_DECLARE-a-singleton-declared-with-its-kind" },
+    { name = "BRIDGE_GET-a-singleton-read", in = "BRIDGE_GET-a-singleton-read", claims = { has = ["the transcript of BRIDGE_GET-a-singleton-read matches"] }, false = "reach-ticks-from-5:BRIDGE_GET-a-singleton-read" },
+]
+
+[[case]]
+name = "twin-host-6"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-6.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_SET-a-singleton-written", in = "BRIDGE_SET-a-singleton-written", claims = { has = ["the transcript of BRIDGE_SET-a-singleton-written matches"] }, false = "reach-ticks-from-5:BRIDGE_SET-a-singleton-written" },
+    { name = "BRIDGE_HAS-a-singleton-with-a-value", in = "BRIDGE_HAS-a-singleton-with-a-value", claims = { has = ["the transcript of BRIDGE_HAS-a-singleton-with-a-value matches"] }, false = "reach-ticks-from-5:BRIDGE_HAS-a-singleton-with-a-value" },
+    { name = "BRIDGE_DECLARE_TAG-a-tag-puts-a-row-in-its-own-table", in = "BRIDGE_DECLARE_TAG-a-tag-puts-a-row-in-its-own-table", claims = { has = ["the transcript of BRIDGE_DECLARE_TAG-a-tag-puts-a-row-in-its-own-table matches"] }, false = "reach-no-tag:BRIDGE_DECLARE_TAG-a-tag-puts-a-row-in-its-own-table" },
+    { name = "BRIDGE_GET-a-sparse-set-read-by-an-id", in = "BRIDGE_GET-a-sparse-set-read-by-an-id", claims = { has = ["the transcript of BRIDGE_GET-a-sparse-set-read-by-an-id matches"] }, false = "reach-a-mark-of-6:BRIDGE_GET-a-sparse-set-read-by-an-id" },
+    { name = "BRIDGE_ENTITY-the-id-of-a-row", in = "BRIDGE_ENTITY-the-id-of-a-row", claims = { has = ["the transcript of BRIDGE_ENTITY-the-id-of-a-row matches"] }, false = "reach-a-mark-of-6:BRIDGE_ENTITY-the-id-of-a-row" },
+    { name = "BRIDGE_IS_ALIVE-true-for-a-live-id", in = "BRIDGE_IS_ALIVE-true-for-a-live-id", claims = { has = ["the transcript of BRIDGE_IS_ALIVE-true-for-a-live-id matches"] }, false = "reach-a-mark-of-6:BRIDGE_IS_ALIVE-true-for-a-live-id" },
+]
+
+[[case]]
+name = "twin-host-7"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-7.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_HAS-a-sparse-set-after-a-detach", in = "BRIDGE_HAS-a-sparse-set-after-a-detach", claims = { has = ["the transcript of BRIDGE_HAS-a-sparse-set-after-a-detach matches"] }, false = "reach-no-detach:BRIDGE_HAS-a-sparse-set-after-a-detach" },
+    { name = "BRIDGE_DETACH-a-component-taken", in = "BRIDGE_DETACH-a-component-taken", claims = { has = ["the transcript of BRIDGE_DETACH-a-component-taken matches"] }, false = "reach-no-detach:BRIDGE_DETACH-a-component-taken" },
+    { name = "BRIDGE_IS_ON-the-bit-of-a-toggle-read", in = "BRIDGE_IS_ON-the-bit-of-a-toggle-read", claims = { has = ["the transcript of BRIDGE_IS_ON-the-bit-of-a-toggle-read matches"] }, false = "reach-no-flip:BRIDGE_IS_ON-the-bit-of-a-toggle-read" },
+    { name = "BRIDGE_NEXT_ON-a-kept-table-of-0-rows-gives-its-row-count-and-reads-no-bit", in = "kept-0", claims = { has = ["the transcript of kept-0 matches"] }, false = "kept-1:kept-0" },
+    { name = "BRIDGE_OR-a-kept-table-of-0-rows-in-a-walk-of-either-type-reads-no-value", in = "kept-0", claims = { has = ["the transcript of kept-0 matches"] }, false = "kept-1:kept-0" },
+    { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-two-slices-cover-each-row-one-time", in = "slices-w2", claims = { has = ["the transcript of slices-w2 matches"] }, false = "slices-w1:slices-w2" },
+]
+
+[[case]]
+name = "twin-host-8"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-8.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-a-split-of-1-is-all-the-rows", in = "slices-w1", claims = { has = ["the transcript of slices-w1 matches"] }, false = "slices-w2:slices-w1" },
+    { name = "BRIDGE_SLICE_FIRST-and-BRIDGE_SLICE_END-a-split-of-0-runs-as-1", in = "slices-w0", claims = { has = ["the transcript of slices-w0 matches"] }, false = "slices-w2:slices-w0" },
+    { name = "BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned", in = "BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned", claims = { has = ["the transcript of BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned matches"] }, false = "reach-no-flip:BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned" },
+    { name = "BRIDGE_DESTROY-an-entity-gone", in = "BRIDGE_DESTROY-an-entity-gone", claims = { has = ["the transcript of BRIDGE_DESTROY-an-entity-gone matches"] }, false = "reach-no-destroy:BRIDGE_DESTROY-an-entity-gone" },
+    { name = "BRIDGE_IS_ALIVE-false-for-a-destroyed-id", in = "BRIDGE_IS_ALIVE-false-for-a-destroyed-id", claims = { has = ["the transcript of BRIDGE_IS_ALIVE-false-for-a-destroyed-id matches"] }, false = "reach-no-destroy:BRIDGE_IS_ALIVE-false-for-a-destroyed-id" },
+    { name = "BRIDGE_LOCATION-all-ones-for-a-dead-id", in = "BRIDGE_LOCATION-all-ones-for-a-dead-id", claims = { has = ["the transcript of BRIDGE_LOCATION-all-ones-for-a-dead-id matches"] }, false = "reach-no-destroy:BRIDGE_LOCATION-all-ones-for-a-dead-id" },
+]
+
+[[case]]
+name = "twin-host-9"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-9.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_TRIGGER_EVENTS-enter-and-leave-heard", in = "BRIDGE_TRIGGER_EVENTS-enter-and-leave-heard", claims = { has = ["the transcript of BRIDGE_TRIGGER_EVENTS-enter-and-leave-heard matches"] }, false = "reach-no-destroy:BRIDGE_TRIGGER_EVENTS-enter-and-leave-heard" },
+    { name = "BRIDGE_SPAWN-an-entity-made-in-a-system", in = "BRIDGE_SPAWN-an-entity-made-in-a-system", claims = { has = ["the transcript of BRIDGE_SPAWN-an-entity-made-in-a-system matches"] }, false = "reach-no-destroy:BRIDGE_SPAWN-an-entity-made-in-a-system" },
+    { name = "BRIDGE_COPY_DESCRIPTION-a-type-by-its-name", in = "BRIDGE_COPY_DESCRIPTION-a-type-by-its-name", claims = { has = ["the transcript of BRIDGE_COPY_DESCRIPTION-a-type-by-its-name matches"] }, false = "BRIDGE_COPY_DESCRIPTION-0-for-a-name-no-type-has:BRIDGE_COPY_DESCRIPTION-a-type-by-its-name" },
+    { name = "BRIDGE_DESCRIBED_AT-a-field-of-the-copy", in = "BRIDGE_DESCRIBED_AT-a-field-of-the-copy", claims = { has = ["the transcript of BRIDGE_DESCRIBED_AT-a-field-of-the-copy matches"] }, false = "BRIDGE_COPY_DESCRIPTION-0-for-a-name-no-type-has:BRIDGE_DESCRIBED_AT-a-field-of-the-copy" },
+    { name = "BRIDGE_COPY_DESCRIPTION-0-for-a-name-no-type-has", in = "BRIDGE_COPY_DESCRIPTION-0-for-a-name-no-type-has", claims = { has = ["the transcript of BRIDGE_COPY_DESCRIPTION-0-for-a-name-no-type-has matches"] }, false = "BRIDGE_COPY_DESCRIPTION-a-type-by-its-name:BRIDGE_COPY_DESCRIPTION-0-for-a-name-no-type-has" },
+    { name = "reach-no-destroy", in = "reach-no-destroy", claims = { has = ["the transcript of reach-no-destroy matches"] }, false = "BRIDGE_DESTROY-an-entity-gone:reach-no-destroy" },
+]
+
+[[case]]
+name = "twin-host-10"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-10.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "reach-no-detach", in = "reach-no-detach", claims = { has = ["the transcript of reach-no-detach matches"] }, false = "BRIDGE_DETACH-a-component-taken:reach-no-detach" },
+    { name = "reach-no-flip", in = "reach-no-flip", claims = { has = ["the transcript of reach-no-flip matches"] }, false = "BRIDGE_SET_TOGGLE-the-bit-of-a-toggle-turned:reach-no-flip" },
+    { name = "reach-no-tag", in = "reach-no-tag", claims = { has = ["the transcript of reach-no-tag matches"] }, false = "BRIDGE_DECLARE_TAG-a-tag-puts-a-row-in-its-own-table:reach-no-tag" },
+    { name = "reach-a-mark-of-6", in = "reach-a-mark-of-6", claims = { has = ["the transcript of reach-a-mark-of-6 matches"] }, false = "BRIDGE_GET-a-sparse-set-read-by-an-id:reach-a-mark-of-6" },
+    { name = "reach-ticks-from-5", in = "reach-ticks-from-5", claims = { has = ["the transcript of reach-ticks-from-5 matches"] }, false = "BRIDGE_GET-a-singleton-read:reach-ticks-from-5" },
+    { name = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", in = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without", claims = { has = ["the transcript of BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without matches"] }, false = "reach-no-mark-on-first:BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without" },
+]
+
+[[case]]
+name = "twin-host-11"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-11.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "reach-no-mark-on-first", in = "reach-no-mark-on-first", claims = { has = ["the transcript of reach-no-mark-on-first matches"] }, false = "BRIDGE_HAS-each-kind-for-an-entity-with-it-and-one-without:reach-no-mark-on-first" },
+    { name = "BRIDGE_HAS-false-for-a-stale-id", in = "BRIDGE_HAS-false-for-a-stale-id", claims = { has = ["the transcript of BRIDGE_HAS-false-for-a-stale-id matches"] }, false = "reach-a-live-id-in-place-of-the-stale-one:BRIDGE_HAS-false-for-a-stale-id" },
+    { name = "reach-a-live-id-in-place-of-the-stale-one", in = "reach-a-live-id-in-place-of-the-stale-one", claims = { has = ["the transcript of reach-a-live-id-in-place-of-the-stale-one matches"] }, false = "BRIDGE_HAS-false-for-a-stale-id:reach-a-live-id-in-place-of-the-stale-one" },
+    { name = "BRIDGE_HAS-false-after-a-destroy", in = "BRIDGE_HAS-false-after-a-destroy", claims = { has = ["the transcript of BRIDGE_HAS-false-after-a-destroy matches"] }, false = "reach-no-destroy:BRIDGE_HAS-false-after-a-destroy" },
+    { name = "BRIDGE_GET-a-slot-past-the-last-type-fails-the-system", in = "check-1", claims = { has = ["the transcript of check-1 matches"] }, false = "check-2:check-1" },
+    { name = "BRIDGE_GET-a-slot-in-range-passes", in = "check-2", claims = { has = ["the transcript of check-2 matches"] }, false = "check-1:check-2" },
+]
+
+[[case]]
+name = "twin-host-12"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-12.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_GET-a-row-past-the-rows-fails-the-system", in = "check-3", claims = { has = ["the transcript of check-3 matches"] }, false = "check-4:check-3" },
+    { name = "BRIDGE_GET-the-last-row-passes", in = "check-4", claims = { has = ["the transcript of check-4 matches"] }, false = "check-3:check-4" },
+    { name = "BRIDGE_ROWS-a-table-past-the-last-fails-the-system", in = "check-5", claims = { has = ["the transcript of check-5 matches"] }, false = "check-6:check-5" },
+    { name = "BRIDGE_ROWS-a-table-in-range-passes", in = "check-6", claims = { has = ["the transcript of check-6 matches"] }, false = "check-5:check-6" },
+    { name = "BRIDGE_GET-a-table-without-the-type-fails-the-system", in = "check-7", claims = { has = ["the transcript of check-7 matches"] }, false = "check-8:check-7" },
+    { name = "BRIDGE_GET-a-table-with-the-type-passes", in = "check-8", claims = { has = ["the transcript of check-8 matches"] }, false = "check-7:check-8" },
+]
+
+[[case]]
+name = "twin-host-13"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-13.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_GET_ID-a-stale-id-fails-the-system", in = "check-9", claims = { has = ["the transcript of check-9 matches"] }, false = "check-10:check-9" },
+    { name = "BRIDGE_GET_ID-a-live-id-passes", in = "check-10", claims = { has = ["the transcript of check-10 matches"] }, false = "check-9:check-10" },
+    { name = "BRIDGE_GET_ID-a-sparse-set-the-entity-lacks-fails-the-system", in = "check-11", claims = { has = ["the transcript of check-11 matches"] }, false = "check-12:check-11" },
+    { name = "BRIDGE_GET_ID-a-sparse-set-the-entity-has-passes", in = "check-12", claims = { has = ["the transcript of check-12 matches"] }, false = "check-11:check-12" },
+    { name = "BRIDGE_GET_ID-a-direct-indexed-type-the-entity-lacks-fails-the-system", in = "check-13", claims = { has = ["the transcript of check-13 matches"] }, false = "check-14:check-13" },
+    { name = "BRIDGE_GET_ID-a-direct-indexed-type-the-entity-has-passes", in = "check-14", claims = { has = ["the transcript of check-14 matches"] }, false = "check-13:check-14" },
+]
+
+[[case]]
+name = "twin-host-14"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-14.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_SET_ID-a-stale-id-fails-the-system", in = "check-15", claims = { has = ["the transcript of check-15 matches"] }, false = "check-16:check-15" },
+    { name = "BRIDGE_SET_ID-a-live-id-passes", in = "check-16", claims = { has = ["the transcript of check-16 matches"] }, false = "check-15:check-16" },
+    { name = "BRIDGE_SPAN_TABLE-a-span-past-the-spans-fails-the-system", in = "check-17", claims = { has = ["the transcript of check-17 matches"] }, false = "check-18:check-17" },
+    { name = "BRIDGE_SPAN_TABLE-the-last-span-passes", in = "check-18", claims = { has = ["the transcript of check-18 matches"] }, false = "check-17:check-18" },
+    { name = "BRIDGE_SPANS-a-query-past-the-last-fails-the-system", in = "check-19", claims = { has = ["the transcript of check-19 matches"] }, false = "check-20:check-19" },
+    { name = "BRIDGE_SPANS-a-query-in-range-passes", in = "check-20", claims = { has = ["the transcript of check-20 matches"] }, false = "check-19:check-20" },
+]
+
+[[case]]
+name = "twin-host-15"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-15.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_TRIGGERS-an-observer-past-the-last-fails-the-system", in = "check-21", claims = { has = ["the transcript of check-21 matches"] }, false = "check-22:check-21" },
+    { name = "BRIDGE_TRIGGERS-an-observer-in-range-passes", in = "check-22", claims = { has = ["the transcript of check-22 matches"] }, false = "check-21:check-22" },
+    { name = "BRIDGE_TRIGGER_ID-a-trigger-past-the-triggers-fails-the-observer", in = "check-23", claims = { has = ["the transcript of check-23 matches"] }, false = "check-24:check-23" },
+    { name = "BRIDGE_TRIGGER_ID-the-last-trigger-passes", in = "check-24", claims = { has = ["the transcript of check-24 matches"] }, false = "check-23:check-24" },
+    { name = "BRIDGE_ATTACH-a-value-of-another-size-than-the-type-fails-the-system", in = "check-25", claims = { has = ["the transcript of check-25 matches"] }, false = "check-26:check-25" },
+    { name = "BRIDGE_ATTACH-a-value-of-the-size-of-the-type-passes", in = "check-26", claims = { has = ["the transcript of check-26 matches"] }, false = "check-25:check-26" },
+]
+
+[[case]]
+name = "twin-host-16"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-16.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_IS_ON-a-type-that-is-not-a-toggle-fails-the-system", in = "check-27", claims = { has = ["the transcript of check-27 matches"] }, false = "check-28:check-27" },
+    { name = "BRIDGE_IS_ON-a-toggle-passes", in = "check-28", claims = { has = ["the transcript of check-28 matches"] }, false = "check-27:check-28" },
+    { name = "BRIDGE_COPY_FROM_SHARED-outside-the-arena-fails-the-system", in = "check-29", claims = { has = ["the transcript of check-29 matches"] }, false = "check-30:check-29" },
+    { name = "BRIDGE_COPY_FROM_SHARED-inside-the-arena-passes", in = "check-30", claims = { has = ["the transcript of check-30 matches"] }, false = "check-29:check-30" },
+    { name = "BRIDGE_COPY_TO_SHARED-outside-the-owned-ranges-fails-the-system", in = "check-31", claims = { has = ["the transcript of check-31 matches"] }, false = "check-32:check-31" },
+    { name = "BRIDGE_COPY_TO_SHARED-inside-an-owned-range-passes", in = "check-32", claims = { has = ["the transcript of check-32 matches"] }, false = "check-31:check-32" },
+]
+
+[[case]]
+name = "twin-host-17"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-17.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_ENTITY-a-row-past-the-rows-fails-the-system", in = "check-33", claims = { has = ["the transcript of check-33 matches"] }, false = "check-34:check-33" },
+    { name = "BRIDGE_ENTITY-the-last-row-passes", in = "check-34", claims = { has = ["the transcript of check-34 matches"] }, false = "check-33:check-34" },
+    { name = "BRIDGE_COPY_DESCRIPTION-a-room-past-the-scratch-arena-fails-the-system", in = "check-35", claims = { has = ["the transcript of check-35 matches"] }, false = "check-36:check-35" },
+    { name = "BRIDGE_COPY_DESCRIPTION-a-room-in-the-scratch-arena-passes", in = "check-36", claims = { has = ["the transcript of check-36 matches"] }, false = "check-35:check-36" },
+    { name = "BRIDGE_COPY_DESCRIPTION-a-name-past-the-scratch-arena-fails-the-system", in = "check-37", claims = { has = ["the transcript of check-37 matches"] }, false = "check-38:check-37" },
+    { name = "BRIDGE_COPY_DESCRIPTION-a-name-in-the-scratch-arena-passes", in = "check-38", claims = { has = ["the transcript of check-38 matches"] }, false = "check-37:check-38" },
+]
+
+[[case]]
+name = "twin-host-18"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-18.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_GET-a-table-past-the-last-fails-the-system", in = "check-39", claims = { has = ["the transcript of check-39 matches"] }, false = "check-40:check-39" },
+    { name = "BRIDGE_GET-a-table-in-range-passes", in = "check-40", claims = { has = ["the transcript of check-40 matches"] }, false = "check-39:check-40" },
+    { name = "BRIDGE_IS_ON-a-slot-past-the-last-type-fails-the-system", in = "check-41", claims = { has = ["the transcript of check-41 matches"] }, false = "check-42:check-41" },
+    { name = "BRIDGE_IS_ON-a-slot-in-range-passes", in = "check-42", claims = { has = ["the transcript of check-42 matches"] }, false = "check-41:check-42" },
+    { name = "BRIDGE_IS_ON-a-row-past-the-rows-fails-the-system", in = "check-43", claims = { has = ["the transcript of check-43 matches"] }, false = "check-44:check-43" },
+    { name = "BRIDGE_IS_ON-the-last-row-passes", in = "check-44", claims = { has = ["the transcript of check-44 matches"] }, false = "check-43:check-44" },
+]
+
+[[case]]
+name = "twin-host-19"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-19.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_GET_ID-a-singleton-with-no-value-fails-the-system", in = "check-45", claims = { has = ["the transcript of check-45 matches"] }, false = "check-46:check-45" },
+    { name = "BRIDGE_GET_ID-a-singleton-with-a-value-passes", in = "check-46", claims = { has = ["the transcript of check-46 matches"] }, false = "check-45:check-46" },
+    { name = "BRIDGE_GET_ID-the-id-0-fails-the-system", in = "check-47", claims = { has = ["the transcript of check-47 matches"] }, false = "check-48:check-47" },
+    { name = "BRIDGE_GET_ID-a-live-id-in-place-of-0-passes", in = "check-48", claims = { has = ["the transcript of check-48 matches"] }, false = "check-47:check-48" },
+    { name = "BRIDGE_GET-a-field-past-the-size-of-the-type-fails-the-system", in = "check-49", claims = { has = ["the transcript of check-49 matches"] }, false = "check-50:check-49" },
+    { name = "BRIDGE_GET-a-field-inside-the-type-passes", in = "check-50", claims = { has = ["the transcript of check-50 matches"] }, false = "check-49:check-50" },
+]
+
+[[case]]
+name = "twin-host-20"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-20.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_SET-a-type-that-the-system-reads-only-fails-the-system", in = "check-55", claims = { has = ["the transcript of check-55 matches"] }, false = "check-56:check-55" },
+    { name = "BRIDGE_SET-a-type-that-the-system-writes-passes", in = "check-56", claims = { has = ["the transcript of check-56 matches"] }, false = "check-55:check-56" },
+    { name = "BRIDGE_SORTED_ID-an-index-past-the-count-fails-the-system", in = "check-57", claims = { has = ["the transcript of check-57 matches"] }, false = "check-58:check-57" },
+    { name = "BRIDGE_SORTED_ID-the-last-index-passes", in = "check-58", claims = { has = ["the transcript of check-58 matches"] }, false = "check-57:check-58" },
+    { name = "BRIDGE_SORT-a-slot-past-the-last-type-fails-the-system", in = "check-59", claims = { has = ["the transcript of check-59 matches"] }, false = "check-60:check-59" },
+    { name = "BRIDGE_SORT-a-key-of-a-toggle-passes", in = "check-60", claims = { has = ["the transcript of check-60 matches"] }, false = "check-59:check-60" },
+]
+
+[[case]]
+name = "twin-host-21"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-21.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_SORTED_ID-a-list-before-the-scratch-arena-fails-the-system", in = "check-61", claims = { has = ["the transcript of check-61 matches"] }, false = "check-62:check-61" },
+    { name = "BRIDGE_SORTED_ID-a-list-of-a-sort-passes", in = "check-62", claims = { has = ["the transcript of check-62 matches"] }, false = "check-61:check-62" },
+]
+
+[[case]]
+name = "twin-host-22"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-22.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_SORTED_ID-a-list-past-the-scratch-arena-fails-the-system", in = "check-63", claims = { has = ["the transcript of check-63 matches"] }, false = "check-64:check-63" },
+    { name = "BRIDGE_SORTED_ID-a-list-of-a-sort-in-range-passes", in = "check-64", claims = { has = ["the transcript of check-64 matches"] }, false = "check-63:check-64" },
+    { name = "BRIDGE_GET-a-type-the-terms-of-the-system-omit-fails-the-system", in = "check-65", claims = { has = ["the transcript of check-65 matches"] }, false = "check-66:check-65" },
+    { name = "BRIDGE_GET-a-type-the-terms-name-passes", in = "check-66", claims = { has = ["the transcript of check-66 matches"] }, false = "check-65:check-66" },
+    { name = "BRIDGE_SET_ID-a-type-the-system-reads-only-fails-the-system", in = "check-67", claims = { has = ["the transcript of check-67 matches"] }, false = "check-68:check-67" },
+    { name = "BRIDGE_SET_ID-a-type-the-system-writes-passes", in = "check-68", claims = { has = ["the transcript of check-68 matches"] }, false = "check-67:check-68" },
+]
+
+[[case]]
+name = "twin-host-23"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-23.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_IS_ON-a-toggle-the-terms-omit-fails-the-system", in = "check-69", claims = { has = ["the transcript of check-69 matches"] }, false = "check-70:check-69" },
+    { name = "BRIDGE_IS_ON-a-toggle-the-terms-name-passes", in = "check-70", claims = { has = ["the transcript of check-70 matches"] }, false = "check-69:check-70" },
+    { name = "BRIDGE_SET_TOGGLE-a-toggle-the-system-reads-only-fails-the-system", in = "check-71", claims = { has = ["the transcript of check-71 matches"] }, false = "check-72:check-71" },
+    { name = "BRIDGE_SET_TOGGLE-a-toggle-the-system-writes-passes", in = "check-72", claims = { has = ["the transcript of check-72 matches"] }, false = "check-71:check-72" },
+    { name = "BRIDGE_SET_TOGGLE-in-shutdown-a-toggle-no-term-names-passes", in = "check-74", claims = { has = ["the transcript of check-74 matches"] }, false = "check-75:check-74" },
+    { name = "BRIDGE_SET_TOGGLE-in-init-a-type-declared-in-init-fails-the-load", in = "check-75", claims = { has = ["the transcript of check-75 matches"] }, false = "check-74:check-75" },
+]
+
+[[case]]
+name = "twin-host-24"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-24.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_FIND-a-name-past-the-scratch-arena-fails-the-system", in = "check-77", claims = { has = ["the transcript of check-77 matches"] }, false = "check-76:check-77" },
+    { name = "BRIDGE_FIND-a-name-in-the-scratch-arena-passes", in = "check-76", claims = { has = ["the transcript of check-76 matches"] }, false = "check-77:check-76" },
+    { name = "BRIDGE_SORT-each-key-sorted-and-ties-by-id", in = "sort-each-key", claims = { has = ["the transcript of sort-each-key matches"] }, false = "sort-4096-times-in-a-call:sort-each-key" },
+    { name = "BRIDGE_COLUMN_GET-a-span-past-the-rows-fails-the-system", in = "column-1", claims = { has = ["the transcript of column-1 matches"] }, false = "column-2:column-1" },
+    { name = "BRIDGE_COLUMN_GET-a-span-that-ends-at-the-last-row-passes", in = "column-2", claims = { has = ["the transcript of column-2 matches"] }, false = "column-1:column-2" },
+    { name = "BRIDGE_COLUMN_GET-a-slot-past-the-last-type-fails-the-system", in = "column-3", claims = { has = ["the transcript of column-3 matches"] }, false = "column-4:column-3" },
+]
+
+[[case]]
+name = "twin-host-25"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-25.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_COLUMN_GET-a-slot-in-range-passes", in = "column-4", claims = { has = ["the transcript of column-4 matches"] }, false = "column-3:column-4" },
+    { name = "BRIDGE_COLUMN_GET-a-sparse-set-has-no-column-and-fails-the-system", in = "column-5", claims = { has = ["the transcript of column-5 matches"] }, false = "column-6:column-5" },
+    { name = "BRIDGE_COLUMN_GET-a-table-type-passes", in = "column-6", claims = { has = ["the transcript of column-6 matches"] }, false = "column-5:column-6" },
+    { name = "BRIDGE_COLUMN_GET-a-type-that-no-term-names-fails-the-system", in = "column-7", claims = { has = ["the transcript of column-7 matches"] }, false = "column-8:column-7" },
+    { name = "BRIDGE_COLUMN_GET-a-type-that-a-term-names-passes", in = "column-8", claims = { has = ["the transcript of column-8 matches"] }, false = "column-7:column-8" },
+    { name = "BRIDGE_COLUMN_SET-a-type-that-the-system-reads-only-fails-the-system", in = "column-9", claims = { has = ["the transcript of column-9 matches"] }, false = "column-10:column-9" },
+]
+
+[[case]]
+name = "twin-host-26"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-26.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_COLUMN_GET-a-column-of-a-toggle-passes", in = "column-10", claims = { has = ["the transcript of column-10 matches"] }, false = "column-9:column-10" },
+    { name = "BRIDGE_CELLS_SET-in-shutdown-a-type-that-the-module-writes-passes", in = "column-26", claims = { has = ["the transcript of column-26 matches"] }, false = "column-25:column-26" },
+    { name = "BRIDGE_COLUMN_GET-copies-the-field-of-each-row-of-the-span", in = "column-30", claims = { has = ["the transcript of column-30 matches"] }, false = "column-32:column-30" },
+    { name = "BRIDGE_COLUMN_GET-a-span-from-row-1-copies-from-row-1", in = "column-32", claims = { has = ["the transcript of column-32 matches"] }, false = "column-30:column-32" },
+    { name = "BRIDGE_COLUMN_SET-writes-the-field-of-each-row-and-keeps-the-other-fields", in = "column-34", claims = { has = ["the transcript of column-34 matches"] }, false = "column-36:column-34" },
+    { name = "BRIDGE_CELLS_SET-writes-each-whole-cell-of-the-span", in = "column-36", claims = { has = ["the transcript of column-36 matches"] }, false = "column-34:column-36" },
+]
+
+[[case]]
+name = "twin-host-27"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-27.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_CELLS_GET-copies-each-whole-cell-of-a-toggle", in = "column-38", claims = { has = ["the transcript of column-38 matches"] }, false = "column-30:column-38" },
+    { name = "BRIDGE_SET_TOGGLE-a-bit-turned-on-in-a-table-of-none-on-is-walked-at-once", in = "walk-0", claims = { has = ["the transcript of walk-0 matches"] }, false = "walk-1:walk-0" },
+    { name = "BRIDGE_SET_TOGGLE-a-bit-turned-off-in-a-table-of-each-on-is-left-at-once", in = "walk-1", claims = { has = ["the transcript of walk-1 matches"] }, false = "walk-2:walk-1" },
+    { name = "BRIDGE_SET_TOGGLE-a-bit-turned-on-in-a-table-of-some-on-is-walked-at-once", in = "walk-2", claims = { has = ["the transcript of walk-2 matches"] }, false = "walk-0:walk-2" },
+    { name = "BRIDGE_FIND-a-type-of-another-module-found-by-its-name", in = "find-011", claims = { has = ["the transcript of find-011 matches"] }, false = "find-111:find-011" },
+    { name = "BRIDGE_FIND-a-name-of-no-type-gives-no-slot", in = "find-111", claims = { has = ["the transcript of find-111 matches"] }, false = "find-011:find-111" },
+]
+
+[[case]]
+name = "twin-host-28"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-28.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_FIND_INDEX-a-type-found-by-its-index-gives-the-slot-of-its-name", in = "find-011", claims = { has = ["the transcript of find-011 matches"] }, false = "find-051:find-011" },
+    { name = "BRIDGE_FIND_INDEX-an-index-past-the-types-gives-no-slot", in = "find-051", claims = { has = ["the transcript of find-051 matches"] }, false = "find-011:find-051" },
+    { name = "BRIDGE_FIND-a-type-asked-in-a-phase-gets-its-slot-after-the-barrier", in = "find-011", claims = { has = ["the transcript of find-011 matches"] }, false = "find-010:find-011" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-a-system-that-skips-gets-no-call-in-a-phase-with-no-row", in = "sched-211", claims = { has = ["the transcript of sched-211 matches"] }, false = "sched-111:sched-211" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-a-system-that-runs-idle-gets-its-call-in-a-phase-with-no-row", in = "sched-111", claims = { has = ["the transcript of sched-111 matches"] }, false = "sched-211:sched-111" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-an-exclusive-system-reads-the-changes-of-the-systems-before-it", in = "sched-121", claims = { has = ["the transcript of sched-121 matches"] }, false = "sched-111:sched-121" },
+]
+
+[[case]]
+name = "twin-host-29"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-29.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_ADD_SYSTEM_AS-a-shared-system-reads-the-changes-only-after-the-phase", in = "sched-111", claims = { has = ["the transcript of sched-111 matches"] }, false = "sched-121:sched-111" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-an-idle-of-3-refuses-the-system", in = "sched-311", claims = { has = ["the transcript of sched-311 matches"] }, false = "sched-111:sched-311" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-a-run-of-4-loads-and-the-system-runs", in = "sched-141", claims = { has = ["the transcript of sched-141 matches"] }, false = "sched-151:sched-141" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-a-run-of-4-pins-the-module-to-the-thread-that-loaded-it", in = "sched-141t", claims = { has = ["the transcript of sched-141t matches"] }, false = "sched-111t:sched-141t" },
+    { name = "BRIDGE_ADD_SYSTEM_AS-a-run-of-5-refuses-the-system", in = "sched-151", claims = { has = ["the transcript of sched-151 matches"] }, false = "sched-141:sched-151" },
+    { name = "BRIDGE_QUEUED-an-attach-before-the-barrier-is-copied-with-its-value", in = "sched-111", claims = { has = ["the transcript of sched-111 matches"] }, false = "sched-110:sched-111" },
+]
+
+[[case]]
+name = "twin-host-30"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-30.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_QUEUED-nothing-queued-gives-0", in = "sched-110", claims = { has = ["the transcript of sched-110 matches"] }, false = "sched-111:sched-110" },
+]
+
+[[case]]
+name = "twin-host-31"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-31.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_QUEUED-a-room-too-small-gets-the-size-and-no-copy", in = "sched-112", claims = { has = ["the transcript of sched-112 matches"] }, false = "sched-111:sched-112" },
+    { name = "BRIDGE_QUEUED-a-room-past-the-scratch-arena-fails-the-system", in = "sched-113", claims = { has = ["the transcript of sched-113 matches"] }, false = "sched-111:sched-113" },
+    { name = "BRIDGE_CHANGED-a-system-walks-each-table-at-its-first-run", in = "query-10", claims = { has = ["the transcript of query-10 matches"] }, false = "query-12:query-10" },
+    { name = "BRIDGE_CHANGED-a-system-walks-no-table-when-no-column-changed", in = "query-10", claims = { has = ["the transcript of query-10 matches"] }, false = "query-13:query-10" },
+    { name = "BRIDGE_CHANGED-an-attach-brings-back-the-table-of-its-column", in = "query-10", claims = { has = ["the transcript of query-10 matches"] }, false = "query-14:query-10" },
+    { name = "BRIDGE_CHANGED-without-track_changes-refuses-the-module", in = "query-20", claims = { has = ["the transcript of query-20 matches"] }, false = "query-10:query-20" },
+]
+
+[[case]]
+name = "twin-host-32"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-32.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "bridge_term_t.field-a-target-term-follows-the-reference-of-its-field", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-14:ref-10" },
+]
+
+[[case]]
+name = "twin-host-33"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-33.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "bridge_ref_keep_t-a-keep-still-names-a-destroyed-target", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-15:ref-10" },
+    { name = "BRIDGE_OR-a-group-walks-each-table-with-one-member-at-least", in = "query-10", claims = { has = ["the transcript of query-10 matches"] }, false = "query-12:query-10" },
+    { name = "BRIDGE_AND-of-two-sparse-sets-walks-the-smallest-and-the-module-tests-each", in = "query-10", claims = { has = ["the transcript of query-10 matches"] }, false = "query-15:query-10" },
+    { name = "BRIDGE_TARGET_AND-lists-each-holder-whose-target-carries-the-component", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-121:ref-10" },
+    { name = "BRIDGE_TARGET_NOT-lists-each-holder-whose-target-lacks-the-component-or-names-none", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-121:ref-10" },
+    { name = "BRIDGE_LISTED-an-index-past-the-list-fails-the-system", in = "ref-13", claims = { has = ["the transcript of ref-13 matches"] }, false = "ref-10:ref-13" },
+]
+
+[[case]]
+name = "twin-host-34"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-34.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_HOLDERS-counts-the-entities-that-name-a-target", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-122:ref-10" },
+    { name = "BRIDGE_HOLDERS-a-room-of-0-gives-only-the-count", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-122:ref-10" },
+    { name = "BRIDGE_CLONE-a-refused-clone-fails-the-system", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-123:ref-10" },
+    { name = "BRIDGE_HOLDERS-a-stale-target-has-no-holder", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-124:ref-10" },
+    { name = "BRIDGE_HOLDERS-a-room-past-the-scratch-arena-fails-the-system", in = "ref-11", claims = { has = ["the transcript of ref-11 matches"] }, false = "ref-10:ref-11" },
+    { name = "BRIDGE_CLONE-copies-a-group-with-its-reference-remapped-to-the-copy", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-125:ref-10" },
+]
+
+[[case]]
+name = "twin-host-35"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-35.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_CLONE-sources-past-the-scratch-arena-fail-the-system", in = "ref-12", claims = { has = ["the transcript of ref-12 matches"] }, false = "ref-10:ref-12" },
+    { name = "bridge_ref_clear_t-and-bridge_ref_cascade_t-a-clear-gives-0-and-a-cascade-destroys-the-holder", in = "ref-10", claims = { has = ["the transcript of ref-10 matches"] }, false = "ref-124:ref-10" },
+    { name = "bridge_ref_clear_t-a-type-with-references-needs-budget-references", in = "ref-00", claims = { has = ["the transcript of ref-00 matches"] }, false = "ref-10:ref-00" },
+    { name = "BRIDGE_LIST-items-in-the-row-and-in-the-heap", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-120:list-10" },
+    { name = "BRIDGE_LIST_GET-an-item-of-a-struct-type-by-value", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-121:list-10" },
+    { name = "BRIDGE_RESIZE-moves-the-items-into-a-larger-room", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-122:list-10" },
+]
+
+[[case]]
+name = "twin-host-36"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-36.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_LIST_SET-writes-an-item-and-the-count-in-place", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-123:list-10" },
+    { name = "BRIDGE_LIST-a-head-a-module-writes-reaches-only-its-own-items", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-124:list-10" },
+    { name = "BRIDGE_LIST_COUNT-a-list-of-a-sparse-set", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-125:list-10" },
+    { name = "BRIDGE_LIST_COUNT-a-list-of-a-singleton", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-126:list-10" },
+    { name = "BRIDGE_TEXT_PUT-and-BRIDGE_TEXT_COPY-a-string-in-the-heap", in = "list-10", claims = { has = ["the transcript of list-10 matches"] }, false = "list-127:list-10" },
+    { name = "BRIDGE_TEXT_COPY-a-room-too-small-gives-the-length-and-copies-nothing", in = "list-13", claims = { has = ["the transcript of list-13 matches"] }, false = "list-10:list-13" },
+]
+
+[[case]]
+name = "twin-host-37"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-37.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_LIST_GET-an-item-past-the-room-fails-the-system", in = "list-11", claims = { has = ["the transcript of list-11 matches"] }, false = "list-10:list-11" },
+    { name = "BRIDGE_LIST_PUT-items-past-the-scratch-arena-fail-the-system", in = "list-12", claims = { has = ["the transcript of list-12 matches"] }, false = "list-10:list-12" },
+    { name = "BRIDGE_LIST_COUNT-a-type-with-no-list-fails-the-system", in = "list-14", claims = { has = ["the transcript of list-14 matches"] }, false = "list-10:list-14" },
+    { name = "BRIDGE_LIST_COUNT-a-field-that-is-no-list-fails-the-system", in = "list-15", claims = { has = ["the transcript of list-15 matches"] }, false = "list-10:list-15" },
+    { name = "BRIDGE_COPY_TO_SHARED-into-the-heap-fails-the-system", in = "list-16", claims = { has = ["the transcript of list-16 matches"] }, false = "list-10:list-16" },
+]
+
+[[case]]
+name = "twin-host-38"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-38.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_COPY_TO_SHARED-into-the-cells-of-a-list-fails-the-system", in = "list-17", claims = { has = ["the transcript of list-17 matches"] }, false = "list-10:list-17" },
+]
+
+[[case]]
+name = "twin-host-39"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-39.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_LIST_COUNT-a-list-of-a-type-with-no-grant-fails-the-system", in = "list-18", claims = { has = ["the transcript of list-18 matches"] }, false = "list-19:list-18" },
+    { name = "BRIDGE_LIST-a-type-with-a-list-needs-budget-heap", in = "list-00", claims = { has = ["the transcript of list-00 matches"] }, false = "list-10:list-00" },
+    { name = "BRIDGE_SEND-a-value-each-observer-of-the-type-hears", in = "post-10", claims = { has = ["the transcript of post-10 matches"] }, false = "post-120:post-10" },
+    { name = "BRIDGE_SEND_ZEROED-a-tag-an-observer-hears", in = "post-10", claims = { has = ["the transcript of post-10 matches"] }, false = "post-121:post-10" },
+    { name = "BRIDGE_MESSAGE_GET-each-value-in-the-order-of-the-sends", in = "post-10", claims = { has = ["the transcript of post-10 matches"] }, false = "post-12:post-10" },
+    { name = "BRIDGE_SEND-a-value-of-another-size-fails-the-system", in = "post-11", claims = { has = ["the transcript of post-11 matches"] }, false = "post-10:post-11" },
+]
+
+[[case]]
+name = "twin-host-40"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-40.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_MESSAGE_GET-past-the-messages-fails-the-observer", in = "post-12", claims = { has = ["the transcript of post-12 matches"] }, false = "post-10:post-12" },
+    { name = "BRIDGE_MESSAGE-a-message-type-needs-budget-messages", in = "post-00", claims = { has = ["the transcript of post-00 matches"] }, false = "post-10:post-00" },
+    { name = "BRIDGE_TRIGGER_REMOVED-a-leave-carries-the-values-and-an-enter-none", in = "leave-10", claims = { has = ["the transcript of leave-10 matches"] }, false = "leave-120:leave-10" },
+    { name = "BRIDGE_REMOVED_GET-the-value-a-detach-took", in = "leave-10", claims = { has = ["the transcript of leave-10 matches"] }, false = "leave-121:leave-10" },
+    { name = "BRIDGE_REMOVED_GET-the-value-a-destroy-took", in = "leave-10", claims = { has = ["the transcript of leave-10 matches"] }, false = "leave-122:leave-10" },
+    { name = "BRIDGE_REMOVED_GET-the-values-of-a-not-term-that-now-holds", in = "leave-10", claims = { has = ["the transcript of leave-10 matches"] }, false = "leave-123:leave-10" },
+]
+
+[[case]]
+name = "twin-host-41"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-41.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_REMOVED_HAS-a-term-past-the-terms-fails-the-observer", in = "leave-11", claims = { has = ["the transcript of leave-11 matches"] }, false = "leave-10:leave-11" },
+    { name = "BRIDGE_REMOVED_GET-a-value-of-another-size-fails-the-observer", in = "leave-12", claims = { has = ["the transcript of leave-12 matches"] }, false = "leave-10:leave-12" },
+    { name = "BRIDGE_REMOVED_HAS-a-trigger-with-no-values-fails-the-observer", in = "leave-13", claims = { has = ["the transcript of leave-13 matches"] }, false = "leave-10:leave-13" },
+    { name = "BRIDGE_SEND-a-slot-past-the-types-fails-the-system", in = "post-13", claims = { has = ["the transcript of post-13 matches"] }, false = "post-10:post-13" },
+    { name = "BRIDGE_REMOVED_GET-a-term-of-a-slot-past-the-types-fails-the-observer", in = "leave-14", claims = { has = ["the transcript of leave-14 matches"] }, false = "leave-10:leave-14" },
+    { name = "BRIDGE_COMPONENT-a-copy-of-clone-carries-a-component-of-the-default-kind", in = "clone-10", claims = { has = ["the transcript of clone-10 matches"] }, false = "clone-11:clone-10" },
+]
+
+[[case]]
+name = "twin-host-42"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-42.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_DECLARE_TAG_NO_COPY-a-copy-of-clone-lacks-the-tag-and-the-source-keeps-it", in = "clone-10", claims = { has = ["the transcript of clone-10 matches"] }, false = "clone-12:clone-10" },
+    { name = "BRIDGE_END-a-system-asks-for-the-end-of-the-run", in = "edge-1", claims = { has = ["the transcript of edge-1 matches"] }, false = "edge-0:edge-1" },
+    { name = "BRIDGE_END-an-observer-asks-for-the-end-of-the-run", in = "edge-2", claims = { has = ["the transcript of edge-2 matches"] }, false = "edge-0:edge-2" },
+    { name = "BRIDGE_AGAIN-a-system-asks-for-its-phase-again", in = "edge-3", claims = { has = ["the transcript of edge-3 matches"] }, false = "edge-0:edge-3" },
+    { name = "BRIDGE_AGAIN-from-an-observer-fails-the-observer", in = "edge-4", claims = { has = ["the transcript of edge-4 matches"] }, false = "edge-0:edge-4" },
+    { name = "BRIDGE_END-from-init-refuses-the-module", in = "edge-5", claims = { has = ["the transcript of edge-5 matches"] }, false = "edge-0:edge-5" },
+]
+
+[[case]]
+name = "twin-host-43"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-43.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_AGAIN-from-shutdown-fails-and-the-teardown-continues", in = "edge-6u", claims = { has = ["the transcript of edge-6u matches"] }, false = "edge-0u:edge-6u" },
+    { name = "BRIDGE_END-from-reload-refuses-the-reload", in = "edge-7r", claims = { has = ["the transcript of edge-7r matches"] }, false = "edge-0r:edge-7r" },
+    { name = "BRIDGE_STRIP-at-unload-each-entity-stays", in = "edge-10x", claims = { has = ["the transcript of edge-10x matches"] }, false = "edge-12x:edge-10x" },
+    { name = "BRIDGE_SWEEP-at-unload-only-an-entity-with-a-component-left-stays", in = "edge-11x", claims = { has = ["the transcript of edge-11x matches"] }, false = "edge-10x:edge-11x" },
+    { name = "BRIDGE_DELETE-at-unload-each-entity-of-the-component-goes", in = "edge-12x", claims = { has = ["the transcript of edge-12x matches"] }, false = "edge-11x:edge-12x" },
+    { name = "bridge_declaration_t-of-an-older-layout-refuses-the-module", in = "edge-20", claims = { has = ["the transcript of edge-20 matches"] }, false = "edge-29:edge-20" },
+]
+
+[[case]]
+name = "twin-host-44"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-44.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "bridge_observer_statement_t-of-an-older-layout-refuses-the-module", in = "edge-21", claims = { has = ["the transcript of edge-21 matches"] }, false = "edge-29:edge-21" },
+    { name = "bridge_lookup_t-of-an-older-layout-fails-the-system", in = "edge-22", claims = { has = ["the transcript of edge-22 matches"] }, false = "edge-29:edge-22" },
+    { name = "bridge_clone_t-of-an-older-layout-fails-the-system", in = "edge-23", claims = { has = ["the transcript of edge-23 matches"] }, false = "edge-29:edge-23" },
+    { name = "bridge_resize_t-of-an-older-layout-fails-the-system", in = "edge-24", claims = { has = ["the transcript of edge-24 matches"] }, false = "edge-29:edge-24" },
+    { name = "bridge_holders_t-of-an-older-layout-fails-the-system", in = "edge-25", claims = { has = ["the transcript of edge-25 matches"] }, false = "edge-29:edge-25" },
+    { name = "struct_size-each-statement-of-the-size-of-this-Bridge-is-read", in = "edge-29", claims = { has = ["the transcript of edge-29 matches"] }, false = "edge-22:edge-29" },
+]
+
+[[case]]
+name = "twin-host-45"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-45.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_ON_DESTROY_KEEP-a-destroy-leaves-a-husk-until-a-detach", in = "edge-30", claims = { has = ["the transcript of edge-30 matches"] }, false = "edge-31:edge-30" },
+    { name = "BRIDGE_QUEUED-a-detach-is-queued-with-no-value", in = "edge-40", claims = { has = ["the transcript of edge-40 matches"] }, false = "edge-41:edge-40" },
+    { name = "BRIDGE_QUEUED-a-clone-is-queued-with-16-bytes-for-its-source", in = "edge-42", claims = { has = ["the transcript of edge-42 matches"] }, false = "edge-41:edge-42" },
+    { name = "bridge_field_t.kind-each-kind-of-a-scalar-a-reference-and-a-list", in = "edge-50", claims = { has = ["the transcript of edge-50 matches"] }, false = "edge-51:edge-50" },
+    { name = "bridge_description_t.on_clone-a-component-of-the-default-kind-reads-copy", in = "edge-50", claims = { has = ["the transcript of edge-50 matches"] }, false = "edge-52:edge-50" },
+    { name = "bridge_description_t.on_clone-a-component-of-no-copy-reads-skip", in = "edge-52", claims = { has = ["the transcript of edge-52 matches"] }, false = "edge-50:edge-52" },
+]
+
+[[case]]
+name = "twin-host-46"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-46.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_NOT-a-system-walks-only-the-rows-without-the-type", in = "edge-60", claims = { has = ["the transcript of edge-60 matches"] }, false = "edge-61:edge-60" },
+    { name = "BRIDGE_LOG_NOTICE-a-line-at-level-5", in = "edge-70", claims = { has = ["the transcript of edge-70 matches"] }, false = "edge-71:edge-70" },
+    { name = "BRIDGE_LOG_ERR-a-line-at-level-3", in = "edge-72", claims = { has = ["the transcript of edge-72 matches"] }, false = "edge-71:edge-72" },
+    { name = "BRIDGE_RESIZE-a-room-of-N-or-fewer-puts-the-items-back-in-the-row", in = "edge-80", claims = { has = ["the transcript of edge-80 matches"] }, false = "edge-82:edge-80" },
+    { name = "BRIDGE_RESIZE-a-room-below-count-keeps-the-first-items", in = "edge-81", claims = { has = ["the transcript of edge-81 matches"] }, false = "edge-80:edge-81" },
+    { name = "BRIDGE_SCHEMA_STRUCT_DESC_WAS-a-reload-carries-the-values-of-a-renamed-field", in = "edge-90w", claims = { has = ["the transcript of edge-90w matches"] }, false = "edge-90b:edge-90w" },
+]
+
+[[case]]
+name = "twin-host-47"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-47.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_SCHEMA_STRUCT_DESC-a-renamed-field-with-no-old-name-refuses-the-reload", in = "edge-90b", claims = { has = ["the transcript of edge-90b matches"] }, false = "edge-90w:edge-90b" },
+    { name = "BRIDGE_OBSERVER-an-observer-runs-after-those-that-before-names", in = "edge-65", claims = { has = ["the transcript of edge-65 matches"] }, false = "edge-66:edge-65" },
+    { name = "BRIDGE_OBSERVER-two-observers-in-conflict-and-no-before-fail", in = "edge-66", claims = { has = ["the transcript of edge-66 matches"] }, false = "edge-65:edge-66" },
+    { name = "BRIDGE_LIST_COUNT-a-list-of-a-direct-indexed-component", in = "edge-85", claims = { has = ["the transcript of edge-85 matches"] }, false = "edge-86:edge-85" },
+    { name = "BRIDGE_DECLARE_AS-a-copy-of-clone-lacks-a-component-of-on_clone-skip", in = "clone-13", claims = { has = ["the transcript of clone-13 matches"] }, false = "clone-14:clone-13" },
+    { name = "BRIDGE_DECLARE_AS-a-copy-of-clone-carries-a-component-of-on_clone-copy", in = "clone-14", claims = { has = ["the transcript of clone-14 matches"] }, false = "clone-13:clone-14" },
+]
+
+[[case]]
+name = "twin-host-48"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-48.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "BRIDGE_DECLARE_TAG_AS-a-copy-of-clone-carries-a-tag-of-on_clone-copy", in = "clone-15", claims = { has = ["the transcript of clone-15 matches"] }, false = "clone-16:clone-15" },
+    { name = "BRIDGE_DECLARE_TAG_AS-a-copy-of-clone-lacks-a-tag-of-on_clone-skip", in = "clone-16", claims = { has = ["the transcript of clone-16 matches"] }, false = "clone-15:clone-16" },
+    { name = "BRIDGE_HAS_ROOM-the-room-of-the-changes-holds-its-size", in = "clone-17", claims = { has = ["the transcript of clone-17 matches"] }, false = "clone-18:clone-17" },
+    { name = "BRIDGE_HAS_ROOM-the-room-of-the-changes-holds-no-byte-more", in = "clone-18", claims = { has = ["the transcript of clone-18 matches"] }, false = "clone-17:clone-18" },
+    { name = "BRIDGE_STATE-BRIDGE_PUT_SLOTS-and-BRIDGE_TEXT_BYTES-state-a-system-that-runs", in = "clone-19", claims = { has = ["the transcript of clone-19 matches"] }, false = "clone-110:clone-19" },
+    { name = "BRIDGE_AT-packs-the-table-and-the-row-of-a-location", in = "clone-111", claims = { has = ["the transcript of clone-111 matches"] }, false = "clone-112:clone-111" },
+]
+
+[[case]]
+name = "twin-host-49"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-49.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "bridge_system_statement_t-of-an-older-layout-refuses-the-module", in = "query-11", claims = { has = ["the transcript of query-11 matches"] }, false = "query-10:query-11" },
+    { name = "BRIDGE_SORT-a-scratch-too-small-for-the-sort-fails-the-system", in = "sort-4096-times-in-a-call", claims = { has = ["the transcript of sort-4096-times-in-a-call matches"] }, false = "sort-each-key:sort-4096-times-in-a-call" },
+    { name = "BRIDGE_CELLS_SET-in-shutdown-a-type-that-the-module-cannot-write-fails", in = "column-25", claims = { has = ["the transcript of column-25 matches"] }, false = "column-26:column-25" },
+    { name = "BRIDGE_ABI-a-module-of-this-number-loads", in = "edge-0", claims = { has = ["the transcript of edge-0 matches"] }, false = "edge-0a:edge-0" },
+    { name = "module_config.abi-another-number-refuses-the-module", in = "edge-0a", claims = { has = ["the transcript of edge-0a matches"] }, false = "edge-0:edge-0a" },
+    { name = "BRIDGE_HOST_ABI-a-host-of-this-number-creates-the-world", in = "edge-0", claims = { has = ["the transcript of edge-0 matches"] }, false = "edge-0h:edge-0" },
+]
+
+[[case]]
+name = "twin-host-50"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-host-50.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "config.abi-another-number-refuses-the-world", in = "edge-0h", claims = { has = ["the transcript of edge-0h matches"] }, false = "edge-0:edge-0h" },
+    { name = "BRIDGE_RUN_SPLIT-each-slice-reads-the-globals-that-init-wrote", in = "slices-w2", claims = { has = ["the transcript of slices-w2 matches"] }, false = "slices-w1:slices-w2" },
+    { name = "BRIDGE_MODULE-each-instance-of-one-module-keeps-its-own-statics", in = "statics-12", claims = { has = ["the transcript of statics-12 matches"] }, false = "statics-1:statics-12" },
+]
+
+[[case]]
+name = "twin-rule-1"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-rule-1.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-1-give-what-the-rule-gives", in = "gen-1", claims = { has = ["the transcript of gen-1 matches"] }, false = "gen-1b:gen-1" },
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-2-give-what-the-rule-gives", in = "gen-2", claims = { has = ["the transcript of gen-2 matches"] }, false = "gen-2b:gen-2" },
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-3-give-what-the-rule-gives", in = "gen-3", claims = { has = ["the transcript of gen-3 matches"] }, false = "gen-3b:gen-3" },
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-5-give-what-the-rule-gives", in = "gen-5", claims = { has = ["the transcript of gen-5 matches"] }, false = "gen-5b:gen-5" },
+]
+
+[[case]]
+name = "twin-rule-2"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies", TWIN_EXPECT = "tests/twin/expect/twin-rule-2.txt" }
+claims = { status = 0 }
+rows = [
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-8-give-what-the-rule-gives", in = "gen-8", claims = { has = ["the transcript of gen-8 matches"] }, false = "gen-8b:gen-8" },
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-13-give-what-the-rule-gives", in = "gen-13", claims = { has = ["the transcript of gen-13 matches"] }, false = "gen-13b:gen-13" },
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-21-give-what-the-rule-gives", in = "gen-21", claims = { has = ["the transcript of gen-21 matches"] }, false = "gen-21b:gen-21" },
+    { name = "twin-rule-the-calls-and-the-slices-of-seed-34-give-what-the-rule-gives", in = "gen-34", claims = { has = ["the transcript of gen-34 matches"] }, false = "gen-34b:gen-34" },
+]
+
+[[case]]
+name = "twin-rule-3"
+run = ["{out}/twin-host{exe}"]
+env = { TEST_COPIES = "{case}/copies" }
+claims = { status = 0 }
+rows = [
+    { name = "twin-rule-the-calls-of-seed-1-fail-the-rule-with-the-row-check-cut", in = "gen-1b", claims = { has = ["the rule failed for seed 1: 256 calls"] }, false = "gen-1" },
+    { name = "twin-rule-the-calls-of-seed-2-fail-the-rule-with-the-row-check-cut", in = "gen-2b", claims = { has = ["the rule failed for seed 2: 256 calls"] }, false = "gen-2" },
+    { name = "twin-rule-the-calls-of-seed-3-fail-the-rule-with-the-row-check-cut", in = "gen-3b", claims = { has = ["the rule failed for seed 3: 256 calls"] }, false = "gen-3" },
+    { name = "twin-rule-the-calls-of-seed-5-fail-the-rule-with-the-row-check-cut", in = "gen-5b", claims = { has = ["the rule failed for seed 5: 256 calls"] }, false = "gen-5" },
+    { name = "twin-rule-the-calls-of-seed-8-fail-the-rule-with-the-row-check-cut", in = "gen-8b", claims = { has = ["the rule failed for seed 8: 256 calls"] }, false = "gen-8" },
+    { name = "twin-rule-the-calls-of-seed-13-fail-the-rule-with-the-row-check-cut", in = "gen-13b", claims = { has = ["the rule failed for seed 13: 256 calls"] }, false = "gen-13" },
+    { name = "twin-rule-the-calls-of-seed-21-fail-the-rule-with-the-row-check-cut", in = "gen-21b", claims = { has = ["the rule failed for seed 21: 256 calls"] }, false = "gen-21" },
+    { name = "twin-rule-the-calls-of-seed-34-fail-the-rule-with-the-row-check-cut", in = "gen-34b", claims = { has = ["the rule failed for seed 34: 256 calls"] }, false = "gen-34" },
+]
+
+[[case]]
+name = "twin-direct"
+run = ["{out}/twin-direct{exe}"]
+env = { TEST_COPIES = "{case}/copies" }
+claims = { status = 0 }
+rows = [
+    { name = "instance_create-a-module-that-uses-the-api-with-no-private-memory-refused", in = "private-none", claims = { line = ["private-none: the instance has no private memory, so it has no header"] }, false = "private-one" },
+    { name = "instance_create-a-module-that-uses-the-api-with-a-private-memory-made", in = "private-one", claims = { line = ["private-one: made"] }, false = "private-none" },
+    { name = "instance_create-a-header-of-another-size-refused", in = "header-200", claims = { line = ["header-200: the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-148" },
+    { name = "instance_create-a-header-of-an-older-Bridge-refused", in = "header-136", claims = { line = ["header-136: the header has 136 bytes, and this backend knows only a header of 148 or 152"] }, false = "header-148" },
+    { name = "instance_create-a-header-of-148-bytes-made", in = "header-148", claims = { line = ["header-148: made"] }, false = "header-136" },
+    { name = "instance_create-a-header-of-152-bytes-made", in = "header-152", claims = { line = ["header-152: made"] }, false = "header-200" },
+    { name = "instance_create-a-null-memory-refused", in = "given-1", claims = { line = ["given-1: cannot give a module the memory it imports: the memory 'shared' is null"] }, false = "given-1g" },
+    { name = "instance_create-a-null-private-memory-refused", in = "given-2", claims = { line = ["given-2: cannot give a module the memory it imports: the memory 'private' is null"] }, false = "given-2g" },
+    { name = "instance_create-the-private-memory-of-another-namespace-refused", in = "given-3", claims = { line = ["given-3: cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "given-3g" },
+    { name = "instance_create-another-namespace-is-refused-before-a-second-memory", in = "given-4", claims = { line = ["given-4: cannot give a module the memory it imports: the memory 'private' is of 'other', not of 'bridge'"] }, false = "given-4g" },
+    { name = "instance_create-the-private-memory-2-times-refused", in = "given-5", claims = { line = ["given-5: cannot give a module the memory it imports: the memory 'private' comes 2 times"] }, false = "given-5g" },
+    { name = "instance_create-a-header-of-another-size-is-refused-before-another-namespace", in = "given-6", claims = { line = ["given-6: the header has 200 bytes, and this backend knows only a header of 148 or 152"] }, false = "given-6g" },
+    { name = "twin-rule-the-headers-of-seed-1-give-what-the-rule-gives", in = "gen-1", claims = { has = ["the header rule held for seed 1: 16 instances"] }, false = "gen-1b" },
+    { name = "twin-rule-the-headers-of-seed-2-give-what-the-rule-gives", in = "gen-2", claims = { has = ["the header rule held for seed 2: 16 instances"] }, false = "gen-2b" },
+    { name = "twin-rule-the-headers-of-seed-3-give-what-the-rule-gives", in = "gen-3", claims = { has = ["the header rule held for seed 3: 16 instances"] }, false = "gen-3b" },
+    { name = "twin-rule-the-headers-of-seed-4-give-what-the-rule-gives", in = "gen-4", claims = { has = ["the header rule held for seed 4: 16 instances"] }, false = "gen-4b" },
+    { name = "twin-rule-the-slices-of-seed-1-walk-what-the-rule-gives", in = "slice-1", claims = { has = ["the bound rule held for seed 1: 16 instances"] }, false = "slice-1b" },
+    { name = "twin-rule-the-slices-of-seed-2-walk-what-the-rule-gives", in = "slice-2", claims = { has = ["the bound rule held for seed 2: 16 instances"] }, false = "slice-2b" },
+    { name = "twin-rule-the-slices-of-seed-3-walk-what-the-rule-gives", in = "slice-3", claims = { has = ["the bound rule held for seed 3: 16 instances"] }, false = "slice-3b" },
+    { name = "twin-rule-the-slices-of-seed-4-walk-what-the-rule-gives", in = "slice-4", claims = { has = ["the bound rule held for seed 4: 16 instances"] }, false = "slice-4b" },
+    { name = "twin-rule-the-headers-of-seed-1-fail-the-rule-with-the-header-check-cut", in = "gen-1b", claims = { has = ["the header rule failed for seed 1: 16 instances"] }, false = "gen-1" },
+    { name = "twin-rule-the-headers-of-seed-2-fail-the-rule-with-the-header-check-cut", in = "gen-2b", claims = { has = ["the header rule failed for seed 2: 16 instances"] }, false = "gen-2" },
+    { name = "twin-rule-the-headers-of-seed-3-fail-the-rule-with-the-header-check-cut", in = "gen-3b", claims = { has = ["the header rule failed for seed 3: 16 instances"] }, false = "gen-3" },
+    { name = "twin-rule-the-headers-of-seed-4-fail-the-rule-with-the-header-check-cut", in = "gen-4b", claims = { has = ["the header rule failed for seed 4: 16 instances"] }, false = "gen-4" },
+    { name = "twin-rule-the-slices-of-seed-1-fail-the-rule-with-the-bound-cut", in = "slice-1b", claims = { has = ["the bound rule failed for seed 1: 16 instances"] }, false = "slice-1" },
+    { name = "twin-rule-the-slices-of-seed-2-fail-the-rule-with-the-bound-cut", in = "slice-2b", claims = { has = ["the bound rule failed for seed 2: 16 instances"] }, false = "slice-2" },
+    { name = "twin-rule-the-slices-of-seed-3-fail-the-rule-with-the-bound-cut", in = "slice-3b", claims = { has = ["the bound rule failed for seed 3: 16 instances"] }, false = "slice-3" },
+    { name = "twin-rule-the-slices-of-seed-4-fail-the-rule-with-the-bound-cut", in = "slice-4b", claims = { has = ["the bound rule failed for seed 4: 16 instances"] }, false = "slice-4" },
+]
+
+[[case]]
+name = "the files of the twin suite match the lock"
+process = "status"
+run = ["{python}", "{root}/tests/twin/lock.py", "{root}"]
+claims = { status = 0, has = ["the twin files match the lock"] }
+false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", "tests/twin/twin_main.c"] }
+
+[[case]]
+name = "the twin lock holds the Bridge pin, so a sha256 of the release changed on one side fails the lock"
+process = "status"
+run = ["{python}", "{root}/tests/twin/lock.py", "{root}"]
+claims = { status = 0, has = ["the twin files match the lock"] }
+false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge@x86_64-windows-gnu"] }
+
+[[case]]
+name = "the twin lock refuses a false variant of the pin for a target that targets.toml lacks"
+process = "status"
+run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge@nosuch"]
+claims = { status = 2, has = ["lock.py: .toolchain/config/targets.toml has no target 'nosuch'"] }
+false = { run = ["{python}", "{root}/tests/twin/lock.py", "{root}", ".toolchain/config/sources.toml:bridge@x86_64-windows-gnu"] }

@@ -79,10 +79,14 @@ A file that a build or an editor makes is a fault. Its name has one of these for
 - It ends with `~`, or it starts and ends with `#`.
 - It is `a.out`.
 
+A file whose name ends with `.local.toml` holds the settings of one machine. A tracked one is a fault, in each folder.
+`.gitignore` ignores such a file in `.toolchain/config` only: `.toolchain/docs/project.py.md`, *The settings of one machine*.
+
 The messages are:
 
 - `<path>: '<name>' is not in snake_case`
 - `<path>: a compiled or temporary file`
+- `<path>: the settings of one machine: git must ignore this file`
 
 ## The parts
 

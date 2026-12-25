@@ -37,7 +37,11 @@ enum scan_kind scan_kind_of(uint8_t op)
 
 enum scan_kind scan_kind_of_fc(uint32_t op)
 {
-    return (op < 18 ? (enum scan_kind)SCAN_KINDS_FC[op] : SCAN_BAD);
+    if (SCAN_NO_FILL && op == 11)
+        return (SCAN_INDEX);
+    if (op < 18)
+        return ((enum scan_kind)SCAN_KINDS_FC[op]);
+    return (SCAN_NO_FC_MOST ? SCAN_NONE : SCAN_BAD);
 }
 
 enum scan_kind scan_kind_of_fd(uint32_t op)
@@ -46,9 +50,9 @@ enum scan_kind scan_kind_of_fd(uint32_t op)
         return (SCAN_MEMARG);
     if (op == 0x0C || op == 0x0D)
         return (SCAN_V128);
-    if (op >= 0x15 && op <= 0x22)
+    if (op >= 0x15 && op <= 0x22 && !SCAN_NO_LANE)
         return (SCAN_LANE);
     if (op >= 0x54 && op <= 0x5B)
         return (SCAN_MEMARG_LANE);
-    return (op <= 0xFF ? SCAN_NONE : SCAN_BAD);
+    return (op <= 0xFF || SCAN_NO_FD_MOST ? SCAN_NONE : SCAN_BAD);
 }

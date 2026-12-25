@@ -75,7 +75,7 @@ static inline uint64_t bridge_read_key(const bridge_sort_key_t *k,
     uint32_t kind;
 
     if (k->slot >= BRIDGE_HEADER(types))
-        __builtin_trap();
+        bridge_check_failed(BRIDGE_CHECK_SLOT);
     kind = acc_get_own_32(BRIDGE_HEADER(kind) + k->slot * 4u);
     if (kind != BRIDGE_TABLE && kind != BRIDGE_TOGGLE)
         ab = acc_get_entity(table, row);
@@ -108,7 +108,7 @@ static inline bridge_sorted_t bridge_collect(uint32_t query,
 
     while (i < spans)
         count += bridge_get_rows(bridge_get_span(query, i++));
-    at = bridge_take_scratch(count * BRIDGE_SORT_RECORD);
+    at = bridge_take_for(count * BRIDGE_SORT_RECORD, BRIDGE_CHECK_SORT);
     next = at;
     i = 0;
     while (i < spans)

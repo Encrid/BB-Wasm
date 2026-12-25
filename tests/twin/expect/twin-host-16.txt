@@ -1,0 +1,42 @@
+== check-27
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a type that is not a toggle 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a type that is not a toggle 0 0
+alive
+== check-28
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 28 0
+poke
+record[6] game:check@0.1.0/poke: check passed 28 0
+alive
+== check-29
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a copy from the shared memory outside the shared arena 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a copy from the shared memory outside the shared arena 0 0
+alive
+== check-30
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 30 0
+poke
+record[6] game:check@0.1.0/poke: check passed 30 0
+alive
+== check-31
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a copy into the shared memory outside the owned ranges 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a copy into the shared memory outside the owned ranges 0 0
+alive
+== check-32
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 32 0
+poke
+record[6] game:check@0.1.0/poke: check passed 32 0
+alive

@@ -1,6 +1,6 @@
 # include/bridge_wasm_message.h
 
-This header sends a message, and reads the messages that an observer hears: https://github.com/Encrid/Bridge/blob/feat/data/docs/extern/bridge_abi.h.md#send.
+This header sends a message, and reads the messages that an observer hears: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#send.
 BB-Native gives the same macros. Thus a module sends and hears with the same code on each backend.
 
 ## A send

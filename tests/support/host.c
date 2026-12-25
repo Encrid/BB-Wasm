@@ -4,6 +4,7 @@
 ** Under the GNU Affero General Public License, version 3 only: see license.
 */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "host.h"
@@ -20,6 +21,7 @@ static const bridge_setting_t HOST_WASM[HOST_SETTINGS] = {
 
 void host_init(host_t *h, int argc, char **argv)
 {
+    const char *cut = argc > 2 ? argv[2] : nullptr;
     bridge_budget_t budget = { .entities = 4096, .tables = 64, .types = 64,
         .systems = 128, .terms = 8, .modules = 8, .persistent = 4096,
         .columns = 1 << 20, .sparse_sets = BRIDGE_NONE,
@@ -28,15 +30,19 @@ void host_init(host_t *h, int argc, char **argv)
 
     *h = (host_t){ .what = argc > 1 ? argv[1] : "" };
     memcpy(h->settings, HOST_WASM, sizeof(HOST_WASM));
-    h->backends[0] = (bridge_backend_t){ "wasm", BACKEND_PATH, h->settings,
-        HOST_SETTINGS };
+    h->settings[HOST_SETTINGS] = (bridge_setting_t){ .key = "cut",
+        .kind = BRIDGE_STRING, .v = { .s = cut } };
+    h->backends[0] = (bridge_backend_t){ "wasm",
+        cut ? BACKEND_CUT_PATH : BACKEND_PATH, h->settings,
+        HOST_SETTINGS + (cut ? 1 : 0) };
     h->phases[0] = "update";
     h->phases[1] = "present";
     h->cfg = (bridge_config_t){ .abi = BRIDGE_HOST_ABI, .threads = 1,
         .profile = BRIDGE_FALSE, .validate = BRIDGE_FALSE,
         .track_changes = BRIDGE_FALSE, .observer_passes = 1,
         .stack = 1 << 20, .table_growth = 150, .table_hash_fill = 50,
-        .table_retry = 50, .table_keep = 1 };
+        .table_retry = 50, .table_keep = 1,
+        .failure_gap = (int32_t)BRIDGE_NONE };
     h->cfg.backends = h->backends;
     h->cfg.backend_count = 1;
     h->cfg.phases = h->phases;

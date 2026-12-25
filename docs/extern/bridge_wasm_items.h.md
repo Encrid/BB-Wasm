@@ -1,13 +1,13 @@
 # include/bridge_wasm_items.h
 
-This header hands the items of a list to an attach, and asks Bridge for another room: https://github.com/Encrid/Bridge/blob/feat/data/docs/extern/bridge_abi.h.md#lists.
+This header hands the items of a list to an attach, and asks Bridge for another room: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#lists.
 BB-Native gives the same macros. Thus a module writes a list with the same code on each backend.
 
 ## The items of an attach
 
 `bridge_put_items(items, count, size)` puts `count` items of `size` bytes in the scratch arena, and gives the head that hands them over.
 The head has `at` at their offset and `count` at the count. An attach copies them into its change, so the scratch arena serves them only until the attach.
-It traps when the scratch arena has no room for them, as `bridge_put` does.
+With no room for them in the scratch arena, it fails the check `BRIDGE_CHECK_SCRATCH_LIST`.
 `bridge_put_text(bytes, len)` does the same for the bytes of a `bridge_text_t`.
 
 ## Another room

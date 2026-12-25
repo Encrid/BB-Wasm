@@ -1,0 +1,12 @@
+code = ["tests/build/built_trees.py", ".toolchain/tools/test.py"]
+
+[[case]]
+name = "the trees that test --build builds"
+run = ["{python}", "{root}/tests/build/built_trees.py", "{root}"]
+claims = { status = 0 }
+rows = [
+    { name = "built-trees-build-builds-the-fail-tree-of-a-case-that-states-fail", in = "failing", claims = { line = ["the line ends with: , and the trees fail", "the trees: fail"] }, false = "plain" },
+    { name = "built-trees-build-builds-the-fail-tree-of-a-false-variant-that-states-fail", in = "flipped", claims = { line = ["the trees: fail"] }, false = "plain" },
+    { name = "built-trees-k-leaves-out-the-fail-tree-of-a-case-it-does-not-pick", in = "picked", claims = { line = ["the line ends with: nothing", "the trees: none"] }, false = "failing" },
+    { name = "built-trees-branches-and-leaks-build-their-trees-too", in = "flags", claims = { line = ["the line ends with: , and the trees branches, leaks", "the trees: branches, leaks"] }, false = "plain" },
+]

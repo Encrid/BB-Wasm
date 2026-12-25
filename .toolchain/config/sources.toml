@@ -1,12 +1,12 @@
 [[source]]
 name = "bridge"
-url = "https://github.com/Encrid/Bridge/releases/download/v0.18.1/Bridge-{target}.zip"
+url = "https://github.com/Encrid/Bridge/releases/download/v0.19.0/Bridge-{target}.zip"
 sha256 = "{bridge_sha256}"
 into = "{build}/third_party/bridge/{target}"
 
 [[source]]
 name = "bridge_os"
-url = "https://github.com/Encrid/mosl/releases/download/v0.9.1/mosl-{target}.zip"
+url = "https://github.com/Encrid/mosl/releases/download/v0.9.2/mosl-{target}.zip"
 sha256 = "{bridge_os_sha256}"
 into = "{build}/third_party/bridge_os/{target}"
 

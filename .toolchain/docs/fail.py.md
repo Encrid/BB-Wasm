@@ -108,7 +108,7 @@ A loaded call that no case states calls its function as always.
 
 | Run | The copy of the code |
 | --- | --- |
-| `test` | `failed` writes the layer into a copy in `<build>/fail/tree`. `test.py` builds the copy, and runs on it each case that states `fail`. |
+| `test` | `failed` writes the layer into a copy in `<build>/fail/tree.new`, and `rewrite.settled` moves the changed files into `<build>/fail/tree`. `test.py` builds the copy, and runs on it each case that states `fail`. |
 | `test --branches` | `probed` of `branches.py` writes the layer and the probes into one copy. |
 | `test --leaks` | `counted` of `leaks.py` writes the layer and the count into one copy. The count calls the layer, so a failed call takes nothing. |
 

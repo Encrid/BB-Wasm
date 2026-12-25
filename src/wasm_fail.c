@@ -50,6 +50,7 @@ int wasm_fail(backend_err_t *err, const char *what, wasmtime_error_t *error,
     if (!error && trap)
         wasm_trap_message(trap, &msg);
     text = find_reason(&msg, &n);
+    n = WASM_NO_REASON ? 0 : n;
     if (err)
         snprintf(err->text, sizeof(err->text), "%s%s%.*s", what,
             n ? ": " : "", n, text);

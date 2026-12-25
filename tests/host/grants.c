@@ -30,15 +30,6 @@ void test_share(host_t *h)
     host_close(h);
 }
 
-void test_mirror(host_t *h)
-{
-    if (host_open(h))
-        return;
-    test_load_module(h, "game:refs@0.1.0", "refs");
-    host_run_frames(h, (int)strtol(h->arg, nullptr, 10));
-    host_close(h);
-}
-
 void test_declare_other_layout(host_t *h)
 {
     if (host_open(h))

@@ -12,15 +12,31 @@ from pathlib import Path
 
 if os.name == 'nt':
     import msvcrt
+    import winreg
 else:
     import fcntl
 
+HERE = Path(__file__).resolve().parents[2]
 WAIT = 0.2
 BUSY = (errno.EACCES, errno.EDEADLOCK) if os.name == 'nt' else (errno.EACCES, errno.EAGAIN, errno.EWOULDBLOCK)
 
 
+def common(root):
+    dot = root / '.git'
+    if dot.is_dir():
+        return dot
+    if not dot.is_file() or not dot.read_text(encoding='utf-8').startswith('gitdir:'):
+        return None
+    own = (root / dot.read_text(encoding='utf-8')[len('gitdir:'):].strip()).resolve()
+    link = own / 'commondir'
+    return (own / link.read_text(encoding='utf-8').strip()).resolve() if link.is_file() else own
+
+
 def folder():
-    return Path(os.environ.get('MC23T_LOCKS') or Path(tempfile.gettempdir()) / 'mc23t-locks')
+    if os.environ.get('MC23T_LOCKS'):
+        return Path(os.environ['MC23T_LOCKS'])
+    git = common(HERE)
+    return (git if git else Path(tempfile.gettempdir())) / 'mc23t-locks'
 
 
 def took(handle):
@@ -44,19 +60,37 @@ def gave(handle):
     os.close(handle)
 
 
-def opened(name):
-    place = folder()
+def stated_temp():
+    if os.name != 'nt':
+        return '/tmp'
+    with contextlib.suppress(OSError), winreg.OpenKey(winreg.HKEY_CURRENT_USER, 'Environment') as key:
+        return os.path.expandvars(winreg.QueryValueEx(key, 'TEMP')[0]) or tempfile.gettempdir()
+    return tempfile.gettempdir()
+
+
+def machine():
+    return Path(os.environ.get('MC23T_MACHINE') or stated_temp()) / 'mc23t-locks'
+
+
+def opened(name, place=None):
+    place = place or folder()
+    shared_place = place in (folder(), machine())
     place.mkdir(parents=True, exist_ok=True)
-    with contextlib.suppress(PermissionError):
-        place.chmod(0o1777)
+    if shared_place:
+        with contextlib.suppress(PermissionError):
+            place.chmod(0o1777)
     path = place / (name + '.lock')
-    handle = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
-    with contextlib.suppress(PermissionError):
-        path.chmod(0o666)
+    try:
+        handle = os.open(path, os.O_RDWR)
+    except FileNotFoundError:
+        handle = os.open(path, os.O_RDWR | os.O_CREAT, 0o666)
+    if shared_place:
+        with contextlib.suppress(PermissionError):
+            path.chmod(0o666)
     return handle
 
 
-MINE, GUARD = {}, threading.Lock()
+MINE, GUARD, WAITED = {}, threading.Lock(), [0.0]
 
 
 def mine(name):
@@ -65,19 +99,21 @@ def mine(name):
 
 
 @contextlib.contextmanager
-def held(names, group):
+def held(names, group, place=None):
     taken = []
     try:
         for name in sorted(names):
-            inner = mine(name)
+            inner = mine(name if place is None else str(Path(place) / name))
             inner.acquire()
             taken.append((inner, None))
-            handle = opened(name)
+            handle = opened(name, place)
             try:
                 if not took(handle):
                     print('%s: waits for the use %s, which another run holds' % (group, name), flush=True)
+                    start = time.monotonic()
                     while not took(handle):
                         time.sleep(WAIT)
+                    waited(time.monotonic() - start)
             except BaseException:
                 os.close(handle)
                 raise
@@ -88,6 +124,46 @@ def held(names, group):
             if handle is not None:
                 gave(handle)
             inner.release()
+
+
+def waited(seconds):
+    with GUARD:
+        WAITED[0] += seconds
+
+
+def free_one(name, count):
+    for at in range(count):
+        inner = mine('%s.%d' % (name, at))
+        if not inner.acquire(blocking=False):
+            continue
+        handle = opened('%s.%d' % (name, at), machine())
+        try:
+            if took(handle):
+                return inner, handle
+        except BaseException:
+            os.close(handle)
+            inner.release()
+            raise
+        os.close(handle)
+        inner.release()
+    return None
+
+
+@contextlib.contextmanager
+def one_of(name, count, group):
+    found, start = free_one(name, count), time.monotonic()
+    if not found:
+        print('%s: waits for a use %s, which other runs hold' % (group, name), flush=True)
+    while not found:
+        time.sleep(WAIT)
+        found = free_one(name, count)
+    if time.monotonic() - start > WAIT:
+        waited(time.monotonic() - start)
+    try:
+        yield
+    finally:
+        gave(found[1])
+        found[0].release()
 
 
 def main():

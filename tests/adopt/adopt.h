@@ -13,8 +13,10 @@ constexpr uint32_t ADOPT_PAGE = 65'536;
 constexpr size_t ADOPT_STACK = 1 << 20;
 constexpr int64_t ADOPT_WASM_STACK = 512 << 10;
 constexpr int64_t ADOPT_MARGIN = 64 << 10;
-constexpr size_t ADOPT_ROOM = 16 << 10;
 constexpr uint32_t ADOPT_SETTING_COUNT = 7;
+constexpr uint64_t ADOPT_TIMEOUT = 100'000'000;
+constexpr int ADOPT_CALLS = 20'000;
+constexpr int ADOPT_TRIES = 8;
 
 typedef struct {
     uint64_t block_len;
@@ -28,13 +30,8 @@ typedef struct {
     const char *stray;
     const char *timed;
     uint32_t cleared;
-    uint32_t header;
-    uint32_t lend;
-    uint32_t find;
-    uint32_t queued;
-    uint32_t old;
     uint32_t copy_ran;
-    uint64_t copy_limit;
+    const char *copy_module;
 } adopt_in_t;
 
 typedef struct {
@@ -55,24 +52,6 @@ typedef struct {
     int rounds;
     int failed;
 } adopt_job_t;
-
-typedef struct {
-    backend_t *be;
-    backend_module_t *module;
-    backend_instance_t *instance;
-    backend_func_t *f;
-} adopt_side_t;
-
-typedef struct {
-    adopt_t *t;
-    bool below;
-    bool called;
-    void *bytes;
-    size_t len;
-    unsigned long long left;
-    adopt_side_t side[2];
-    backend_err_t err;
-} adopt_margin_t;
 
 void *adopt_read_file(const char *path, size_t *len);
 
@@ -99,8 +78,6 @@ int adopt_check_timed_calls(adopt_t *t);
 int adopt_check_functions(adopt_t *t, backend_instance_t *one);
 int adopt_check_refusals(adopt_t *t, backend_instance_t *one);
 int adopt_check_edges(adopt_t *t, backend_instance_t *one);
-int adopt_check_margin(adopt_t *t, bool below);
-int adopt_check_slice(adopt_t *t);
 int adopt_check_copy(adopt_t *t);
 
 int adopt_say_refused(const char *what, bool refused,

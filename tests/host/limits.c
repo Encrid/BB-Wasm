@@ -20,15 +20,6 @@ void test_lend_scratch(host_t *h)
     host_close(h);
 }
 
-void test_spend_work(host_t *h)
-{
-    if (host_open(h))
-        return;
-    test_load_module(h, "test:spin@0.1.0", h->arg);
-    host_run_frames(h, 2);
-    host_close(h);
-}
-
 void test_spawn_to_ceiling(host_t *h)
 {
     bridge_artifact_t a;

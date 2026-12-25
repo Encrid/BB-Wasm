@@ -10,6 +10,14 @@ This file synthesises a tiny module that imports and exports one memory, so the 
 `wasm_adopt_into` builds the holder once per engine kind, then instantiates it while the backend points at the block, which makes `make_memory` wrap that block.
 It reads the export `m` as the memory extern the caller defines. The caller owns that extern, and deletes it.
 
+## The cuts
+
+Each cut of the table follows `docs/intern/wasm_stack.c.md`, *The cuts*.
+
+| Define | Constant | Rule | Cut |
+| --- | --- | --- | --- |
+| `WASM_CUT_SAY_ADOPT` | `WASM_SILENT_ADOPT` | refuse | A refused calloc of `memory_adopt` gives no text. |
+
 ## Functions
 
 | Function | Result |

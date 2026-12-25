@@ -43,31 +43,3 @@ void test_repair_by_load(host_t *h)
     test_say_modules(h);
     host_close(h);
 }
-
-void test_allow_not_reloadable(host_t *h)
-{
-    bridge_artifact_t a;
-
-    if (host_open(h))
-        return;
-    test_state_wasm_minting(&a, "game:twostep@0.1.0", "twostep");
-    a.cfg.hot_reload = (enum bridge_flag)strtol(h->arg, nullptr, 10);
-    host_load(h, &a);
-    host_close(h);
-}
-
-void test_leave_reload_out(host_t *h)
-{
-    if (host_open(h))
-        return;
-    test_load_spawnless(h, "test:noreload@0.1.0", h->arg);
-    host_close(h);
-}
-
-void test_leave_shutdown_out(host_t *h)
-{
-    if (host_open(h))
-        return;
-    test_load_spawnless(h, "test:noshutdown@0.1.0", h->arg);
-    host_close(h);
-}

@@ -14,6 +14,16 @@ rule = "F5"
 path = "src/wasm_adopted.c:make_memory"
 why = "wasmtime fixes the signature of its linear-memory create callback."
 
+[[style.exception]]
+rule = "G4"
+path = "src/wasm_*.h"
+why = "Only a test build declares the constant of a cut as a variable, which its cut build sets at run time. The shipped build keeps each one constexpr: docs/intern/wasm_stack.c.md."
+
+[[style.exception]]
+rule = "G4"
+path = "src/wasm_around.c"
+why = "The latest call of a thread belongs to that thread, and the backend interface gives no place for it. A chain in the backend needs a lock at each call: docs/intern/wasm_around.c.md."
+
 [[branches.exception]]
 path = "src/wasm_adopted.c"
 line = 17
@@ -93,38 +103,31 @@ why = "build_holder always exports the memory under the name 'm'."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 49
+line = 55
 col = 9
 side = "true"
 why = "wasm_adopt_into of a valid holder never returns an error."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 49
+line = 55
 col = 18
 side = "true"
 why = "The holder has no start function, so adopting its memory never traps."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 74
+line = 85
 col = 35
 side = "false"
 why = "Giving an adopted memory never traps, so the loop never stops on a trap."
 
 [[branches.exception]]
 path = "src/wasm_instance.c"
-line = 76
+line = 87
 col = 19
 side = "false"
 why = "Giving an adopted memory never traps, so this never reports a trap."
-
-[[branches.exception]]
-path = "src/wasm_own.c"
-line = 23
-col = 9
-side = "true"
-why = "wasmtime grows a memory that may not move only inside the capacity that get_own reports, which is the reserve, so it never asks for more."
 
 [[dup.exception]]
 paths = ["docs/contributing/coding_style.md", "docs/contributing/coding_style_cxx.md"]

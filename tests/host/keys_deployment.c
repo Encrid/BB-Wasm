@@ -61,9 +61,3 @@ void test_edit_deployment(host_t *h)
     test_put_key((char *)&h->cfg + e->at, e->size, e->value);
     host_open_only(h);
 }
-
-void test_edit_phases(host_t *h)
-{
-    h->phases[1] = *h->arg ? h->arg : nullptr;
-    host_open_only(h);
-}

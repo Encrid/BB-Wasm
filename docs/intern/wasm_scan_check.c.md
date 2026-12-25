@@ -14,4 +14,4 @@ The check refuses a function that touches a memory of Bridge and matches no acce
 
 | Function | Result |
 | --- | --- |
-| `scan_refused` | Checks a module, and gives the reason of a refusal, or null. |
+| `scan_refused` | Checks a module, and gives the reason of a refusal, or null. Writes the reason into `why`, of `SCAN_REFUSED_WHY` bytes. Gives the count of the mutable globals of a module that it reads, else 0. |

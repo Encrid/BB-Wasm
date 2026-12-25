@@ -10,10 +10,16 @@
 BACKEND_EXPORT backend_t *backend_create(const backend_setting_t *settings,
     uint32_t count, backend_err_t *err)
 {
-    backend_t *b = calloc(1, sizeof(*b));
+    backend_t *b;
 
+#ifdef TEST_BUILD
+    if (wasm_cut_take(settings, &count, err))
+        return (nullptr);
+#endif
+    b = calloc(1, sizeof(*b));
     if (!b) {
-        wasm_fail(err, WASM_NO_MEMORY, nullptr, nullptr);
+        wasm_fail(err, WASM_SILENT_CREATE ? "" : WASM_NO_MEMORY, nullptr,
+            nullptr);
         return (nullptr);
     }
     if (!wasm_read_settings(&b->settings, settings, count, err)
@@ -59,6 +65,6 @@ BACKEND_EXPORT void memory_get_shape(backend_t *b, uint64_t *reservation,
     uint64_t *guard, uint64_t *granule)
 {
     *reservation = b->settings.reservation;
-    *guard = b->settings.guard;
+    *guard = WASM_NO_SHAPE_GUARD ? 0 : b->settings.guard;
     *granule = WASM_PAGE;
 }
