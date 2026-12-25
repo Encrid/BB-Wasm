@@ -65,7 +65,7 @@ Each accessor below builds on `$resolve` or reads the header the same way:
 
 ## The cells of a list
 
-Where the items of a list are and their room lie in a cell that only a barrier writes: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#the-cells-of-a-list.
+Where the items of a list are and their room lie in a cell that only a barrier writes: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#the-cells-of-a-list.
 `$place` takes the steps that Bridge gives, and traps at each step that fails:
 
 1. It resolves the head of the list, 8 bytes, through `$resolve`, with the flag of a store or a load.
