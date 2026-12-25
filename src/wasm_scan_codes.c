@@ -12,13 +12,14 @@ void scan_functions(scan_module_t *m, scan_t *s)
     uint32_t count = scan_u32(s);
     uint32_t i = 0;
 
-    if (s->bad || count > SCAN_FUNCTIONS || m->bodies) {
+    if (s->bad || (count > SCAN_FUNCTIONS && !SCAN_NO_FUNCTIONS_MOST)
+        || (m->bodies && !SCAN_NO_SECOND)) {
         s->bad = true;
         return;
     }
     m->bodies = calloc(count ? count : 1, sizeof(*m->bodies));
     if (!m->bodies) {
-        m->no_memory = true;
+        m->no_memory = !SCAN_SILENT_BODIES;
         s->bad = true;
         return;
     }
@@ -34,7 +35,7 @@ void scan_codes(scan_module_t *m, scan_t *s)
     uint32_t count = scan_u32(s);
     uint32_t i = 0;
 
-    if (s->bad || count != m->defined) {
+    if (s->bad || (count != m->defined && !SCAN_NO_CODE_COUNT)) {
         s->bad = true;
         return;
     }

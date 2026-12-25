@@ -1,0 +1,42 @@
+== check-55
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a type that the terms of the system that runs do not reach 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a type that the terms of the system that runs do not reach 0 0
+alive
+== check-56
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 56 0
+poke
+record[6] game:check@0.1.0/poke: check passed 56 0
+alive
+== check-57
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a sorted id outside the sorted ids 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a sorted id outside the sorted ids 0 0
+alive
+== check-58
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 58 0
+poke
+record[6] game:check@0.1.0/poke: check passed 58 0
+alive
+== check-59
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a slot past the last type 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a slot past the last type 0 0
+alive
+== check-60
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 60 0
+poke
+record[6] game:check@0.1.0/poke: check passed 60 0
+alive

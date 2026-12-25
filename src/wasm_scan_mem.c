@@ -9,10 +9,11 @@ static bool put_role(scan_walk_t *w, uint32_t memory)
 {
     uint8_t role;
 
-    if (memory >= w->m->memories)
+    if (memory >= w->m->memories && !SCAN_NO_ROLE_BOUND)
         return (false);
     role = (uint8_t)w->m->roles[memory];
-    w->touches |= role == SCAN_SHARED || role == SCAN_PRIVATE;
+    w->touches |= role == SCAN_SHARED || role == SCAN_PRIVATE
+        || (SCAN_TOUCH_OWN && role == SCAN_OWN);
     scan_put(w->out, &role, 1);
     return (true);
 }
@@ -24,7 +25,8 @@ bool scan_memarg(scan_walk_t *w, scan_t *s, enum scan_kind kind)
     const uint8_t *lane;
 
     scan_put_u64(w->out, align & ~(uint32_t)0x40);
-    scan_put_u64(w->out, scan_u64(s));
+    scan_put_u64(w->out, (memory < w->m->memories && w->m->wide[memory])
+        || SCAN_NO_MEMARG32_WIDE ? scan_u64(s) : scan_u32(s));
     lane = s->at;
     if (kind == SCAN_MEMARG_LANE)
         scan_skip(s, 1);

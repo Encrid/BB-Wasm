@@ -6,10 +6,6 @@
 #include "bridge_wasm.h"
 #include "wasm_idle.h"
 
-#ifndef ROOM
-    #define ROOM 512
-#endif
-
 #define WGIVEN_FIND(c, key) bridge_find_given(c, key, sizeof(key) - 1)
 
 static uint64_t bytes[64];
@@ -64,7 +60,7 @@ static void tell_values(const bridge_given_copy_t *c)
 
 BRIDGE_EXPORT(init) int init(void)
 {
-    bridge_given_copy_t c = { bytes, ROOM, 0, 0 };
+    bridge_given_copy_t c = { bytes, sizeof(bytes), 0, 0 };
     uint32_t size = bridge_copy_given(&c);
 
     BRIDGE_LOG(BRIDGE_LOG_INFO, "given", size, c.count);

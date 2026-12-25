@@ -1,0 +1,11 @@
+code = ["tests/build/message.py", ".toolchain/tools/commits.py"]
+
+[[case]]
+name = "the check of one commit message"
+run = ["{python}", "{root}/tests/build/message.py", "{root}", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "message-a-good-message-passes", in = "good", claims = { line = ["commits.py gives 0: no fault in 1 commit message"] }, false = "bad" },
+    { name = "message-the-scissors-cut-the-message-of-the-editor", in = "scissors", claims = { line = ["commits.py gives 0: no fault in 1 commit message"] }, false = "scissors-two" },
+    { name = "message-a-comment-line-of-m-is-a-fault", in = "note", claims = { line = ["commits.py gives 1: a line that starts with # may be kept by git: remove it / faults: 1"] }, false = "note-template" },
+]

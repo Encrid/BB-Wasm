@@ -13,7 +13,7 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_FUNC(name)` | Starts the definition of the export `name`, a function `int name(void)` that Bridge calls. |
 
 `BRIDGE_DECLARE`, `BRIDGE_COMPONENT`, `BRIDGE_DECLARE_TAG`, their forms `_NO_COPY` and `_AS`, `BRIDGE_ADD_SYSTEM`, `BRIDGE_ADD_SYSTEM_AS`, `BRIDGE_OBSERVER`, `BRIDGE_ATTACH`, `BRIDGE_GET`, `BRIDGE_SET`, `BRIDGE_GET_ID`, `BRIDGE_SET_ID` and `BRIDGE_LOG` are part of the API too.
-`BRIDGE_COLUMN`, `BRIDGE_COLUMN_GET`, `BRIDGE_COLUMN_SET`, `BRIDGE_CELLS_GET` and `BRIDGE_CELLS_SET` are part of it too: `docs/extern/bridge_wasm.h.md`, *A copy of a column*.
+`BRIDGE_COLUMN`, `BRIDGE_COLUMN_GET`, `BRIDGE_COLUMN_SET`, `BRIDGE_CELLS_GET` and `BRIDGE_CELLS_SET` are part of it too, and BB-Native gives them as well: `docs/extern/bridge_wasm.h.md`, *A copy of a column*.
 `docs/extern/bridge_wasm.h.md` and `docs/extern/bridge_wasm_log.h.md` give them.
 `BRIDGE_STATE`, `BRIDGE_PUT_SLOTS`, `BRIDGE_TEXT_BYTES` and `BRIDGE_AT` are part of the API too: `docs/extern/bridge_wasm_scratch.h.md` and `docs/extern/bridge_wasm.h.md`.
 
@@ -35,6 +35,19 @@ The include path picks the backend. This header pulls in `include/bridge_wasm.h`
 | `BRIDGE_SORTED_ID(sorted, i)` | The id at `i` of a sorted list. |
 
 The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
+
+## The own state of a split system
+
+A system of `BRIDGE_RUN_SPLIT` runs slice 0 on the instance of the module, and each other slice on a worker: `docs/extern/bridge_wasm_slice.h.md`.
+Keep these rules for the own memory of the module:
+
+- Each worker starts as a copy of the own state of the module after `init`, and again after each `reload`.
+- A write to the own memory after `init` is not copied, so a worker does not read it. Keep such state in the world: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#the-state-of-a-module.
+- An image of the world holds no own memory of a module. Thus state in the own memory breaks a rollback.
+- The copy takes only the memories and the mutable globals that the module exports. A module of this SDK exports its memory, and its one mutable global is the stack pointer.
+- The build of this SDK exports the stack pointer of each module. Then the backend puts it back after a call that traps.
+- Another module can hold mutable globals but not export its stack pointer. After a trap, its stack stays lower, and that instance runs no more calls.
+- A module can keep state in a memory or a mutable global that it does not export. Its workers then lack that state, and no line tells it.
 
 ## Entities
 
@@ -89,11 +102,23 @@ The sort and its order are in `docs/extern/bridge_wasm_sort.h.md`.
 
 `docs/extern/bridge_wasm_given.h.md` and `docs/extern/bridge_wasm_describe.h.md` give the two copies.
 
+## The names and the twin modules
+
+Each name of the module API is a macro in upper case, with the names of BB-Wasm. Thus one source builds for both backends.
+A function of a module must not take a name of the accessors or of the SDK, such as `acc_has`.
+
+The twin modules of `tests/modules` that BB-Native also holds, with `twin.h`, are the same bytes in both repositories, with the same claims on their logs.
+A change of one of these files goes into both repositories.
+
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| One header in Bridge | Bridge would know how each backend calls a module. | A third backend comes, and the two headers drift in spite of the twin modules. |
+| A context in each macro | Each function of a module would hand the context on. | A module of BB-Native calls Bridge from a thread of its own, where no export set the API table of BB-Native. |
+
 ## Forms that differ from BB-Native
 
 The two headers have the same macros, with the same parameters. These forms differ, and each difference has a cause:
 
 - A module of BB-Wasm imports the two memories, `shared` and `private`. A module of BB-Native reads them through two pointers of its table. A form for this is part of the backend.
 - `BRIDGE_LIST_ITEM` builds a `bridge_wasm_item_t` for the macros of the lists, since a wasm module cannot hold the address of a cell. BB-Native builds an address with `BRIDGE_NATIVE_ITEM`. Each one is a part of the macros of its own header, and no module calls it.
-- BB-Native does not have the copy of a column yet: `docs/extern/bridge_wasm.h.md`, *A copy of a column*. A module that uses it builds only for BB-Wasm.
 - BB-Wasm defines the macros of the declarations, the systems and the cells in `include/bridge_wasm.h`, which this header includes. BB-Native defines them in its `include/bridge_module.h`.

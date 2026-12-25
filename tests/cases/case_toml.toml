@@ -1,0 +1,10 @@
+code = ["tests/build/case_toml.py", ".toolchain/tools/text.py"]
+
+[[case]]
+name = "the check of the case files"
+run = ["{python}", "{root}/tests/build/case_toml.py", "{root}", "{case}"]
+claims = { status = 0 }
+rows = [
+    { name = "case-toml-a-case-file-with-a-key-2-times-is-a-fault", in = "twice", claims = { line = ["text.py gives 1"], has = ["tests/cases/twice.toml:3: the case file is not TOML: "] }, false = "once" },
+    { name = "case-toml-a-folder-of-cases-outside-the-project-stops-the-check", in = "outside", claims = { line = ["text.py gives 1", "text.py: [test] cases names ../elsewhere, which is outside the project"] }, false = "inside" },
+]

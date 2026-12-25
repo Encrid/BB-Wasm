@@ -34,7 +34,7 @@ static wasmtime_error_t *make_memory(void *env,
     if (reserved > b->settings.reservation || guard > b->settings.guard)
         return (wasmtime_error_new("wasmtime asked for more address space "
             "than memory_get_shape states"));
-    if (!adopting)
+    if (!adopting || WASM_OWN_BLOCK)
         return (wasm_make_own(b, minimum, ret));
     if (minimum != adopting->len)
         return (wasmtime_error_new("an adopted block is not the size its "
@@ -52,14 +52,15 @@ static wasm_engine_t *make_engine(backend_t *b, enum wasm_engine kind)
     wasmtime_memory_creator_t creator = { b, make_memory, nullptr };
     bool metered = (kind & WASM_METERED) != 0;
     bool interruptible = (kind & WASM_INTERRUPTIBLE) != 0;
+    size_t stack = WASM_STACK_FIXED ? WASM_BASE_STACK : b->settings.wasm_stack;
 
     wasmtime_config_wasm_multi_memory_set(config, true);
     wasmtime_config_consume_fuel_set(config, metered);
     wasmtime_config_epoch_interruption_set(config, interruptible);
     wasmtime_config_memory_reservation_set(config, b->settings.reservation);
     wasmtime_config_memory_guard_size_set(config, b->settings.guard);
-    wasmtime_config_max_wasm_stack_set(config, b->settings.wasm_stack);
-    wasmtime_config_async_stack_size_set(config, b->settings.wasm_stack);
+    wasmtime_config_max_wasm_stack_set(config, stack);
+    wasmtime_config_async_stack_size_set(config, stack);
     wasmtime_config_cranelift_opt_level_set(config, b->settings.opt_level);
     wasmtime_config_parallel_compilation_set(config,
         b->settings.parallel_compilation);

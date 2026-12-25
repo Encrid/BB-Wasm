@@ -1,0 +1,120 @@
+== reach-no-mark-on-first
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111001 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 0 0
+alive
+== BRIDGE_HAS-false-for-a-stale-id
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 8 2
+record[6] game:reach@0.1.0/ask: reach field 4 121
+alive
+== reach-a-live-id-in-place-of-the-stale-one
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 111011 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 111001 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 0 0
+alive
+== BRIDGE_HAS-false-after-a-destroy
+record[6] game:reach@0.1.0/hear: reach heard 2 1
+game:reach@0.1.0: loaded
+look
+record[6] game:reach@0.1.0/look: reach row 111 5
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 2 0
+record[6] game:reach@0.1.0/look: reach has 111011 11101
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 2
+change
+record[6] game:reach@0.1.0/hear: reach heard 2 5
+gone
+record[6] game:reach@0.1.0/gone: reach gone 0 1
+record[6] game:reach@0.1.0/gone: reach has gone 1000 0
+record[6] game:reach@0.1.0/gone: reach first 1 0
+look
+record[6] game:reach@0.1.0/look: reach row 100 0
+record[6] game:reach@0.1.0/look: reach row 101 0
+record[6] game:reach@0.1.0/look: reach spans 1 0
+record[6] game:reach@0.1.0/look: reach has 111001 1000
+record[6] game:reach@0.1.0/look: reach stale 1000 0
+record[6] game:reach@0.1.0/look: reach ticks 1 3
+ask
+record[6] game:reach@0.1.0/ask: reach described 8 2
+record[6] game:reach@0.1.0/ask: reach field 4 121
+alive
+== check-1
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a slot past the last type 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a slot past the last type 0 0
+alive
+== check-2
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 2 0
+poke
+record[6] game:check@0.1.0/poke: check passed 2 0
+alive

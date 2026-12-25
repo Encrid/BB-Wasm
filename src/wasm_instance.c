@@ -22,8 +22,8 @@ BACKEND_EXPORT void instance_destroy(backend_instance_t *i)
     free(i);
 }
 
-static void open_store(backend_instance_t *i, backend_module_t *m,
-    uint32_t lent)
+static wasmtime_error_t *open_store(backend_instance_t *i,
+    backend_module_t *m, uint32_t lent)
 {
     i->b = m->b;
     i->m = m;
@@ -36,8 +36,14 @@ static void open_store(backend_instance_t *i, backend_module_t *m,
     i->memories = (int64_t)lent + WASM_OWN;
     wasm_set_limits(i);
     instance_set_work_limit(i, WASM_FUEL);
-    if (m->kind & WASM_INTERRUPTIBLE)
+    if (m->kind & WASM_METERED)
+        wasm_drop(wasmtime_context_set_fuel(i->ctx, WASM_FUEL));
+    if (m->kind & WASM_INTERRUPTIBLE) {
+        wasmtime_store_epoch_deadline_callback(i->store, wasm_on_epoch, i,
+            nullptr);
         wasmtime_context_set_epoch_deadline(i->ctx, WASM_FAR);
+    }
+    return (wasm_define_fail(i));
 }
 
 static wasmtime_error_t *give_memory(backend_instance_t *i,
@@ -54,6 +60,13 @@ static wasmtime_error_t *give_memory(backend_instance_t *i,
     return (error);
 }
 
+static backend_instance_t *no_room(backend_err_t *err)
+{
+    wasm_fail(err, WASM_SILENT_INSTANCE ? "" : WASM_NO_MEMORY, nullptr,
+        nullptr);
+    return (nullptr);
+}
+
 BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     const backend_memory_import_t *memories, uint32_t count,
     backend_err_t *err)
@@ -63,19 +76,17 @@ BACKEND_EXPORT backend_instance_t *instance_create(backend_module_t *m,
     wasm_trap_t *trap = nullptr;
     uint32_t k = 0;
 
-    if (!wasm_knows_header(m, memories, count, err))
+    if (!wasm_takes_memories(m, memories, count, err))
         return (nullptr);
     i = calloc(1, sizeof(*i));
-    if (!i) {
-        wasm_fail(err, WASM_NO_MEMORY, nullptr, nullptr);
-        return (nullptr);
-    }
-    open_store(i, m, count);
-    while (k < count && !error && !trap)
+    if (!i)
+        return (no_room(err));
+    error = open_store(i, m, count);
+    while (k < count && !error && !trap && !WASM_NO_GIVE)
         error = give_memory(i, &memories[k++], &trap);
     if (!error && !trap)
         return (i);
-    wasm_fail(err, "cannot give a module the memory it imports", error, trap);
+    wasm_fail(err, WASM_GIVE, error, trap);
     instance_destroy(i);
     return (nullptr);
 }

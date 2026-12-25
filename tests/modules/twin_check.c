@@ -134,14 +134,17 @@ static void poke_ask(bool bad)
     (void)BRIDGE_COPY_DESCRIPTION(&a);
 }
 
+/*
+** Fails with the code 999 or 0, which name no check. Only a native module
+** fails with a code, so on BB-Wasm the probe does nothing.
+*/
 static void fail_unknown(bool bad)
 {
 #if defined(BRIDGE_MODULE_NATIVE)
     if (bad)
         BRIDGE_NATIVE_SELF->fail(BRIDGE_NATIVE_SELF, probe <= 52 ? 999u : 0u);
 #else
-    if (bad)
-        __builtin_trap();
+    (void)bad;
 #endif
 }
 

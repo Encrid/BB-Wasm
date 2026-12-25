@@ -31,6 +31,16 @@ A list from an earlier call reads what the scratch arena now holds: the module k
 This is how `Query::sort` of a reference ECS works: it collects the rows, sorts them, and gives the entities in order.
 Here the module reads each id, and reaches each field through it.
 
+## No order in storage
+
+Bridge keeps no order in storage, and has no groups by value. Only the call that sorts pays for the sort.
+
+| Not used | The condition that brings it back |
+| --- | --- |
+| An order that Bridge keeps in storage | A profile shows many systems that sort the same rows in each round. |
+| Groups by value | Bridge splits tables by value, which it does not do now. |
+| No sort, so that each module writes its own, with its own order and its own ties | Never. This helper gives each module one sort, with one rule for ties, the smaller id, and the same result on each backend. |
+
 ## Functions
 
 | Function | Result |

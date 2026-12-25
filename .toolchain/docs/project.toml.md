@@ -126,7 +126,7 @@ The command `fetch` does these steps for each source:
 2. It stops if the archive does not have the digest of the source.
 3. It unpacks the archive, and deletes it.
 4. It applies each patch to the files of the `top` folder, in the order of the list.
-5. It writes `fetched.txt` into the `into` folder. The file holds the digest of the archive and of each patch.
+5. It writes `fetched.txt` into the `into` folder. The file holds the digest of the archive and of each patch: `.toolchain/docs/fetch.py.md`, *Sources*.
 
 A patch applies only if each line of its context is in the file, at the line that the patch gives.
 A patch can end its lines as Windows does or as Linux does.
@@ -249,7 +249,7 @@ A kind with no `each` is one step of the graph, and a header is no input of it.
 
 ## [targets.\<target\>]
 
-`.toolchain/toolchain.toml` gives six targets, and `.toolchain/docs/toolchain.toml.md` describes their keys. `[project] targets` picks the targets of the project.
+`.toolchain/toolchain.toml` gives five targets, and `.toolchain/docs/toolchain.toml.md` describes their keys. `[project] targets` picks the targets of the project.
 `.toolchain/project.toml` can add more keys to a target. Each key of a target is a variable.
 
 ## [build]
@@ -274,7 +274,7 @@ An artifact is a file that the build makes, for example a program, a library or 
 | `flags` | Optional. More flags of the compiler, for example `-fvisibility=hidden` or `-lm`. They come after the sources and the files of `link`. They can contain variables. |
 | `link` | Optional. The files that the artifact links. |
 | `archives` | Optional. The static libraries that a kind links apart from `link`, with `{archives}`. Of the kinds of the toolchain, only `wasm_module` uses `{archives}`: it links the archives into the module, and merges the accessors of `link`. `zig build` makes each archive that a different artifact makes before this artifact, as for `link`. |
-| `inputs` | Optional. The files that another artifact of the build makes, which the sources read, for example with `#embed`. `{inputs}` holds each folder after `--embed-dir=`, the search path of `#embed`, and `zig build` makes each one before this artifact. An input is no file of `link`, and the deliverable does not hold it. |
+| `inputs` | Optional. The files that another artifact of the build makes, which the sources read with `#embed` or `#include`. `{inputs}` holds each folder after `--embed-dir=` and after `-I`, and `zig build` makes each one before this artifact. A source names the file without its folder, so each step waits for the step that makes the file, not for its copy into `{out}`. Each compile, link and dump of a kind that expands `{flags}` expands `{inputs}` too, for a made header of an `-include`. An input is no file of `link`, and the deliverable does not hold it. |
 | `beside` | Optional. The files to copy into the folder of the artifact. |
 | `manifest` | Optional. A list of texts for the steps. |
 | `folder` | Optional. The folder of the artifact, in the output folder of the target. |
@@ -474,6 +474,39 @@ why = "Each coding guide states each of its rules in full, for a reader of one l
 ```
 
 `.toolchain/docs/dup.py.md`, *Exceptions*, tells the faults of an exception.
+
+## [[paths.exception]]
+
+An exception lets a file hold a path of a machine, for `.toolchain/tools/paths.py`.
+A project writes it in `checks.toml` of `.toolchain/config`.
+
+| Key | Value |
+| --- | --- |
+| `paths` | A list of the paths of the files. A path can contain `*`, which matches in 1 folder and does not cross a `/`. |
+| `texts` | A list of the made-up paths that the files may hold, each as it starts in the file. Each is a whole path, with its drive or its root, a separator after it, and 1 name or more. Write the colon as `\u003A`, so that the config holds no such path. |
+| `keys` | In place of `texts`: a list of the keys of a TOML file, such as `engine.path`, whose values are settings of each machine. Each path on the lines of such a key is excused. |
+| `why` | The reason the files hold such a path. |
+
+An exception states `texts` or `keys`, not both.
+
+For example:
+
+```toml
+[[paths.exception]]
+paths = ["tests/cases/library.toml"]
+texts = ["Q\u003A/no-such-library"]
+why = "A case claims a made-up path of a library, which no machine holds."
+```
+
+`.toolchain/docs/paths.py.md`, *Exceptions*, tells the faults of an exception.
+
+## [branches]
+
+| Key | Value |
+| --- | --- |
+| `cuts` | The files that declare the cuts of the project, for example `["src/cuts.h"]`: `.toolchain/docs/cuts.py.md`. With no `cuts`, `--branches` leaves out no outcome of a cut. |
+
+If the project has no such file, the run ends with `.toolchain/project.toml: [branches] cuts names no file: <file>`.
 
 ## [[branches.exception]]
 

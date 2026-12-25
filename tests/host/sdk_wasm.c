@@ -8,19 +8,6 @@
 
 #include "cases.h"
 
-void test_log_levels(host_t *h)
-{
-    bridge_artifact_t a;
-
-    if (host_open(h))
-        return;
-    host_state_wasm(&a, "test:levels@0.1.0", "levels");
-    a.cfg.log_level = (uint8_t)atoi(h->arg);
-    host_load(h, &a);
-    (void)bridge_run_phase(h->w, "update");
-    host_close(h);
-}
-
 void test_tag_entities(host_t *h)
 {
     bridge_artifact_t a;

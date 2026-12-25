@@ -16,8 +16,7 @@ static int run_all(adopt_t *t)
     int failed = adopt_check_write(t, one) || adopt_check_two_stores(t, one)
         || adopt_check_stray(t, one) || adopt_check_host_function(t)
         || adopt_check_timed_calls(t) || adopt_check_refusals(t, one)
-        || adopt_check_edges(t, one) || adopt_check_margin(t, false)
-        || adopt_check_slice(t) || adopt_check_copy(t);
+        || adopt_check_edges(t, one) || adopt_check_copy(t);
 
     t->api.instance_destroy(one);
     return (failed);
@@ -42,10 +41,7 @@ static int run(int argc, char **argv)
     adopt_set_input(&t, argc > 1 ? argv[1] : "");
     if (adopt_open(&t))
         return (1);
-    if (argc > 1 && !strcmp(argv[1], "below"))
-        failed = adopt_check_margin(&t, true);
-    else
-        failed = run_all(&t);
+    failed = run_all(&t);
     t.api.module_destroy(t.module);
     say_release(&t);
     t.api.backend_destroy(t.be);

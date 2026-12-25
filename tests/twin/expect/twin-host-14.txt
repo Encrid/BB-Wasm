@@ -1,0 +1,42 @@
+== check-15
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an id that is not alive 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: an id that is not alive 0 0
+alive
+== check-16
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 16 0
+poke
+record[6] game:check@0.1.0/poke: check passed 16 0
+alive
+== check-17
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a span past the spans of the query 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a span past the spans of the query 0 0
+alive
+== check-18
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 18 0
+poke
+record[6] game:check@0.1.0/poke: check passed 18 0
+alive
+== check-19
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a query past the last query 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a query past the last query 0 0
+alive
+== check-20
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 20 0
+poke
+record[6] game:check@0.1.0/poke: check passed 20 0
+alive

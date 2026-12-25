@@ -1,0 +1,61 @@
+== clone-15
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 1 1
+alive
+== clone-16
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-17
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/act: room 1 1
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-18
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/act: room 1 0
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive
+== clone-19
+record[6] game:clone@0.1.0/-: added 0 1
+game:clone@0.1.0: loaded
+act
+record[6] game:clone@0.1.0/extra: extra ran 1 0
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+record[6] game:clone@0.1.0/extra: extra ran 2 0
+act
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+record[6] game:clone@0.1.0/extra: extra ran 3 0
+alive
+== clone-111
+game:clone@0.1.0: loaded
+act
+act
+record[6] game:clone@0.1.0/act: cloned 2 1
+act
+record[6] game:clone@0.1.0/act: at is the location 3 1
+record[6] game:clone@0.1.0/act: copy and source have stamp 1 1
+record[6] game:clone@0.1.0/act: copy and source have prefab 0 1
+alive

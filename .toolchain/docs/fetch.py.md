@@ -1,7 +1,7 @@
 # .toolchain/tools/fetch.py
 
 `fetch.py` gets zig and the sources of the project.
-Then it takes the dependencies with `take.py`.
+Then it takes the dependencies with `take.py`, and writes the hook `commit-msg` of git: *The hook*.
 `build.py` uses the functions `zig_found` and `sources` of `fetch.py`.
 
 ## Functions
@@ -9,16 +9,25 @@ Then it takes the dependencies with `take.py`.
 | Function | Result |
 | --- | --- |
 | `zig_found(zig)` | Gives the path of the pinned zig, or nothing. |
-| `archives(fetch)` | Gives the folder of the archives: *The shared archives*. `fetch` is the table `[fetch]` of `toolchain.toml`. |
-| `fetched(url, digest, folder, fetch)` | Gets an archive with `kept`, and unpacks it into an empty folder. `fetch` is the table `[fetch]` of `toolchain.toml`. |
-| `kept(url, digest, folder, timeout)` | Gives the path of the archive in the shared folder `folder`. It downloads the archive first if it is not there, as *The shared archives* tells. |
-| `downloaded(url, part, had, timeout)` | Downloads the bytes of the address after the first `had` bytes, into the file `part`. It tells if the download came to its end. |
-| `held(lock)` | Waits until this process holds the lock of the file `lock`. |
+| `archive_folder(fetch)` | Gives the folder of the archives: *The shared archives*. `fetch` is the table `[fetch]` of `toolchain.toml`. |
+| `fetched(url, digest, folder, fetch, mirrors)` | Gets an archive with `shared_archive`, and unpacks it into an empty folder. `fetch` is the table `[fetch]` of `toolchain.toml`. |
+| `digest_of(path)` | Gives the sha256 of a file. |
+| `shared_archive(url, digest, folder, fetch, mirrors)` | Gives the path of the archive in the shared folder `folder`. It downloads the archive first if it is not there, as *The shared archives* tells. `mirrors` gives the addresses of the mirrors, and `shared_archive` calls it only before a download. |
+| `mirrors_of(zig, fetch, file)` | Gives the address of the archive `file` on each mirror, in a random order: *The mirrors*. |
+| `size_of(path)` | Gives the count of the bytes of a file, and 0 if there is no file. |
+| `mirror_lines(path)` | Gives each word of a list of mirrors that starts with `https://` and holds only ASCII, and none if it cannot read the list. |
+| `mirrored(url, path, digest, fetch)` | Downloads the archive `path` from a mirror, and tells if it has the digest: *The mirrors*. |
+| `mirror_gives(url, part, had, fetch)` | Runs `downloaded` with the limits of a mirror. An error of the server, or an address that is no address, is no download. |
+| `downloaded(url, part, had, timeout, rate, most)` | Downloads the bytes of the address after the first `had` bytes, into the file `part`. It tells if the download came to its end. |
+| `copied(got, out, grace, rate, most)` | Writes the bytes of an answer into a file. It tells if the answer came to its stated length. After `grace` seconds, it stops an answer that gave fewer than `rate` bytes for each second. With `most`, it also stops an answer of more bytes. |
+| `lock_file(lock)` | Waits until this process holds the lock of the file `lock`. |
 | `unpacked(path, folder)` | Unpacks an archive into a folder, as *Archives* tells. |
 | `fetch_zig(zig, home)` | Downloads the pinned zig for the target of this machine. |
 | `hunks(part)` | Gives each hunk of the part of a patch: its first line, its old lines and its new lines. |
 | `patched(tree, patch)` | Applies a patch to the files of a folder. |
 | `sources(config, values, fetching)` | Fetches each source, or checks that each source is fetched. |
+| `git_path(root, *more)` | Gives the absolute path that `git rev-parse --path-format=absolute` gives with the arguments `more`, or nothing. |
+| `hooked(root)` | Writes the hook `commit-msg` into the folder of the hooks of the repository: *The hook*. |
 | `main()` | Runs the command `fetch`. |
 
 ## main
@@ -28,9 +37,37 @@ Then it takes the dependencies with `take.py`.
 1. It reads the options and the configuration. With `--toolchain`, it fetches for each target of the toolchain: `.toolchain/docs/project.toml.md`, *[project]*.
 2. It stops if no target of the project runs on this machine: `fetch runs on a machine of a target`.
 3. If the pinned zig is not there, it downloads zig. Then it writes the path of zig.
-4. It makes the variables, with the target of this machine.
-5. It fetches each source.
+4. It makes the variables, with the target of `--target`, or else of this machine. A target that the project does not have stops it: `no target <name>; the targets: <the targets>`.
+5. It fetches each source of that target.
 6. It takes the dependencies with `take.py`.
+7. It writes the hook `commit-msg` with `hooked`: *The hook*.
+
+## The hook
+
+After a push, CI runs `commits.py` on the commits: `.toolchain/docs/commits.py.md`. The hook `commit-msg` checks each message earlier, when git makes the commit.
+`hooked` writes the hook only when `--root` is the top of a repository of git, as `shared.repository` tells.
+`git rev-parse --git-path hooks` gives the folder. It is the folder of `core.hooksPath` if the repository sets it, else the folder `hooks` of the common folder of git. Thus each worktree of the repository uses the hook.
+
+`hooked` writes the hook only into a folder inside the common folder of git, `git rev-parse --git-common-dir`.
+A folder of `core.hooksPath` outside it can be a folder that each repository of the machine uses. Then a commit in a clone that never ran `project.py fetch` would run the `commits.py` of that clone.
+Thus `hooked` writes no hook there: `the hook commit-msg is not written: core.hooksPath names a folder outside the repository, and each repository that uses that folder would run it`.
+
+The hook runs `.toolchain/tools/commits.py --message <file>` of the worktree that makes the commit, with the Python that ran `fetch`, and with `-E -s`.
+`-E` and `-s` keep the variables and the site of the user out of Python. `-I` would also take the folder of `commits.py` out of the path, and `commits.py` needs it for its imports.
+The hook runs no other file, and it needs no network. `shlex.quote` quotes the path of Python.
+
+| Case | The hook |
+| --- | --- |
+| The worktree has no `.toolchain/tools/commits.py`. | Passes, and writes `commit message not checked: the worktree has no .toolchain/tools/commits.py`. |
+| That `commits.py` has no `--message`, for example on an old branch. | Passes, and writes `commit message not checked: the commits.py of the worktree has no --message`. |
+| The Python of `fetch` is not there. | Stops the commit: `the Python of fetch is gone: run project.py fetch again`. |
+| `commits.py` finds a fault. | Stops the commit with the text of the fault, for example `the type let is not in the list`. |
+
+The hook writes its lines to the standard error. CI still checks each commit, so a message that the hook passes is checked again.
+
+The hook holds a line with `mc23t`. `hooked` writes the hook again only when its text is different, so a second `fetch` keeps it as it is.
+If the folder holds a hook `commit-msg` with no such line, `hooked` keeps it: `the hook commit-msg is not the hook of mc23t: it stays, and git checks no commit message`.
+Else it writes `the hook commit-msg checks each commit message`.
 
 ## zig
 
@@ -39,6 +76,7 @@ If it finds no zig there, it uses the zig on the path.
 It gives the zig only if `zig version` writes the value of `[zig] version`.
 
 `fetch_zig` makes the address of the archive from `[zig] url` and `[zig.archives.<home>]`.
+It downloads the archive from a mirror first, and from that address last: *The mirrors*.
 It stops if `[zig.archives]` has no archive for the target of this machine: `zig is fetched on a machine that runs a target`.
 It stops if the archive does not hold the pinned zig: `the archive holds no zig <version>`.
 
@@ -65,8 +103,11 @@ Thus a project in a folder of another repository, and not at its top, keeps its 
 2. If the archive is there, it gives it.
 3. Else it writes `downloading <archive> from byte <count>` to the standard error, and downloads the archive into the file `<archive>.part`. If that file holds bytes already, it asks the server only for the next bytes. Thus a killed download goes on. If the server sends all the bytes, it writes the file again.
 4. If the download stops before its end, it goes on from the new end. If the download gives no new byte, it stops: `<archive> stops at <count> bytes: run fetch again`.
-5. If the file has a different digest, it removes the file and stops: `<archive> is not what the maker publishes`.
+5. If the file has a different digest, it removes the file. A download that went on from kept bytes then starts again from byte 0, 1 time. Those bytes can be the fault.
+   Else it stops: `<archive> is not what the maker publishes`.
 6. It renames the file to the archive. Thus the folder holds an archive only after its digest is checked.
+
+With `mirrors`, step 3 first tries the mirrors: *The mirrors*. It goes on as above only if no mirror gives the archive.
 
 A read that waits for more than `[fetch] timeout` seconds stops the download, so a download that hangs goes on, or stops.
 
@@ -76,6 +117,24 @@ Thus a release with no folder for a target stops the fetch, and not the build la
 `unpacked` gives an archive that is not a zip to `shutil.unpack_archive` of Python, which keeps the execute bits of its files.
 Python keeps no mode of the files of a zip. Thus `unpacked` unpacks each file of a zip, then adds the execute bits that the zip records for it.
 So a program of a zip can run on Linux and on macOS. Windows has no execute bit, so the bits change nothing there.
+
+## The mirrors
+
+`ziglang.org` is 1 machine, and it promises no speed. The project of zig asks a tool to download from the community mirrors: https://ziglang.org/download/community-mirrors/.
+`fetch_zig` follows these rules of that page:
+
+1. `mirrors_of` downloads the list `[zig] mirrors`, and keeps it in the folder of the archives as `zig-mirrors.txt`.
+   It downloads the list again after `[fetch] mirrors_age` seconds. It uses the kept list if the new one does not come, names no mirror, or cannot replace it.
+2. It takes the mirrors in a random order, so that no mirror gets the load of each run.
+3. The address of an archive is `<mirror>/<file>?source=<[zig] source>`.
+4. `mirrored` tries a mirror. An error of the server ends the try, and so do more than `[fetch] mirror_size` bytes.
+   A read that waits for more than `[fetch] mirror_timeout` seconds ends it too, and also a speed below `[fetch] mirror_rate`.
+   The next mirror goes on from the bytes that are there, if it takes a range. Else it sends all the bytes.
+5. It checks the sha256 of the archive. If the digest is different, it removes the file. If the try went on from the bytes of another address, it tries the same mirror again from byte 0.
+6. If no mirror gives the archive, `shared_archive` downloads it from `ziglang.org`, with the steps of *The shared archives*.
+
+The page also asks a tool to check the minisign signature of the archive, and the name of the file in it. `fetch` does not read the signature.
+The sha256 of `toolchain.toml` is the digest that `ziglang.org` publishes for 1 file of 1 version. Thus an archive of a mirror that has a changed byte, or a different version, never passes.
 
 ## Patches
 
@@ -98,7 +157,7 @@ The message is `<patch> does not apply to <file>`.
 
 ## Sources
 
-The stamp of a source is the digest of its archive, then the digest of each patch, with a space between them.
+The stamp of a source is the digest of its archive, then the digest of each patch, with a space between them. If the source has a patch and its `top` holds a variable, the path of the `top` folder comes last.
 `sources` does these steps for each source:
 
 1. It sets the variable `{<name>}` to the `top` folder of the source.
@@ -112,12 +171,15 @@ If the address has no `://`, it is a file of the project, and `sources` makes a 
 
 `top` can hold variables, for example `{target}`. Then one archive, with one digest, holds the files of each target in a folder of its own.
 The command `fetch` fetches it one time. Each build sets `{<name>}` to the folder of its own target.
-`fetch` applies the patches only to the `top` folder of the target of this machine.
+
+`fetch` applies the patches only to the `top` folder of the target that it fetches. Thus a source with patches is fetched for 1 target at a time, and a build of a different target stops: `run fetch`.
+To keep the source of each target, put `{target}` into `into`.
 
 ## Limits
 
 No case runs these branches. The workflows run some of them.
 
 - The download of zig, and its two refusals. Each runner of the workflows downloads zig with `fetch`.
-- A source with an address on the network, a download that goes on, and a download that gives no new byte. A case of `fetch` does not use the network.
+- A source with an address on the network, and a download that goes on. A case of `fetch` does not use the network.
+- A mirror that sends the head of its answer 1 byte at a time. The limits of a mirror count from the end of the head, so only the limit of the job stops it. On a machine with no such limit, a person must stop it. Each other process that needs this archive waits for that.
 - A machine that is no target. The machines of the cases are all targets.

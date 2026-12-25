@@ -12,6 +12,17 @@ It pulls in the removed values of a trigger: `docs/extern/bridge_wasm_removed.h.
 It pulls in the copy of the settings of the module: `docs/extern/bridge_wasm_given.h.md`.
 It adds the macros a module registers with, and reads and writes its cells through.
 
+## The link of a module
+
+Link each module with an export of its stack pointer:
+
+- clang and `zig cc`: `-Wl,--export=__stack_pointer`. The kind `wasm_module` of this build adds it.
+- Rust: `-C link-arg=--export=__stack_pointer`, for example in `RUSTFLAGS`.
+
+After a trap, the backend then puts the stack pointer back, and the module runs on.
+Without the export, a module with a mutable global keeps a lower stack after a trap.
+Then the backend refuses each later call of that instance, until a reload makes a new one.
+
 ## The macros
 
 `BRIDGE_COMPONENT` and `BRIDGE_DECLARE` register a component by its type and descriptor; `BRIDGE_DECLARE_TAG` registers a tag that carries no bytes.
@@ -79,6 +90,17 @@ A check that fails traps, and the copy writes nothing. The copy traps in these c
 - The packed values do not fit in the own memory of the module.
 
 A span is valid only in the call that copies it.
+A copy in writes each cell of its span, so copy in only the rows that the module writes.
+A `BRIDGE_SET` of a cell between the copy out and the copy in of its span is lost.
+A split system copies in only the rows of its slice.
+
+BB-Native gives the same 5 macros in its `include/bridge_module.h`, with the same checks: a module that uses them builds for both backends.
+There a check that fails stops the module at the same place, and the copy is a `memcpy` or a strided loop in the module.
+
+| Not used | Why | The condition that brings it back |
+| --- | --- | --- |
+| Accessors inlined into a module | The check at load cannot tell them from code that reaches a memory of Bridge. | A check at load that proves the bounds of inlined code. |
+| A span handle with a call for each cell | A walk of a span pays a call for each cell. | A module reads few cells of a large span, where the copy costs more than the calls. |
 
 ## The size of the header
 

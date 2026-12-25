@@ -9,6 +9,7 @@
     #include <stddef.h>
 
     #include "bridge_abi.h"
+    #include "bridge_check.h"
     #include "bridge_schema.h"
 
     #define BRIDGE_IMPORT(name) \
@@ -45,6 +46,13 @@ BRIDGE_IMPORT(holders) uint32_t bridge_holders(uint32_t at);
 BRIDGE_IMPORT(clone) uint32_t bridge_clone(uint32_t at);
 BRIDGE_IMPORT(resize) void bridge_resize(uint32_t at);
 BRIDGE_IMPORT(send) void bridge_send(uint32_t slot, uint32_t ptr);
+BRIDGE_IMPORT(fail) void bridge_fail(uint32_t check);
+
+static inline void bridge_check_failed(uint32_t check)
+{
+    bridge_fail(check);
+    __builtin_trap();
+}
 
 BRIDGE_ACC(acc_list_count) uint32_t acc_list_count(uint32_t slot,
     uint64_t ab, uint32_t field);

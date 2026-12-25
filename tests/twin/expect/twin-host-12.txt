@@ -1,0 +1,42 @@
+== check-3
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a row past the rows of the table 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a row past the rows of the table 0 0
+alive
+== check-4
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 4 0
+poke
+record[6] game:check@0.1.0/poke: check passed 4 0
+alive
+== check-5
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a table past the last table 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a table past the last table 0 0
+alive
+== check-6
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 6 0
+poke
+record[6] game:check@0.1.0/poke: check passed 6 0
+alive
+== check-7
+game:check@0.1.0: loaded
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a table without the type 0 0
+poke
+record[3] game:check@0.1.0/poke: system 'poke' failed: the module failed a check: a table without the type 0 0
+alive
+== check-8
+game:check@0.1.0: loaded
+poke
+record[6] game:check@0.1.0/poke: check passed 8 0
+poke
+record[6] game:check@0.1.0/poke: check passed 8 0
+alive

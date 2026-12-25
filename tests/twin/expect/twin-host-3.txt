@@ -1,0 +1,36 @@
+== BRIDGE_GIVEN_AT-the-text-of-a-setting-in-the-copy
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_ALLOC-bytes-of-the-persistent-arena
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_COPY_TO_SHARED-a-text-written-into-owned-bytes
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_COPY_FROM_SHARED-a-text-read-from-the-arena
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_OBSERVER-an-observer-of-the-table-told
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive
+== BRIDGE_TRIGGERS-the-triggers-of-an-observer
+record[6] game:twin@0.1.0/hear: twin heard 1 7
+record[6] game:twin@0.1.0/hear: twin label 5 532
+game:twin@0.1.0: loaded
+record[6] game:twin@0.1.0/move: twin moved 1 3
+alive

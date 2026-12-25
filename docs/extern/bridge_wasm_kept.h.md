@@ -4,6 +4,11 @@ Some components live outside the table rows: a singleton, a sparse set, or a dir
 This header asks the accessors about them, and tells from the private header whether a table holds a type.
 `bridge_has` answers for each storage kind: for a table or a toggle, it reads the location of the id, then `bridge_has_column`. For a toggle, it does not read the bit.
 
+## The cut
+
+The define `BRIDGE_KEPT_CUT_TABLE` makes the constant `BRIDGE_KEPT_NO_TABLE` true: then `bridge_has_column` reads the cell of table 0 for each table. The header refuses the define in a build that does not set `BB_WASM_TEST_BUILD`.
+The module `wtrig-cut-table` sets both. It is the false of the row of `bridge_has_column` in the case of `tests/rules/triggers.c`: see `docs/extern/bridge_wasm_observer.h.md`, *The cuts*.
+
 ## Functions
 
 | Function | Result |
