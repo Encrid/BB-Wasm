@@ -3,7 +3,7 @@
 This header copies the description of a type of the world into the module's own memory, through the entry `describe`.
 It finds the slot of a type through the entry `find`, and copies the queue of the module through the entry `queued`.
 `include/bridge_wasm.h` includes it.
-The entry and the layout of a description are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#describe.
+The entry and the layout of a description are in the header `bridge_abi.h` of Bridge: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#describe.
 
 ## A copy
 

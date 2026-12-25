@@ -42,7 +42,7 @@ A system of `BRIDGE_RUN_SPLIT` runs slice 0 on the instance of the module, and e
 Keep these rules for the own memory of the module:
 
 - Each worker starts as a copy of the own state of the module after `init`, and again after each `reload`.
-- A write to the own memory after `init` is not copied, so a worker does not read it. Keep such state in the world: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#the-state-of-a-module.
+- A write to the own memory after `init` is not copied, so a worker does not read it. Keep such state in the world: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#the-state-of-a-module.
 - An image of the world holds no own memory of a module. Thus state in the own memory breaks a rollback.
 - The copy takes only the memories and the mutable globals that the module exports. A module of this SDK exports its memory, and its one mutable global is the stack pointer.
 - The build of this SDK exports the stack pointer of each module. Then the backend puts it back after a call that traps.

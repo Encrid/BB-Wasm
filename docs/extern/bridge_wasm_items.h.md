@@ -1,6 +1,6 @@
 # include/bridge_wasm_items.h
 
-This header hands the items of a list to an attach, and asks Bridge for another room: https://github.com/Encrid/Bridge/blob/v0.18.1/docs/extern/bridge_abi.h.md#lists.
+This header hands the items of a list to an attach, and asks Bridge for another room: https://github.com/Encrid/Bridge/blob/v0.19.0/docs/extern/bridge_abi.h.md#lists.
 BB-Native gives the same macros. Thus a module writes a list with the same code on each backend.
 
 ## The items of an attach
